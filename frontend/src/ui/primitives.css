@@ -18,7 +18,8 @@
 .filter-row input:not([type="checkbox"]):not([type="radio"]) { flex: 1 1 16rem; min-width: 0; }
 
 .icon-button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--control-height); height: var(--control-height); padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--color-muted); cursor: pointer; transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
-.icon-button:hover { background: var(--overlay-2); color: var(--color-ink); }
+/* Hover only where something hovers: on touch screens a tapped button kept the hover fill. */
+@media (hover: hover) { .icon-button:hover { background: var(--overlay-2); color: var(--color-ink); } }
 .icon-button:active { background: var(--overlay-3); }
 .icon-button:disabled { opacity: 0.55; cursor: not-allowed; }
 

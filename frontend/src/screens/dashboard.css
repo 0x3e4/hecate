@@ -170,13 +170,21 @@ details[open] > summary .dashboard-disclosure-icon { transform: rotate(90deg); }
 @media (max-width: 40rem) {
   .dashboard .page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-xs) var(--space-sm); }
   .dashboard .page-header-actions { display: contents; }
-  /* Day controls beside the title, as before the date field; a compact field
-     keeps them on one row. A past day adds "Today", which takes its own row. */
+  /* Title and day controls share the first row, as before the date field; the
+     "Only my stack" line takes the full width under them instead of squeezing
+     into the title column. A past day adds "Today", which takes its own row. */
+  .dashboard .page-header-text { display: contents; }
+  .dashboard .page-header h1 { grid-column: 1; grid-row: 1; }
+  .dashboard .page-header-description { grid-column: 1 / -1; margin-top: 0; order: 1; }
   .dashboard-date-nav { grid-column: 2; grid-row: 1; margin-right: calc(-1 * var(--space-xs)); }
   .dashboard .page-header:has(.dashboard-date-today) .dashboard-date-nav { grid-column: 1 / -1; grid-row: auto; justify-content: flex-end; }
-  .dashboard .page-header input.dashboard-date-input { flex: 0 0 auto; width: 7.75rem; min-height: var(--control-height); padding-inline: var(--space-2xs); text-align: center; }
+  /* One height for every control in the bar. appearance: none lets iOS size the
+     date field at all; it drew it at its own ~28px whatever the min-height. */
+  .dashboard-date-nav .icon-button { width: 40px; height: 40px; }
+  .dashboard-date-nav .btn { height: 40px; min-height: 40px; }
+  .dashboard .page-header input.dashboard-date-input { -webkit-appearance: none; appearance: none; flex: 0 0 auto; width: 7.75rem; height: 40px; min-height: 40px; padding-block: 0; padding-inline: var(--space-2xs); line-height: 40px; text-align: center; }
   .dashboard-date-input::-webkit-date-and-time-value { text-align: center; }
-  .dashboard-search { grid-column: 1 / -1; flex: 0 1 auto; }
+  .dashboard-search { grid-column: 1 / -1; flex: 0 1 auto; order: 2; }
   .dashboard .dashboard-search-field .dashboard-search-input { min-height: 44px; padding-right: var(--space-2xl); }
   .dashboard-search-icon { left: var(--space-sm); }
   .dashboard-support { grid-template-columns: minmax(0, 1fr); }
