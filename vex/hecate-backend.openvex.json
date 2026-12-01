@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-backend.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-11-28T17:11:55Z",
-  "version": 6,
+  "timestamp": "2026-12-01T17:40:04Z",
+  "version": 8,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -871,6 +871,24 @@
       ],
       "status": "under_investigation",
       "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107784"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:generic/python@3.14.10"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in tarfile's extraction filters on Windows only: member names and link targets with a drive but no root (C:foo). Both images run CPython on Linux, where such a name has no drive; besides, neither extracts tar archives to disk (see the tarfile statement)."
     },
     {
       "vulnerability": {

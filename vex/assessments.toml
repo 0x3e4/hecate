@@ -345,7 +345,33 @@ justification = "vulnerable_code_cannot_be_controlled_by_adversary"
 impact = "KaTeX comes with mermaid 11 into the lazily loaded diagram chunk. The flaw lets an already existing prototype pollution switch on KaTeX's `trust` option; mermaid renders with `trust` off and the frontend has no known prototype-pollution flaw, so there is nothing to build on. KaTeX 0.18.2 arrives with mermaid 12."
 reviewed = 2026-11-05
 
+[[statement]]
+images = ["backend", "scanner"]
+packages = ["python"]
+vulnerabilities = ["CVE-2026-107784"]
+status = "not_affected"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The flaw is in tarfile's extraction filters on Windows only: member names and link targets with a drive but no root (C:foo). Both images run CPython on Linux, where such a name has no drive; besides, neither extracts tar archives to disk (see the tarfile statement)."
+reviewed = 2026-12-01
+
+[[statement]]
+images = ["source"]
+packages = ["react-router"]
+vulnerabilities = ["CVE-2026-139994", "CVE-2026-139995", "CVE-2026-139996"]
+status = "not_affected"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "All three are in React Router's server side: redirects rendered into server HTML in the RSC modes, server-side route discovery in Framework and RSC mode, and the turbo-stream decoder Framework mode uses for server data. The frontend is a client-only SPA in Data mode (createBrowserRouter in frontend/src/router.tsx, RouterProvider in main.tsx): no server rendering, no RSC, no Framework-mode data requests; nginx serves the built static files. The fixed release (7.18.5) is taken in once it is a week old."
+reviewed = 2026-12-01
+
 # ------------------------------------------------------------------ scanner: Go modules
+
+[[statement]]
+images = ["scanner"]
+packages = ["github.com/blakesmith/ar"]
+vulnerabilities = ["GHSA-8r27-mm5g-38ww"]
+status = "affected"
+action = "The same flaw as GO-2026-6905 (golang/vulndb#6905), which govulncheck finds in grype and syft: they read Debian packages (ar archives) from scanned images, and a .deb with a negative member size makes the reader panic. A crafted image can crash that tool's run (denial of service; the scan reports the scanner as failed), no code execution. No fixed version exists; taken in once the tools ship one."
+reviewed = 2026-12-01
 
 [[statement]]
 images = ["scanner"]

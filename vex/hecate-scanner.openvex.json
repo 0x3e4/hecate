@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-scanner.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-11-28T17:11:56Z",
-  "version": 11,
+  "timestamp": "2026-12-01T17:40:05Z",
+  "version": 13,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -1390,6 +1390,24 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-107784"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:generic/python@3.14.10"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in tarfile's extraction filters on Windows only: member names and link targets with a drive but no root (C:foo). Both images run CPython on Linux, where such a name has no drive; besides, neither extracts tar archives to disk (see the tarfile statement)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-107928"
       },
       "products": [
@@ -2678,6 +2696,24 @@
     {
       "vulnerability": {
         "name": "CVE-2026-137992"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libexpat1@2.9.0-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libexpat1 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139881"
       },
       "products": [
         {
@@ -4667,6 +4703,23 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "The race is in net/http's HTTP/1 server (MaxBytesReader setting Connection: close). The Go tools in the sidecar run as command-line clients (trivy image / fs, grype, syft; scanner/app/scanners.py); none of them is started as a server, so no Go HTTP server handles a request."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-8r27-mm5g-38ww"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/blakesmith/ar@v0.0.0-20190502131153-809d4375e1fb"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "The same flaw as GO-2026-6905 (golang/vulndb#6905), which govulncheck finds in grype and syft: they read Debian packages (ar archives) from scanned images, and a .deb with a negative member size makes the reader panic. A crafted image can crash that tool's run (denial of service; the scan reports the scanner as failed), no code execution. No fixed version exists; taken in once the tools ship one."
     },
     {
       "vulnerability": {

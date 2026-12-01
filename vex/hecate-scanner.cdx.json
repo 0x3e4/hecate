@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:90b0bb14-c52f-558d-8407-5358bc3d1ca4",
-  "version": 11,
+  "serialNumber": "urn:uuid:98ea39bb-d183-538c-9dce-3375e5393874",
+  "version": 13,
   "metadata": {
-    "timestamp": "2026-11-28T17:11:56Z",
+    "timestamp": "2026-12-01T17:40:05Z",
     "tools": {
       "components": [
         {
@@ -1486,6 +1486,19 @@
       ]
     },
     {
+      "id": "CVE-2026-107784",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "The flaw is in tarfile's extraction filters on Windows only: member names and link targets with a drive but no root (C:foo). Both images run CPython on Linux, where such a name has no drive; besides, neither extracts tar archives to disk (see the tarfile statement)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/python@3.14.10"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-107928",
       "analysis": {
         "state": "not_affected",
@@ -2476,6 +2489,19 @@
     },
     {
       "id": "CVE-2026-137992",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libexpat1 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libexpat1@2.9.0-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139881",
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
@@ -3869,6 +3895,24 @@
       ]
     },
     {
+      "id": "GHSA-8r27-mm5g-38ww",
+      "analysis": {
+        "state": "exploitable",
+        "response": [
+          "can_not_fix"
+        ],
+        "detail": "The same flaw as GO-2026-6905 (golang/vulndb#6905), which govulncheck finds in grype and syft: they read Debian packages (ar archives) from scanned images, and a .deb with a negative member size makes the reader panic. A crafted image can crash that tool's run (denial of service; the scan reports the scanner as failed), no code execution. No fixed version exists; taken in once the tools ship one."
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/github.com/blakesmith/ar@v0.0.0-20190502131153-809d4375e1fb"
+        },
+        {
+          "ref": "pkg:golang/github.com/blakesmith/ar@v0.0.0-20190502131153-809d4375e1fb"
+        }
+      ]
+    },
+    {
       "id": "GO-2026-5932",
       "analysis": {
         "state": "in_triage",
@@ -3899,7 +3943,7 @@
         "response": [
           "can_not_fix"
         ],
-        "detail": "github.com/blakesmith/ar v0.0.0-20190502131153-809d4375e1fb in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-6905 in the binary (Reader.Read). No fixed version known. Taken in once the binary is rebuilt with it. github.com/blakesmith/ar v0.0.0-20190502131153-809d4375e1fb in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-6905 in the binary (Reader.Read). No fixed version known. Taken in once the binary is rebuilt with it."
+        "detail": "github.com/blakesmith/ar v0.0.0-20190502131153-809d4375e1fb in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-6905 in the binary (Reader.Read). No fixed version known. Taken in once the binary is rebuilt with it. github.com/blakesmith/ar v0.0.0-20190502131153-809d4375e1fb in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-6905 in the binary (Reader.Read). No fixed version known. Taken in once the binary is rebuilt with it."
       },
       "affects": [
         {

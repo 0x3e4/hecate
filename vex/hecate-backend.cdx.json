@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:2c3dd273-32ce-5b9b-9f0d-870e0a6541de",
-  "version": 6,
+  "serialNumber": "urn:uuid:51a9ac9e-2d14-532e-b36e-b16821b1be0b",
+  "version": 8,
   "metadata": {
-    "timestamp": "2026-11-28T17:11:55Z",
+    "timestamp": "2026-12-01T17:40:04Z",
     "tools": {
       "components": [
         {
@@ -850,6 +850,19 @@
         },
         {
           "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107784",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "The flaw is in tarfile's extraction filters on Windows only: member names and link targets with a drive but no root (C:foo). Both images run CPython on Linux, where such a name has no drive; besides, neither extracts tar archives to disk (see the tarfile statement)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/python@3.14.10"
         }
       ]
     },
