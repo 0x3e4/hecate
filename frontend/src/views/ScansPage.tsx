@@ -8,6 +8,7 @@ import { useServerConfig } from "../server-config/context";
 import { getCurrentTimezone } from "../timezone/storage";
 
 import {
+  fetchAllScanTargets,
   fetchScanTargets,
   fetchScans,
   fetchGlobalFindings,
@@ -309,7 +310,7 @@ export const ScansPage = () => {
     try {
       if (tab === "targets") {
         const [targetsRes, scansRes, badgeCounts] = await Promise.all([
-          fetchScanTargets({ limit: 100 }),
+          fetchAllScanTargets(),
           fetchScans({ limit: 1 }),
           fetchBadgeCounts().catch(() => ({ findings: 0, sbom: 0, licenses: 0, alerts: 0 })),
         ]);
@@ -322,7 +323,7 @@ export const ScansPage = () => {
       } else if (tab === "scans") {
         // Load targets for filter dropdown if not yet loaded
         if (targets.length === 0) {
-          const tRes = await fetchScanTargets({ limit: 100 });
+          const tRes = await fetchAllScanTargets();
           setTargets(tRes.items);
         }
         const res = await fetchScans({ limit: scanLimit, offset: scanOffset, targetId: scanFilterTargetId || undefined, status: scanFilterStatus || undefined });
@@ -331,7 +332,7 @@ export const ScansPage = () => {
       } else if (tab === "findings" || tab === "sbom" || tab === "alerts") {
         // Ensure targets loaded for filter dropdown
         if (targets.length === 0) {
-          const tRes = await fetchScanTargets({ limit: 100 });
+          const tRes = await fetchAllScanTargets();
           setTargets(tRes.items);
         }
       } else if (tab === "scanner") {
@@ -490,7 +491,7 @@ export const ScansPage = () => {
             setScans(res.items);
             setScanTotal(res.total);
           } else if (tab === "targets") {
-            const res = await fetchScanTargets({ limit: 100 });
+            const res = await fetchAllScanTargets();
             setTargets(res.items);
           } else if (tab === "scanner") {
             // Refetch targets in parallel so the auto-scan diagnostics table
