@@ -11,7 +11,15 @@ generated from it on every semver tag. The format follows
     and tells you whether an update is available. See [Deployment](deployment.md#updating)
     for the upgrade command.
 
-## [2.5.0-beta.2] - 2026-11-28
+## [Unreleased]
+
+### Added
+
+### Changed
+
+### Fixed
+
+## [2.5.0] - 2026-12-01
 
 > **Existing instances: add the `osv-db` volume to the scanner.** A target with *no external lookups* has OSV-Scanner match against a local copy of the OSV database (npm's alone is about 220 MB). Without a volume that copy sits on the scanner's `/tmp` tmpfs and is downloaded again after every restart. Like the `grype-db` volume, add to your own `docker-compose.yml`:
 >
