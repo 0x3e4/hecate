@@ -242,6 +242,10 @@ class ScanSbomComponentDocument(BaseModel):
     # A native library found inside a prebuilt package: the carrier as
     # "<package>@<version>" (app/services/bundled_libraries.py). None otherwise.
     bundled_in: str | None = None
+    # The CycloneDX properties an imported component came with (other tools'
+    # namespaces, e.g. aquasecurity:trivy:SrcName), so the export gives them back
+    # and a re-import still matches. Only for imports; None for scanned rows.
+    properties: list[dict[str, str]] | None = None
     # Supply-chain signals, written after the scan by
     # app/services/supply_chain_service.py (None = not looked up / unknown).
     published_at: datetime | None = None

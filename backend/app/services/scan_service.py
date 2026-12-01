@@ -773,6 +773,7 @@ class ScanService:
         check: bool = False,
         kind: str | None = None,
         exposure: str | None = None,
+        group: str | None = None,
     ) -> dict[str, Any]:
         """Import an external SBOM or scanner report. Creates target + scan + components + findings.
 
@@ -783,7 +784,8 @@ class ScanService:
 
         ``kind`` / ``exposure`` describe the system (a host, a Kubernetes node,
         internet-facing or not). Given, they are stored on the target; omitted,
-        the target keeps what it has, so a cron job need not repeat them.
+        the target keeps what it has, so a cron job need not repeat them. The
+        same goes for ``group``, the target's application group.
 
         As a check no target is created: the name only labels the report, and
         the scan expires like every check (scan_checks.py).
@@ -828,6 +830,7 @@ class ScanService:
             if isinstance(raw, list) and len(raw) > limit:
                 raise ValueError(f"SBOM has {len(raw)} components; the limit is {limit} (SCA_SBOM_IMPORT_MAX_COMPONENTS).")
 
+        group = group.strip() if isinstance(group, str) and group.strip() else None
         # Create or reuse target (the write gate resolved the same one)
         target_name, target_id = resolve_sbom_import_target(sbom_data, format, target_name, target_id)
         # Parsed before anything is written: a document whose vulnerabilities
@@ -855,12 +858,15 @@ class ScanService:
                 auto_scan=False,
                 kind=kind,
                 exposure=exposure,
+                group=group,
             )
             await self.target_repo.upsert(target_doc)
         elif existing_target and (kind or exposure):
             await self.target_repo.update_classification(
                 target_id, {k: v for k, v in (("kind", kind), ("exposure", exposure)) if v},
             )
+        if existing_target and group and group != existing_target.get("group"):
+            await self.target_repo.update_group(target_id, group)
 
         # Create scan record
         started_at = datetime.now(tz=UTC)
@@ -885,7 +891,7 @@ class ScanService:
             report_findings, components = parse_report(sbom_data, format, scan_id_val, target_id)
             comp_count = len({(c.name, c.version) for c in components})
         elif format == "cyclonedx-json":
-            components, comp_count = parse_cyclonedx_sbom(sbom_data, scan_id_val, target_id)
+            components, comp_count = parse_cyclonedx_sbom(sbom_data, scan_id_val, target_id, keep_properties=True)
             for finding in cyclonedx_findings:
                 finding.scan_id, finding.target_id = scan_id_val, target_id
             report_findings = cyclonedx_findings

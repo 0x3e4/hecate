@@ -25,8 +25,9 @@ Systems get onto the list in three ways:
   FQDN), what it is (host, Kubernetes node, container, other), whether the internet reaches it, the
   environment, an owner, groups such as a cluster, a site or a team, and notes. A system entered this way
   says *Never reported* until its first push arrives, and then picks it up on its own.
-- **By its first push**: an SBOM or report sent with a `kind` creates the system. A push without `kind` (an
-  application's SBOM, a vendor's product) stays an SCA target instead.
+- **By its first push**: an SBOM or report sent with `kind` `host`, `kubernetes-node` or `other` creates
+  the system. A push without `kind` (an application's SBOM, a vendor's product) or with `kind=container`
+  stays an SCA target instead; a system you added by hand under the same name still picks it up.
 - **From a server list**: an Ansible inventory, a CSV or a plain list of names, imported on the tab, sent
   by a script ([Server lists](#server-lists)) or fetched by Hecate on a schedule ([Fetched lists](#fetched-lists)).
 

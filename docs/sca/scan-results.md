@@ -134,6 +134,12 @@ fix and VEX status, each pointing at its component), the report a platform like 
 imports. Next to them, the **VEX export** select writes the scan's VEX statements in one of three formats (see
 [Exporting VEX](#exporting-vex)).
 
+The CycloneDX export of an imported SBOM keeps what the original said about its components: the component
+properties of other tools (such as Trivy's source package, `aquasecurity:trivy:SrcName`, up to 32 per
+component), so the file can be imported or scanned again with the same matches. Names are written as they
+are (`libstdc++6`), and `group` is only set where the package URL has one: the npm scope, the Maven groupId,
+the Composer vendor.
+
 ### SAST, Secrets and Best Practices
 
 ![SAST tab](../img/hecate-scan-sast.png)

@@ -287,12 +287,44 @@ def parse_grype_json(
     return findings, _build_summary(findings)
 
 
+# Bounds for the properties kept from an imported component.
+MAX_KEPT_PROPERTIES = 32
+_MAX_PROPERTY_NAME = 200
+_MAX_PROPERTY_VALUE = 1000
+
+
+def imported_properties(comp: dict[str, Any]) -> list[dict[str, str]] | None:
+    """The CycloneDX properties of an imported component worth keeping.
+
+    Other tools' namespaces only: ``hecate:`` properties are rebuilt by the
+    export. Bounded in number and length, since the document comes from outside.
+    """
+    kept: list[dict[str, str]] = []
+    for prop in comp.get("properties") or []:
+        if not isinstance(prop, dict):
+            continue
+        name, value = prop.get("name"), prop.get("value")
+        if not isinstance(name, str) or not name.strip() or name.startswith("hecate:"):
+            continue
+        if value is None or isinstance(value, (dict, list)):
+            continue
+        kept.append({"name": name[:_MAX_PROPERTY_NAME], "value": str(value)[:_MAX_PROPERTY_VALUE]})
+        if len(kept) >= MAX_KEPT_PROPERTIES:
+            break
+    return kept or None
+
+
 def parse_cyclonedx_sbom(
     data: dict[str, Any],
     scan_id: str,
     target_id: str,
+    *,
+    keep_properties: bool = False,
 ) -> tuple[list[ScanSbomComponentDocument], int]:
-    """Parse CycloneDX SBOM (from Syft) into SBOM components."""
+    """Parse CycloneDX SBOM (from Syft) into SBOM components.
+
+    ``keep_properties`` (imports) stores each component's own properties.
+    """
     components: list[ScanSbomComponentDocument] = []
 
     raw_components = data.get("components", [])
@@ -344,6 +376,7 @@ def parse_cyclonedx_sbom(
             licenses=licenses,
             supplier=supplier,
             scope=cyclonedx_component_scope(comp),
+            properties=imported_properties(comp) if keep_properties else None,
         ))
 
     # Filter out "file" type entries and deduplicate
@@ -452,6 +485,8 @@ def _filter_and_merge_sbom(
                 existing.cpe = comp.cpe
             if not existing.supplier and comp.supplier:
                 existing.supplier = comp.supplier
+            if not existing.properties and comp.properties:
+                existing.properties = comp.properties
             for lic in comp.licenses:
                 if lic not in existing.licenses:
                     existing.licenses.append(lic)

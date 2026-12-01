@@ -15,9 +15,11 @@ install.
 
 ## What you get
 
-- **One system each, in the inventory.** A push with a `kind` lands on
+- **One system each, in the inventory.** A push with `kind` `host`, `kubernetes-node` or `other` lands on
   [**Inventory → Systems**](../guide/inventory.md#systems), named after the system (the host name, the
-  node, the workload), and every push is a new scan in its history. The list shows which systems stopped
+  node), and every push is a new scan in its history. A `container` push stays an SCA target: containers
+  are workloads on a system and come and go by the hundred (see
+  [Kubernetes nodes and running containers](#kubernetes-nodes-and-running-containers)). The list shows which systems stopped
   reporting. A system entered there by hand, or named by a server list such as an Ansible inventory
   ([Server lists](../guide/inventory.md#server-lists)), picks up its first push by name.
 - **Distribution-aware matching.** A Debian, Ubuntu, RHEL or Alpine package carries the distribution's
@@ -78,8 +80,10 @@ curl -fsS -X POST \
 - `kind` is `host`, `kubernetes-node`, `container` or `other`; `exposure` is `internet` or `internal`.
   Both are optional and only set when given, so a cron job doesn't have to repeat them, and a value
   changed on the target page stays until a push sends another one.
-- The JSON endpoint `POST /api/v1/scans/import-sbom` takes the same as fields: `sbom`, `targetName`,
-  `kind`, `exposure`.
+- `group` puts the target into an application group, as on the SCA Targets tab (for containers, say
+  `prod/shop` for a cluster and namespace). Optional and only set when given, like `kind`.
+- The JSON endpoint `POST /api/v1/scans/import-sbom` takes the same as fields: `sbom`, `targetName`
+  (or `targetId`), `kind`, `exposure`, `group`.
 
 The request waits until the SBOM is matched: a few seconds, longer on the first push after a scanner
 restart, while Grype loads its database. Spread the schedule (a random delay) when hundreds of hosts
@@ -179,8 +183,10 @@ status. A deployment pipeline can keep the versions current through the version 
 ## Kubernetes nodes and running containers
 
 The same import serves them: push the SBOM of each node with `kind=kubernetes-node`, and of each
-running workload with `kind=container`. A tool that already produces these SBOMs, such as NeuVector,
-only needs a small job that posts each CycloneDX or SPDX file it exports. Container *images* you build
+running workload with `kind=container`. Nodes become inventory systems; containers stay SCA targets,
+grouped with `group` (for example `prod/shop`), so hundreds of them don't flood the inventory. A tool that
+already produces these SBOMs, such as NeuVector, only needs a small job that posts each CycloneDX or SPDX
+file it exports. Container *images* you build
 or pull are better scanned as image targets (**New scan**), which also runs the image-only checks.
 
 ## Where it shows

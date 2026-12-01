@@ -139,6 +139,10 @@ class ImportSbomRequest(BaseModel):
     exposure: TargetExposure | None = Field(
         default=None, description="internet when the system is reachable from the internet; left as it is when omitted",
     )
+    group: str | None = Field(
+        default=None, max_length=200,
+        description="Application group of the target (e.g. a cluster and namespace); left as it is when omitted",
+    )
 
     model_config = {"populate_by_name": True}
 

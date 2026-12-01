@@ -74,6 +74,10 @@ def _text(value: str | None) -> str | None:
     return value or None
 
 
+# Kinds an import turns into an inventory system: places (servers, VMs, nodes).
+# A container is a workload on one; its pushes stay SCA targets.
+SYSTEM_KINDS = frozenset({"host", "kubernetes-node", "other"})
+
 class InventorySystemService:
     def __init__(
         self,
@@ -282,7 +286,9 @@ class InventorySystemService:
                 await self._sync_target_classification(target_id, system, target, kind=kind, exposure=exposure)
                 return str(system["_id"])
             kind = kind or target.get("kind")
-            if not kind:
+            if kind not in SYSTEM_KINDS:
+                # No kind, or a container: a workload, not a place. Containers
+                # come and go by the hundred and stay SCA targets (with a group).
                 return None
             system_id = str(uuid4())
             data = {"name": target_name, "kind": kind, "source": "sbom-import", "groups": [], "target_id": target_id}

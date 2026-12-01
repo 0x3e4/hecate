@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 from uuid import uuid4
 
 from app.services.vex_export import (
@@ -34,12 +34,22 @@ def _extract_ecosystem(purl: str | None) -> str | None:
     return match.group(1) if match else None
 
 
+# purl types whose namespace is what CycloneDX calls the group: the npm scope,
+# the Maven groupId, the Composer vendor. Elsewhere it is a distribution or a
+# path (deb/debian, golang/github.com/x), and the stored name stays whole.
+_GROUP_PURL_TYPES = {"npm", "maven", "composer"}
+
+
 def _extract_group_and_name(purl: str | None, name: str) -> tuple[str, str]:
-    """Extract group (namespace) and name from PURL, falling back to raw name."""
+    """Group and name from the purl for npm / Maven / Composer, else ("", name).
+
+    purl segments are percent-encoded (``%40angular``, ``libstdc%2B%2B6``);
+    the component fields carry them decoded.
+    """
     if purl:
-        match = re.match(r"pkg:[^/]+/(?:([^/]+)/)?([^@?#]+)", purl)
-        if match:
-            return match.group(1) or "", match.group(2)
+        match = re.match(r"pkg:([^/]+)/(?:([^/]+)/)?([^@?#]+)", purl)
+        if match and match.group(1).lower() in _GROUP_PURL_TYPES and match.group(2):
+            return unquote(match.group(2)), unquote(match.group(3))
     return "", name
 
 
@@ -181,6 +191,11 @@ def _cdx_component(comp: dict[str, Any], ref: str) -> dict[str, Any]:
     raw_type = str(comp.get("type") or "").strip()
     if raw_type and raw_type.lower() != cdx_type:
         properties.insert(0, {"name": "hecate:packageType", "value": raw_type})
+    # An imported component's own properties (Trivy's source package, …), so a
+    # re-import of the export still matches distribution packages.
+    for prop in comp.get("properties") or []:
+        if isinstance(prop, dict) and isinstance(prop.get("name"), str) and not prop["name"].startswith("hecate:"):
+            properties.append({"name": prop["name"], "value": str(prop.get("value") or "")})
     if properties:
         c["properties"] = properties
     return c

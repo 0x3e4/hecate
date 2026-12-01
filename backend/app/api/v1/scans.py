@@ -820,6 +820,7 @@ async def import_sbom(
             check=request.check,
             kind=request.kind,
             exposure=request.exposure,
+            group=request.group,
         )
         summary = result.get("summary")
         return SubmitScanResponse(
@@ -847,6 +848,7 @@ async def import_sbom_upload(
     check: bool = Query(default=False, description="Import as a check: no target, report only, expires"),
     kind: TargetKind | None = Query(default=None, description="host, kubernetes-node, container or other"),
     exposure: TargetExposure | None = Query(default=None, description="internet or internal"),
+    group: str | None = Query(default=None, max_length=200, description="Application group of the target; left as it is when omitted"),
     _auth: None = Depends(require_target_write_sbom_upload),
     service: ScanService = Depends(get_scan_service),
 ) -> SubmitScanResponse:
@@ -869,6 +871,7 @@ async def import_sbom_upload(
             check=check,
             kind=kind,
             exposure=exposure,
+            group=group,
         )
         summary = result.get("summary")
         return SubmitScanResponse(
