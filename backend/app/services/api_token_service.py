@@ -30,6 +30,47 @@ def looks_like_token(value: str) -> bool:
     return value.startswith(TOKEN_PREFIX) and len(value) <= _MAX_TOKEN_LENGTH
 
 
+def _glob_match(pattern: str, text: str) -> bool:
+    """``*`` (any run, slashes included) and ``?`` (one character), everything else literal.
+
+    Two pointers with one backtrack mark instead of a regex: target ids come
+    from the caller, and ``.*a.*a.*b`` on a long one backtracks for a long time.
+    """
+    p = t = 0
+    star, mark = -1, 0
+    while t < len(text):
+        if p < len(pattern) and pattern[p] in ("?", text[t]) and pattern[p] != "*":
+            p += 1
+            t += 1
+        elif p < len(pattern) and pattern[p] == "*":
+            star, mark = p, t
+            p += 1
+        elif star != -1:
+            p = star + 1
+            mark += 1
+            t = mark
+        else:
+            return False
+    while p < len(pattern) and pattern[p] == "*":
+        p += 1
+    return p == len(pattern)
+
+
+def target_allowed(patterns: list[str] | None, target_id: str | None) -> bool:
+    """Whether a token limited to ``patterns`` may write ``target_id`` (``None`` = a check).
+
+    No patterns: any target and checks, as before patterns existed. With
+    patterns a check is refused, since it writes into no target the patterns
+    could name. Case does not matter, like the target resolver's last stage.
+    """
+    if not patterns:
+        return True
+    if not target_id:
+        return False
+    value = target_id.casefold()
+    return any(_glob_match(pattern.casefold(), value) for pattern in patterns)
+
+
 def _is_expired(document: dict[str, Any], now: datetime) -> bool:
     expires_at = document.get("expires_at")
     return expires_at is not None and expires_at <= now
@@ -45,6 +86,7 @@ def _to_response(document: dict[str, Any], now: datetime) -> dict[str, Any]:
         "expires_at": document.get("expires_at"),
         "last_used_at": document.get("last_used_at"),
         "expired": _is_expired(document, now),
+        "targets": document.get("target_patterns") or None,
     }
 
 
@@ -67,6 +109,7 @@ class ApiTokenService:
             "token_hash": _hash_token(token),
             "token_prefix": token[:_VISIBLE_PREFIX_LENGTH],
             "scopes": sorted(set(request.scopes)),
+            "target_patterns": request.targets,
             "created_at": now,
             "expires_at": now + timedelta(days=days) if days else None,
             "last_used_at": None,

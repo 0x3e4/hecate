@@ -9,6 +9,7 @@ import { createApiToken, fetchApiTokens, revokeApiToken } from "../api/apiTokens
 import { useI18n } from "../i18n/context";
 import type { ApiToken, ApiTokenCreated, ApiTokenScope } from "../types";
 import { BusyLabel, EmptyState, ErrorState, IconButton } from "../ui/primitives";
+import { limitsTargets, MAX_TARGET_PATTERNS, parseTargetPatterns } from "../utils/apiTokenTargets";
 import { formatDateOnly, formatDateTime } from "../utils/dateFormat";
 import { LoadingRegion, SkeletonRows } from "./Skeleton";
 import { DocsLink } from "./DocsLink";
@@ -29,6 +30,7 @@ export const ApiTokenPanel = () => {
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<ApiTokenScope[]>(["scan:submit"]);
   const [expiry, setExpiry] = useState(DEFAULT_EXPIRY);
+  const [targetsText, setTargetsText] = useState("");
   const [created, setCreated] = useState<ApiTokenCreated | null>(null);
   const [copied, setCopied] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -63,6 +65,10 @@ export const ApiTokenPanel = () => {
     setScopes((current) => (current.includes(scope) ? current.filter((s) => s !== scope) : [...current, scope]));
   };
 
+  const showsTargets = limitsTargets(scopes);
+  const targetPatterns = showsTargets ? parseTargetPatterns(targetsText) : null;
+  const tooManyTargets = (targetPatterns?.length ?? 0) > MAX_TARGET_PATTERNS;
+
   const handleCreate = async () => {
     setCreating(true);
     try {
@@ -70,12 +76,14 @@ export const ApiTokenPanel = () => {
         name: name.trim(),
         scopes,
         expiresInDays: expiry ? Number(expiry) : null,
+        targets: targetPatterns,
       });
       setTokens((current) => [token, ...current]);
       setCreated(token);
       setName("");
       setScopes(["scan:submit"]);
       setExpiry(DEFAULT_EXPIRY);
+      setTargetsText("");
     } catch {
       showToast(t("Failed to create the token.", "Token konnte nicht erstellt werden."), "error");
     } finally {
@@ -180,10 +188,34 @@ export const ApiTokenPanel = () => {
                 <option value="">{t("Never", "Nie")}</option>
               </select>
             </label>
+            {showsTargets && (
+              <label className="api-tokens-field api-tokens-targets">
+                <span>{t("Targets", "Targets")}</span>
+                <textarea
+                  className="system-input"
+                  rows={2}
+                  value={targetsText}
+                  spellCheck={false}
+                  aria-describedby="api-tokens-targets-hint"
+                  aria-invalid={tooManyTargets || undefined}
+                  onChange={(event) => setTargetsText(event.target.value)}
+                  placeholder={"k8s:prod/*\nghcr.io/acme/*"}
+                />
+                <small id="api-tokens-targets-hint" className="api-tokens-hint">
+                  {tooManyTargets
+                    ? t(`At most ${MAX_TARGET_PATTERNS} patterns.`, `Höchstens ${MAX_TARGET_PATTERNS} Muster.`)
+                    : t(
+                        "Empty: any target. One target id per line, * and ? as wildcards. A limited token runs no checks.",
+                        "Leer: jedes Target. Eine Target-ID pro Zeile, * und ? als Platzhalter. Ein begrenztes Token führt keine Checks aus."
+                      )}{" "}
+                  <DocsLink path="security-access-control/#limit-a-token-to-targets">{t("Target patterns", "Target-Muster")}</DocsLink>
+                </small>
+              </label>
+            )}
             <button
               type="submit"
               className="btn-primary"
-              disabled={creating || !name.trim() || scopes.length === 0}
+              disabled={creating || !name.trim() || scopes.length === 0 || tooManyTargets}
               aria-busy={creating || undefined}
             >
               <BusyLabel busy={creating}>{t("Create token", "Token erstellen")}</BusyLabel>
@@ -223,6 +255,7 @@ export const ApiTokenPanel = () => {
                     <th scope="col">{t("Name", "Name")}</th>
                     <th scope="col">{t("Token", "Token")}</th>
                     <th scope="col">{t("Scopes", "Scopes")}</th>
+                    <th scope="col">{t("Targets", "Targets")}</th>
                     <th scope="col">{t("Expires", "Läuft ab")}</th>
                     <th scope="col">{t("Last used", "Zuletzt benutzt")}</th>
                     <th scope="col" className="scan-target-access-actions-head">{t("Actions", "Aktionen")}</th>
@@ -237,6 +270,13 @@ export const ApiTokenPanel = () => {
                         {token.scopes.map((scope) => (
                           <span key={scope}>{scope}</span>
                         ))}
+                      </td>
+                      <td data-label={t("Targets", "Targets")} className={token.targets ? "mono api-tokens-scope-list" : undefined}>
+                        {token.targets
+                          ? token.targets.map((pattern) => <span key={pattern}>{pattern}</span>)
+                          : limitsTargets(token.scopes)
+                            ? t("Any", "Alle")
+                            : "—"}
                       </td>
                       <td data-label={t("Expires", "Läuft ab")}>
                         {token.expired

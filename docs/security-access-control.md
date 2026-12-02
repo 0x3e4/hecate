@@ -174,6 +174,31 @@ touching the others. Create them on **System → Access Control**.
   tokens count toward the same lockout as wrong passwords.
 - The inventory history names the token. `reportedBy` is free text and appears after it in brackets.
 
+### Limit a token to targets
+
+A `scan:submit` or `sbom:import` token can be held to a list of target id patterns, so the token of
+one cluster or one pipeline cannot write another's targets. Enter them under **Targets** when you
+create the token, one per line (at most 20); `*` stands for any run of characters, slashes included,
+`?` for one character, and case does not matter.
+
+| Patterns | Writes | Refused |
+| --- | --- | --- |
+| `k8s:prod-eu/*` | `k8s:prod-eu/shop/web`, `k8s:prod-eu/monitoring/grafana` | `k8s:staging/shop/web`, `k8s:prod-eu` |
+| `ghcr.io/acme/*` | `ghcr.io/acme/web` (scans of `ghcr.io/acme/web:1.4.2`) | `ghcr.io/other/web` |
+| `https://github.com/acme/api` | that repository | `https://github.com/acme/api-old` |
+
+- **The pattern is matched against the target id the request writes**, worked out the way the import
+  or scan works it out: an image without its tag, an SBOM import's `targetId`, else
+  `sbom-import-<name>` from `targetName` or the SBOM's own name. A target outside the patterns gets
+  `403`; that does not count toward the lockout, since the token itself is valid.
+- **A limited token runs no checks** (`check`, `oneTime`, a source archive, `/scans/upload`): a check
+  writes into no target the patterns could name.
+- **Patterns only narrow the scope.** An `sbom:import` token still never writes a repository or image
+  target, whatever its patterns say.
+- Without patterns a token writes any target and runs checks, as before. Patterns are fixed at
+  creation; to change them, create a new token and revoke the old one. The audit log records them
+  with `api_token_created` and `api_token_revoked`.
+
 ## Scanner sidecar
 
 The sidecar has an API of its own: it starts scanners on whatever it is told to fetch, and it holds

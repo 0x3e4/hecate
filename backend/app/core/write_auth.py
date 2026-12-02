@@ -37,6 +37,7 @@ import asyncio
 import json
 
 from fastapi import Depends, Header, Query, HTTPException, Request
+from pydantic import ValidationError
 
 from app.core.auth_context import (
     SessionUser,
@@ -56,7 +57,8 @@ from app.core.auth_throttle import (
 from app.core.config import settings
 from app.core.passwords import secret_equals, verify_password
 from app.schemas.api_token import SCOPE_INVENTORY_REPORT, SCOPE_INVENTORY_SYNC, SCOPE_SBOM_IMPORT, SCOPE_SCAN_SUBMIT
-from app.services.api_token_service import get_api_token_service, looks_like_token
+from app.schemas.scan import SubmitScanRequest
+from app.services.api_token_service import get_api_token_service, looks_like_token, target_allowed
 from app.services.scan_service import resolve_sbom_import_target, ScanService, get_scan_service
 
 _MUTATING_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
@@ -204,8 +206,8 @@ async def _require_configured_admin(request: Request, x_system_password: str | N
     )
 
 
-async def _authorize_api_token(request: Request, x_api_key: str, scope: str, key: str) -> str | None:
-    """Return the name of a valid token holding ``scope``, ``None`` for an unknown one.
+async def _authorize_api_token(request: Request, x_api_key: str, scope: str, key: str) -> dict | None:
+    """Return a valid token holding ``scope``, ``None`` for an unknown one.
 
     A token without the scope is a real credential, so it gets a 403 and neither
     counts as a guess nor clears the counter for this route.
@@ -219,27 +221,62 @@ async def _authorize_api_token(request: Request, x_api_key: str, scope: str, key
         raise HTTPException(status_code=403, detail=f"API token lacks the {scope} scope.")
     record_auth_result(key, True)
     note_credential(request, "api_token", name=token["name"])
-    return token["name"]
+    return token
 
 
-async def verify_sca_api_key(
-    request: Request,
-    x_api_key: str = Header(..., alias="X-API-Key"),
-) -> None:
-    """Authorize a scan submission: ``SCA_API_KEY`` or a ``scan:submit`` token."""
+def _require_token_target(token: dict | None, target_id: str | None) -> None:
+    """A token limited to target patterns writes only targets they match, and runs no checks.
+
+    ``target_id`` is the id the handler will write, resolved the way it
+    resolves it; ``None`` means a check. The token itself is valid, so this is
+    a 403 and the throttle counter stays as it is.
+    """
+    if token is None:
+        return
+    if target_allowed(token.get("target_patterns"), target_id):
+        return
+    if not target_id:
+        raise HTTPException(status_code=403, detail="This API token is limited to certain targets and runs no checks.")
+    raise HTTPException(status_code=403, detail=f"This API token may not write target {target_id}.")
+
+
+async def _authorize_scan_key(request: Request, x_api_key: str) -> dict | None:
+    """``SCA_API_KEY`` (returns ``None``) or a ``scan:submit`` token (returns it); else 401/503."""
     key = enforce_auth_throttle(request, API_KEY_SECRET)
     if secret_equals(x_api_key, settings.sca_api_key):
         record_auth_result(key, True)
         note_credential(request, "sca_api_key")
-        return
-    if await _authorize_api_token(request, x_api_key, SCOPE_SCAN_SUBMIT, key) is not None:
-        return
+        return None
+    token = await _authorize_api_token(request, x_api_key, SCOPE_SCAN_SUBMIT, key)
+    if token is not None:
+        return token
     if not settings.sca_api_key:
         service = await get_api_token_service()
         if not await service.has_tokens(SCOPE_SCAN_SUBMIT):
             raise HTTPException(status_code=503, detail="SCA API key not configured on server")
     record_auth_result(key, False)
     raise HTTPException(status_code=401, detail="Invalid API key")
+
+
+async def verify_sca_api_key(
+    request: Request,
+    x_api_key: str = Header(..., alias="X-API-Key"),
+) -> None:
+    """Authorize a scan submission: ``SCA_API_KEY`` or a ``scan:submit`` token.
+
+    A token limited to target patterns is checked against the id the scan will
+    write, derived from the body the way ``submit_scan`` derives it. A body the
+    handler would refuse (422) passes here: nothing is written for it.
+    """
+    token = await _authorize_scan_key(request, x_api_key)
+    if token is None or not token.get("target_patterns"):
+        return
+    try:
+        body = SubmitScanRequest.model_validate(await _safe_json(request))
+    except ValidationError:
+        return
+    target_id = None if body.is_check else ScanService._derive_target_id(body.target, body.type)
+    _require_token_target(token, target_id)
 
 
 async def require_inventory_report(
@@ -259,11 +296,11 @@ async def require_inventory_report(
         await require_editor_write(request, x_system_password=x_system_password)
         return None
     key = enforce_auth_throttle(request, API_KEY_SECRET)
-    name = await _authorize_api_token(request, x_api_key, SCOPE_INVENTORY_REPORT, key)
-    if name is None:
+    token = await _authorize_api_token(request, x_api_key, SCOPE_INVENTORY_REPORT, key)
+    if token is None:
         record_auth_result(key, False)
         raise HTTPException(status_code=401, detail="Invalid API key")
-    return name
+    return token["name"]
 
 
 async def require_inventory_sync(
@@ -282,11 +319,11 @@ async def require_inventory_sync(
         await require_editor_write(request, x_system_password=x_system_password)
         return None
     key = enforce_auth_throttle(request, API_KEY_SECRET)
-    name = await _authorize_api_token(request, x_api_key, SCOPE_INVENTORY_SYNC, key)
-    if name is None:
+    token = await _authorize_api_token(request, x_api_key, SCOPE_INVENTORY_SYNC, key)
+    if token is None:
         record_auth_result(key, False)
         raise HTTPException(status_code=401, detail="Invalid API key")
-    return name
+    return token["name"]
 
 
 def _ai_password_matches(provided: str | None) -> bool:
@@ -580,11 +617,14 @@ async def _authorize_sbom_import_token(
     Hosts and Kubernetes nodes push their SBOMs from cron or Ansible with it,
     so it must not reach further: a repository or image target is refused, and
     a wrong token fails outright instead of falling through to the password gate.
+    A token limited to target patterns writes only the targets they match.
     """
     key = enforce_auth_throttle(request, API_KEY_SECRET)
-    if await _authorize_api_token(request, x_api_key, SCOPE_SBOM_IMPORT, key) is None:
+    token = await _authorize_api_token(request, x_api_key, SCOPE_SBOM_IMPORT, key)
+    if token is None:
         record_auth_result(key, False)
         raise HTTPException(status_code=401, detail="Invalid API key")
+    _require_token_target(token, target_id)
     target = await service.target_repo.get(target_id) if target_id else None
     if target and target.get("type") != "sbom-import":
         raise HTTPException(status_code=403, detail="An sbom:import token only writes SBOM-import targets.")
@@ -767,7 +807,8 @@ async def require_source_archive_upload(
     is wrong fails outright instead of falling through to the password gate.
     """
     if x_api_key is not None:
-        await verify_sca_api_key(request, x_api_key)
+        # Always a check, which a token limited to target patterns may not run.
+        _require_token_target(await _authorize_scan_key(request, x_api_key), None)
         return True
     await _authorize_target(
         request,

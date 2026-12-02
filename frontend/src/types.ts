@@ -1612,6 +1612,8 @@ export interface ApiToken {
   expiresAt: string | null;
   lastUsedAt: string | null;
   expired: boolean;
+  /** Target id patterns the token may write with scan:submit / sbom:import; null = any target. */
+  targets: string[] | null;
 }
 
 export interface ApiTokenCreated extends ApiToken {

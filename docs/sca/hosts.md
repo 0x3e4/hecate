@@ -44,7 +44,9 @@ install.
 On **System → Access Control → API tokens**, create a token with the scope **Import SBOMs (hosts,
 nodes)** (`sbom:import`). It opens the two SBOM import endpoints and nothing else: it creates new
 SBOM-import targets and writes existing ones, and is refused for repository and image targets. Give
-each fleet or tool its own token, so one can be revoked alone.
+each fleet or tool its own token, so one can be revoked alone. Under **Targets** you can hold a token
+to the target ids of its fleet, for example `k8s:prod-eu/*` for one cluster
+([limit a token to targets](../security-access-control.md#limit-a-token-to-targets)).
 
 ## 2. Produce the SBOM on the system
 
@@ -186,7 +188,8 @@ The same import serves them: push the SBOM of each node with `kind=kubernetes-no
 running workload with `kind=container`. Nodes become inventory systems; containers stay SCA targets,
 grouped with `group` (for example `prod/shop`), so hundreds of them don't flood the inventory. A tool that
 already produces these SBOMs, such as NeuVector, only needs a small job that posts each CycloneDX or SPDX
-file it exports. Container *images* you build
+file it exports; with `targetId` set to a path such as `k8s:prod-eu/shop/web/nginx` and a token held to
+`k8s:prod-eu/*`, one cluster's job cannot write another's targets. Container *images* you build
 or pull are better scanned as image targets (**New scan**), which also runs the image-only checks.
 
 ## Where it shows

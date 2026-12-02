@@ -19,6 +19,7 @@ export const createApiToken = async (payload: {
   name: string;
   scopes: ApiTokenScope[];
   expiresInDays: number | null;
+  targets?: string[] | null;
 }): Promise<ApiTokenCreated> => {
   const response = await api.post<ApiTokenCreated>("/v1/api-tokens", payload);
   return response.data;
