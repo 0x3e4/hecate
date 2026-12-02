@@ -225,7 +225,8 @@ per object type, with an API token of a user who may view them:
   `&tag=prod`.
 - **What a system takes**: the name (a device without one is left out and listed under *left out*),
   the groups site (as *site/location* when the device has a location, a level of the tree on the
-  Systems tab), role, tenant, cluster and tags. A virtual machine is a `host`; for devices the kind stays
+  Systems tab), role, tenant, cluster and tags. A `/` inside a NetBox name (a tag *w/o backup*) stays
+  part of that name and does not open another level. A virtual machine is a `host`; for devices the kind stays
   open, since a NetBox device is a server as often as a switch. Custom fields named like the Ansible
   variables set the fields: `hecate_kind`, `hecate_exposure`, `hecate_environment`, `hecate_owner`,
   `hecate_notes`.

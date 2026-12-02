@@ -367,11 +367,19 @@ def is_netbox_page(data: Any) -> bool:
     return isinstance(data, dict) and isinstance(data.get("results"), list) and "count" in data
 
 
+# A "/" in a group nests it on the Systems tab, but a NetBox name is one name ("w/o" in a
+# tag). Its own slashes become DIVISION SLASH, which reads the same; only the site/location
+# join in _parse_netbox uses a real "/".
+_LITERAL_SLASH = "∕"
+
+
 def _nb_name(value: Any) -> str | None:
     """The name of a nested NetBox object (``{"id", "name", "slug", …}``), or a plain string."""
     if isinstance(value, dict):
         value = value.get("name") or value.get("display")
-    return value.strip() if isinstance(value, str) and value.strip() else None
+    if not isinstance(value, str) or not value.strip():
+        return None
+    return value.strip().replace("/", _LITERAL_SLASH)
 
 
 def _parse_netbox(data: Any, skipped: list[dict[str, Any]]) -> list[ListedSystem]:

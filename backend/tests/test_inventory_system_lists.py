@@ -351,6 +351,14 @@ def test_a_pasted_netbox_page_says_it_is_only_one_page() -> None:
     assert parsed.skipped[0]["where"] == "list" and "1 of 32" in parsed.skipped[0]["reason"]
 
 
+def test_a_slash_inside_a_netbox_name_does_not_nest_the_group() -> None:
+    device = _nb_device(1, "srv-01", site="DC 1/2", location="Room A", tags=("Ops w/o backup",))
+    [system] = parse_system_list(_nb_page([device])).systems
+    # Only the site/location join is a real "/", so each NetBox object stays one tree level.
+    assert system.groups[0] == "DC 1∕2/Room A"
+    assert "Ops w∕o backup" in system.groups
+
+
 def test_json_that_is_no_known_list_names_the_shapes_it_reads() -> None:
     with pytest.raises(ListError, match="NetBox"):
         parse_system_list('{"devices": []}')
