@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/0x3e4/hecate-scanner@sha256:a28b1c6e71762428901e9e9cf9ab392bac367f5a55f77464252cbd0067693a6f",
+  "image": "ghcr.io/0x3e4/hecate-scanner@sha256:2da27e40c32b3555a473be83e15d4051d4ced82ff3b461fed6e012c4f252f3b2",
   "collectedWith": "vex/tools/collect.sh",
   "loadedPackages": [
     "coreutils",
@@ -155,6 +155,6 @@
   "statementBasis": {
     "assessment": 92,
     "govulncheck": 9,
-    "runtime-evidence": 310
+    "runtime-evidence": 313
   }
 }

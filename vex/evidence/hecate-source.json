@@ -1,9 +1,9 @@
 {
-  "image": "4192541911d14b8b7753e343c3b67893318b11fc",
+  "image": "a6fbe753006c66076e3b892d176b0f3a922a400c",
   "collectedWith": "vex/tools/collect.sh",
   "loadedPackages": [],
   "govulncheck": {},
   "statementBasis": {
-    "assessment": 5
+    "assessment": 4
   }
 }

@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-source.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-01T17:40:05Z",
-  "version": 3,
+  "timestamp": "2026-12-02T10:25:03Z",
+  "version": 5,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -51,57 +51,45 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-139994"
+        "name": "CVE-2026-137199",
+        "aliases": [
+          "GHSA-ghv9-86vm-4v8m"
+        ]
       },
       "products": [
         {
           "@id": "pkg:github/0x3e4/hecate",
           "subcomponents": [
             {
-              "@id": "pkg:npm/react-router@7.18.2"
+              "@id": "pkg:npm/cross-spawn@7.0.6"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "All three are in React Router's server side: redirects rendered into server HTML in the RSC modes, server-side route discovery in Framework and RSC mode, and the turbo-stream decoder Framework mode uses for server data. The frontend is a client-only SPA in Data mode (createBrowserRouter in frontend/src/router.tsx, RouterProvider in main.tsx): no server rendering, no RSC, no Framework-mode data requests; nginx serves the built static files. The fixed release (7.18.5) is taken in once it is a week old."
+      "impact_statement": "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. The flaw needs Windows, cmd.exe routing and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.0 (2026-11-28) is taken in once it passes the frontend's 14-day minimumReleaseAge (2026-12-12)."
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-139995"
+        "name": "CVE-2026-140006",
+        "aliases": [
+          "GHSA-c859-jr93-m5j4"
+        ]
       },
       "products": [
         {
           "@id": "pkg:github/0x3e4/hecate",
           "subcomponents": [
             {
-              "@id": "pkg:npm/react-router@7.18.2"
+              "@id": "pkg:npm/minimatch@10.2.6"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "All three are in React Router's server side: redirects rendered into server HTML in the RSC modes, server-side route discovery in Framework and RSC mode, and the turbo-stream decoder Framework mode uses for server data. The frontend is a client-only SPA in Data mode (createBrowserRouter in frontend/src/router.tsx, RouterProvider in main.tsx): no server rendering, no RSC, no Framework-mode data requests; nginx serves the built static files. The fixed release (7.18.5) is taken in once it is a week old."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-139996"
-      },
-      "products": [
-        {
-          "@id": "pkg:github/0x3e4/hecate",
-          "subcomponents": [
-            {
-              "@id": "pkg:npm/react-router@7.18.2"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "All three are in React Router's server side: redirects rendered into server HTML in the RSC modes, server-side route discovery in Framework and RSC mode, and the turbo-stream decoder Framework mode uses for server data. The frontend is a client-only SPA in Data mode (createBrowserRouter in frontend/src/router.tsx, RouterProvider in main.tsx): no server rendering, no RSC, no Framework-mode data requests; nginx serves the built static files. The fixed release (7.18.5) is taken in once it is a week old."
+      "impact_statement": "minimatch 10 is only a dependency of the ESLint toolchain (frontend devDependencies). It runs on the maintainers' and CI's own lint configuration and never ships: the frontend image contains only the built static files."
     }
   ]
 }

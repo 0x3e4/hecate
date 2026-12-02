@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-scanner.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-01T17:40:05Z",
-  "version": 13,
+  "timestamp": "2026-12-02T10:06:14Z",
+  "version": 14,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -2150,6 +2150,29 @@
       "status": "not_affected",
       "justification": "component_not_present",
       "impact_statement": "The flaw is in the curl command-line tool, which is purged from the scanner image after the build downloads (scanner/Dockerfile). Only libcurl remains, as a dependency of git."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120666"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {

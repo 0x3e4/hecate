@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/0x3e4/hecate-frontend@sha256:b39a04b12d00fa916b1c0bc9c3419de1734713574298db7c064da03e4c2d0e5a",
+  "image": "ghcr.io/0x3e4/hecate-frontend@sha256:5dde2820d446b5ea1ef747e8f69860e15ff2747b7dc288db97b92ae220c4135d",
   "collectedWith": "vex/tools/collect.sh",
   "loadedPackages": [
     "busybox",
@@ -12,6 +12,6 @@
   ],
   "govulncheck": {},
   "statementBasis": {
-    "assessment": 17
+    "assessment": 3
   }
 }

@@ -356,14 +356,37 @@ reviewed = 2026-12-01
 
 [[statement]]
 images = ["source"]
-packages = ["react-router"]
-vulnerabilities = ["CVE-2026-139994", "CVE-2026-139995", "CVE-2026-139996"]
+packages = ["cross-spawn"]
+vulnerabilities = ["CVE-2026-137199"]
 status = "not_affected"
 justification = "vulnerable_code_not_in_execute_path"
-impact = "All three are in React Router's server side: redirects rendered into server HTML in the RSC modes, server-side route discovery in Framework and RSC mode, and the turbo-stream decoder Framework mode uses for server data. The frontend is a client-only SPA in Data mode (createBrowserRouter in frontend/src/router.tsx, RouterProvider in main.tsx): no server rendering, no RSC, no Framework-mode data requests; nginx serves the built static files. The fixed release (7.18.5) is taken in once it is a week old."
-reviewed = 2026-12-01
+impact = "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. The flaw needs Windows, cmd.exe routing and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.0 (2026-11-28) is taken in once it passes the frontend's 14-day minimumReleaseAge (2026-12-12)."
+reviewed = 2026-12-02
+
+[[statement]]
+images = ["source"]
+packages = ["minimatch"]
+vulnerabilities = ["CVE-2026-140006"]
+status = "not_affected"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "minimatch comes in only through ESLint (@eslint/config-array and @typescript-eslint/typescript-estree), a devDependency that runs at lint time and is not in any image. The flaw is in minimatch.escape() applied to attacker-controlled text; ESLint matches the repository's own config globs against its own files. The fix is 11.0.8 only, and ESLint requires ^10."
+reviewed = 2026-12-02
 
 # ------------------------------------------------------------------ scanner: Go modules
+
+# The module lines of Go 1.27.4's own source tree. The scanner keeps a trimmed GOROOT
+# only so govulncheck's source mode can run `go list`. Hecate's demo scan reports them
+# (2026-12-01); Trivy, Grype 0.122.0/0.122.1 and Syft in vex/tools/collect.sh do not, so
+# this statement documents the assessment and applies once a tool reports them.
+[[statement]]
+images = ["scanner"]
+packages = ["golang.org/x/net", "golang.org/x/text", "golang.org/x/crypto"]
+vulnerabilities = ["CVE-2026-46600", "CVE-2026-56851", "CVE-2026-78662"]
+locations = ["/usr/local/go/src/go.mod", "/usr/local/go/src/cmd/go.mod"]
+status = "not_affected"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "These are the requirements of Go 1.27.4's standard library source (GOROOT/src/go.mod, src/cmd/go.mod), kept in the scanner only so govulncheck can type-check through `go list`. The packages are vendored into the standard library and compiled into go, gofmt, compile, asm, cgo and link; govulncheck -mode=binary finds no vulnerability in any of those binaries (vex/evidence/hecate-scanner.json). The Go team ships x/ fixes that reach the toolchain as Go releases, taken in once a week old."
+reviewed = 2026-12-02
 
 [[statement]]
 images = ["scanner"]
