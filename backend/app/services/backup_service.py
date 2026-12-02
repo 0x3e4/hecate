@@ -9,6 +9,7 @@ from uuid import uuid4
 import structlog
 from pydantic import ValidationError
 
+from app.services.inventory_system_lists import clean_link
 from app.models.vulnerability import VulnerabilityDocument
 from app.repositories.inventory_history_repository import (
     InventoryHistoryRepository,
@@ -308,6 +309,8 @@ class BackupService:
                 data.pop("kind")
             if data.get("exposure") not in (None, "internet", "internal"):
                 data.pop("exposure")
+            if "link" in data and clean_link(data["link"]) is None:
+                data.pop("link")
             system_id = row.get("id") if isinstance(row.get("id"), str) and row["id"].strip() else None
             try:
                 if system_id and await repo.get(system_id):
@@ -455,7 +458,7 @@ class BackupService:
 
 
 # Stored fields of an inventory system that a backup carries (besides id and groups).
-_SYSTEM_FIELDS = ("name", "kind", "exposure", "environment", "owner", "notes", "source", "target_id")
+_SYSTEM_FIELDS = ("name", "kind", "exposure", "environment", "owner", "notes", "link", "source", "target_id")
 
 
 async def get_backup_service() -> BackupService:

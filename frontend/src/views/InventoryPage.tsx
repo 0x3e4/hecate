@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import Select from "react-select";
 import AsyncSelect from "react-select/async";
 import { LuArrowRight, LuChevronRight, LuCopy, LuPencil, LuPlus, LuTrash2, LuX } from "react-icons/lu";
 
@@ -23,6 +22,7 @@ import { fetchEolProducts, fetchInventoryEol } from "../api/endoflife";
 import { fetchProducts, fetchVendors } from "../api/assets";
 import { renderCatalogOption } from "../components/CatalogOption";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { ChecklistPicker, TakeOverHint } from "../components/ChecklistPicker";
 import { InventorySystemsPanel } from "../components/InventorySystemsPanel";
 import { TabPill } from "../ui/TabPill";
 import { LoadingRegion, SkeletonBlock, SkeletonRows } from "../components/Skeleton";
@@ -54,6 +54,7 @@ import {
   Stat,
 } from "../ui/primitives";
 import { primaryVendorSlug } from "../utils/catalog";
+import { sharedValue } from "../utils/checklist";
 import { formatDateOnly, formatDateTime } from "../utils/dateFormat";
 import { usePersistentState } from "../hooks/usePersistentState";
 import {
@@ -901,11 +902,28 @@ export const InventoryPage = () => {
     void loadSystems();
   }, [loadSystems]);
   const systemNames = useMemo(() => new Map(systems.map((s) => [s.id, s.name])), [systems]);
-  const systemOptions = useMemo(() => systems.map((s) => ({ value: s.id, label: s.name })), [systems]);
+  const systemOptions = useMemo(
+    () => [...systems]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((s) => ({
+        value: s.id,
+        label: s.name,
+        hint: [s.groups.join(", "), s.retiredAt ? t("retired", "stillgelegt") : ""].filter(Boolean).join(", ") || undefined,
+        environment: s.environment,
+        owner: s.owner,
+      })),
+    [systems, t],
+  );
   const productOptions = useMemo(
     () => [...items]
       .sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
-      .map((i) => ({ value: i.id, label: `${i.name} ${i.version}` })),
+      .map((i) => ({
+        value: i.id,
+        label: `${i.name} ${i.version}`,
+        hint: [i.environment, i.owner].filter(Boolean).join(", ") || undefined,
+        environment: i.environment,
+        owner: i.owner,
+      })),
     [items],
   );
 
@@ -1095,6 +1113,24 @@ export const InventoryPage = () => {
     const name = vendor?.name ?? slug;
     setSelectedVendor({ value: slug, label: name, aliases: vendor?.aliases ?? [] });
     setForm((prev) => ({ ...prev, vendorSlug: slug, vendorName: name }));
+  };
+
+  // Environment and owner of the systems it runs on: an empty field takes the value they
+  // agree on when the selection changes; a filled one is only offered it (TakeOverHint).
+  const systemsShared = (ids: string[]) => {
+    const linked = systemOptions.filter((o) => ids.includes(o.value));
+    return { environment: sharedValue(linked.map((o) => o.environment)), owner: sharedValue(linked.map((o) => o.owner)) };
+  };
+  const fromSystems = systemsShared(form.systemIds ?? []);
+  const systemsSource = t("the systems it runs on", "den Systemen, auf denen es läuft");
+  const setRunsOn = (ids: string[]) => {
+    const shared = systemsShared(ids);
+    setForm((f) => ({
+      ...f,
+      systemIds: ids,
+      environment: (f.environment ?? "").trim() ? f.environment : shared.environment ?? f.environment,
+      owner: (f.owner ?? "").trim() ? f.owner : shared.owner ?? f.owner,
+    }));
   };
 
   const resetForm = () => {
@@ -1538,7 +1574,6 @@ export const InventoryPage = () => {
           loaded={systemsLoaded}
           environmentSuggestions={environmentSuggestions}
           productOptions={productOptions}
-          selectStyles={selectStyles}
           onChanged={async () => {
             await loadSystems();
             void loadItems();
@@ -2119,7 +2154,7 @@ export const InventoryPage = () => {
       {(creating || editingId !== null) && (
         <div className="dialog-overlay" role="presentation" onClick={resetForm}>
           <div
-            className="dialog dialog--wide"
+            className="dialog dialog--wide inventory-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="inventory-dialog-title"
@@ -2278,6 +2313,12 @@ export const InventoryPage = () => {
                     <option key={env} value={env} />
                   ))}
                 </datalist>
+                <TakeOverHint
+                  value={fromSystems.environment}
+                  current={form.environment ?? ""}
+                  source={systemsSource}
+                  onUse={(environment) => setForm({ ...form, environment })}
+                />
               </div>
 
               <div className="inventory-field">
@@ -2308,24 +2349,24 @@ export const InventoryPage = () => {
                   onChange={(e) => setForm({ ...form, owner: e.target.value })}
                   placeholder="platform-team"
                 />
+                <TakeOverHint
+                  value={fromSystems.owner}
+                  current={form.owner ?? ""}
+                  source={systemsSource}
+                  onUse={(owner) => setForm({ ...form, owner })}
+                />
               </div>
 
-              {systems.length > 0 && (
-                <div className="inventory-field">
-                  <label className="inventory-label" htmlFor="inventory-systems">
-                    {t("Runs on (optional)", "Läuft auf (optional)")}
-                  </label>
-                  <Select<{ value: string; label: string }, true>
-                    inputId="inventory-systems"
-                    isMulti
+              {systemOptions.length > 0 && (
+                <div className="inventory-field inventory-field--full">
+                  <ChecklistPicker
+                    id="inventory-systems"
+                    legend={t("Runs on (optional)", "Läuft auf (optional)")}
                     options={systemOptions}
-                    value={systemOptions.filter((o) => (form.systemIds ?? []).includes(o.value))}
-                    onChange={(selected) => setForm({ ...form, systemIds: selected.map((o) => o.value) })}
-                    placeholder={t("Systems…", "Systeme…")}
-                    styles={selectStyles}
-                    menuPortalTarget={document.body}
-                    menuPosition="fixed"
-                    noOptionsMessage={() => t("No more systems", "Keine weiteren Systeme")}
+                    selected={form.systemIds ?? []}
+                    onChange={setRunsOn}
+                    filterPlaceholder={t("Filter systems…", "Systeme filtern…")}
+                    emptyText={t("No system matches.", "Kein System passt.")}
                   />
                 </div>
               )}

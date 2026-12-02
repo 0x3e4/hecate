@@ -625,6 +625,8 @@ export interface InventorySystem {
   owner?: string | null;
   notes?: string | null;
   groups: string[];
+  /** A page about it elsewhere, such as its NetBox device (http/https, checked by the backend). */
+  link?: string | null;
   source: "manual" | "sbom-import" | "list";
   /** System lists (import source names) that name it. */
   listSources?: string[];

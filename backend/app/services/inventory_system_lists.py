@@ -9,7 +9,7 @@ Formats (``LIST_FORMATS``, detected when not named):
 
 - ``csv``: a header row, ``name`` (or ``host``, ``hostname``, ``fqdn``) and
   any of ``kind``, ``exposure``, ``environment`` (``env``), ``owner``,
-  ``groups`` (separated by ``;`` or ``|``), ``notes``.
+  ``groups`` (separated by ``;`` or ``|``), ``notes``, ``link`` (``url``).
 - ``text``: one name per line, ``#`` starts a comment.
 - ``ansible-ini``: an Ansible INI inventory: ``[group]`` sections,
   ``[group:children]``, ``[group:vars]``, host ranges such as ``web[01:20]``.
@@ -21,8 +21,10 @@ Formats (``LIST_FORMATS``, detected when not named):
   ``{"count", "next", "results"}`` page shape). Groups are the site (as
   ``site/location`` when there is a location), role, tenant, cluster and
   tags; custom fields ``hecate_kind``, ``hecate_exposure``,
-  ``hecate_environment``, ``hecate_owner`` and ``hecate_notes`` set the fields,
-  and a virtual machine is a ``host`` unless its ``hecate_kind`` says otherwise.
+  ``hecate_environment``, ``hecate_owner``, ``hecate_notes`` and ``hecate_link``
+  set the fields, a virtual machine is a ``host`` unless its ``hecate_kind``
+  says otherwise, and the link is the object's NetBox page (``display_url``,
+  else ``url`` without ``/api``) unless ``hecate_link`` names another.
   A fetched list follows ``next`` (inventory_list_source_service.py); a pasted
   or uploaded page reads that page only and says so.
 - ``json``: ``{"systems": [{"name": …, "kind": …, "groups": […]}]}`` or the list
@@ -30,8 +32,8 @@ Formats (``LIST_FORMATS``, detected when not named):
 
 In the Ansible formats a host's groups are every group it is in (parents
 included, ``all`` and ``ungrouped`` left out), and ``hecate_kind``,
-``hecate_exposure``, ``hecate_environment``, ``hecate_owner`` and
-``hecate_notes`` set its fields: as host variables, or as group variables
+``hecate_exposure``, ``hecate_environment``, ``hecate_owner``, ``hecate_notes``
+and ``hecate_link`` set its fields: as host variables, or as group variables
 for every host of the group (host variables win).
 """
 from __future__ import annotations
@@ -42,6 +44,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 LIST_FORMATS = ("csv", "text", "ansible-ini", "ansible-yaml", "ansible-json", "netbox", "json")
 MAX_LIST_SYSTEMS = 10_000
@@ -49,11 +52,12 @@ MAX_LIST_BYTES = 5 * 1024 * 1024
 
 KINDS = ("host", "kubernetes-node", "container", "other")
 EXPOSURES = ("internet", "internal")
-_FIELDS = ("kind", "exposure", "environment", "owner", "notes")
+_FIELDS = ("kind", "exposure", "environment", "owner", "notes", "link")
 _LIMITS = {"environment": 50, "owner": 200, "notes": 2000}
+MAX_LINK_LENGTH = 500
 _IMPLICIT_GROUPS = {"all", "ungrouped"}
 _NAME_ALIASES = ("name", "host", "hostname", "fqdn", "system")
-_COLUMN_ALIASES = {"env": "environment", "group": "groups"}
+_COLUMN_ALIASES = {"env": "environment", "group": "groups", "url": "link"}
 _RANGE = re.compile(r"\[([0-9]+|[a-zA-Z]):([0-9]+|[a-zA-Z])\]")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 
@@ -77,6 +81,39 @@ class ParsedList:
 
 
 # ---------------------------------------------------------------- shared rules
+
+
+def clean_link(value: Any) -> str | None:
+    """An outside page about a system (its NetBox device), or None: it ends up in an href.
+
+    http(s) with a host only, no credentials in it, at most ``MAX_LINK_LENGTH``.
+    """
+    if not isinstance(value, str):
+        return None
+    candidate = value.strip()
+    if not candidate or len(candidate) > MAX_LINK_LENGTH or _CONTROL.search(candidate) or " " in candidate:
+        return None
+    try:
+        parts = urlsplit(candidate)
+    except ValueError:
+        return None
+    if parts.scheme.lower() not in ("http", "https") or not parts.hostname or parts.username or parts.password:
+        return None
+    return candidate
+
+
+def _netbox_page_link(row: dict[str, Any]) -> str | None:
+    """The object's page in NetBox's web UI: ``display_url`` (NetBox 4), else ``url`` without ``/api``."""
+    link = clean_link(row.get("display_url"))
+    if link:
+        return link
+    api = clean_link(row.get("url"))
+    if not api:
+        return None
+    parts = urlsplit(api)
+    if "/api/" not in parts.path:
+        return None
+    return urlunsplit((parts.scheme, parts.netloc, parts.path.replace("/api/", "/", 1), "", ""))
 
 
 def _clean_name(value: Any) -> str | None:
@@ -106,6 +143,12 @@ def _clean_fields(raw: dict[str, Any], where: str, skipped: list[dict[str, Any]]
             if text not in EXPOSURES:
                 skipped.append({"where": where, "reason": f"exposure {text!r} is not internet or internal; ignored"})
                 continue
+        elif key == "link":
+            link = clean_link(text)
+            if link is None:
+                skipped.append({"where": where, "reason": "link is not an http(s) address; ignored"})
+                continue
+            text = link
         else:
             text = text[: _LIMITS[key]]
         out[key] = text
@@ -413,6 +456,8 @@ def _parse_netbox(data: Any, skipped: list[dict[str, Any]]) -> list[ListedSystem
         # A defined custom field comes back on every object, null where unset (seen on NetBox 4.7).
         if not values.get("kind") and "vcpus" in row and "device_type" not in row:
             values["kind"] = "host"  # a virtual machine
+        if not values.get("link"):
+            values["link"] = _netbox_page_link(row)
         _merge(systems, name, [g for g in groups if g], _clean_fields(values, where, skipped))
     return list(systems.values())
 

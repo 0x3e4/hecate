@@ -57,7 +57,7 @@ class ListTooDestructive(ValueError):
         self.named = named
 
 
-_CLEARABLE = ("kind", "exposure", "environment", "owner", "notes")
+_CLEARABLE = ("kind", "exposure", "environment", "owner", "notes", "link")
 
 
 def report_status(last_report_at: datetime | None, now: datetime, stale_after_days: int) -> str:
@@ -144,6 +144,7 @@ class InventorySystemService:
                 "owner": doc.get("owner"),
                 "notes": doc.get("notes"),
                 "groups": doc.get("groups") or [],
+                "link": doc.get("link"),
                 "source": doc.get("source") or "manual",
                 # A link to a deleted target reads as no link.
                 "targetId": doc.get("target_id") if target else None,
@@ -220,7 +221,7 @@ class InventorySystemService:
             "source": "manual",
             **{k: v for k, v in (
                 ("kind", payload.kind), ("exposure", payload.exposure), ("environment", _text(payload.environment)),
-                ("owner", _text(payload.owner)), ("notes", _text(payload.notes)),
+                ("owner", _text(payload.owner)), ("notes", _text(payload.notes)), ("link", payload.link),
             ) if v},
         }
         system_id = str(uuid4())

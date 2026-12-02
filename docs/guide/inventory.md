@@ -23,7 +23,8 @@ Systems get onto the list in three ways:
 
 - **By hand**, with **Add system**: the name (use the one the host sends as `targetName`, usually the
   FQDN), what it is (host, Kubernetes node, container, other), whether the internet reaches it, the
-  environment, an owner, groups such as a cluster, a site or a team, and notes. A system entered this way
+  environment, an owner, groups such as a cluster, a site or a team, a link to its page elsewhere (its
+  NetBox device, a CMDB record) and notes. A system entered this way
   says *Never reported* until its first push arrives, and then picks it up on its own.
 - **By its first push**: an SBOM or report sent with `kind` `host`, `kubernetes-node` or `other` creates
   the system. A push without `kind` (an application's SBOM, a vendor's product) or with `kind=container`
@@ -46,6 +47,8 @@ the ones with the most critical and high findings. The figures above it count th
 An [Inventory system notification rule](../integrations/notifications.md#inventory-system-rules) tells you
 when a system stops reporting, when a report brings new findings, or when a system list retires systems.
 The name opens the system's findings, SBOM and history; the number of findings opens its latest report.
+A system with a link has a small external-link icon next to its name, which opens that page in a new
+tab. The link is http or https only and carries no credentials; lists from NetBox fill it in.
 
 Once systems have groups, the list is a tree of them, like the targets on **SCA → Targets**: a `/` nests
 a group (`k8s/cluster-a` sits under `k8s`), and each group's row says how many systems it holds, how
@@ -73,7 +76,7 @@ list on a schedule, so the inventory follows the fleet without anyone editing it
 
 | Format | What it looks like |
 | --- | --- |
-| CSV | A header row with `name` (or `host`, `hostname`, `fqdn`) and any of `kind`, `exposure`, `environment` (`env`), `owner`, `groups` (separated by `;` or `|`), `notes`. |
+| CSV | A header row with `name` (or `host`, `hostname`, `fqdn`) and any of `kind`, `exposure`, `environment` (`env`), `owner`, `groups` (separated by `;` or `|`), `notes`, `link` (`url`). |
 | One name per line | Plain text; `#` starts a comment. |
 | Ansible INI | `[group]` sections, `[group:children]`, `[group:vars]`, ranges such as `web[01:20].example.com`. |
 | Ansible YAML | `all:` with `hosts`, `children` and `vars`. |
@@ -101,8 +104,8 @@ hecate_owner=platform-team
 ```
 
 `hecate_kind` (`host`, `kubernetes-node`, `container`, `other`), `hecate_exposure` (`internet`,
-`internal`), `hecate_environment`, `hecate_owner` and `hecate_notes`. A value that isn't one of these is
-left out and listed in the preview.
+`internal`), `hecate_environment`, `hecate_owner`, `hecate_notes` and `hecate_link` (an http or https
+address). A value that isn't one of these is left out and listed in the preview.
 
 What a list sets wins over what the system had: it is the record someone keeps. Groups are replaced when
 the list names any. The **list name** (for example `ansible-prod` or `cmdb`) decides what *Replace*
@@ -230,7 +233,9 @@ per object type, with an API token of a user who may view them:
   part of that name and does not open another level. A virtual machine is a `host`; for devices the kind stays
   open, since a NetBox device is a server as often as a switch. Custom fields named like the Ansible
   variables set the fields: `hecate_kind`, `hecate_exposure`, `hecate_environment`, `hecate_owner`,
-  `hecate_notes`.
+  `hecate_notes`, `hecate_link`.
+- **Link**: each system links to its page in NetBox (the object's `display_url`, or its API `url`
+  without `/api`), shown as an icon next to its name, unless `hecate_link` names another page.
 - **Names**: a system picks up the SBOMs pushed under its name, so NetBox's name and the `targetName` of
   the push have to agree (both the FQDN, or both the short name).
 
@@ -262,6 +267,15 @@ A product can name the systems it runs on (**Runs on** in the product dialog), a
 that run on it (**Products on it** in the system dialog); both edit the same link. The product row then says
 *on web-01, web-02*, and the system lists its products. The link is a description, not a match: a product's
 CVEs come from its own version, a system's findings from its own report.
+
+Both pickers are a list of checkboxes with a filter above it. Type part of a name (`log0`) and tick
+**All shown** to pick every match at once; unticking it clears only the matches. The line under the filter
+counts the selection, including picks the filter hides.
+
+Environment and owner can be taken over from the other side. When the picked systems (or products) agree
+on an environment or an owner and the field is empty, picking them fills it in; when the field already
+holds something else, a line under it offers the value (*Use "prod" from the systems it runs on*). Nothing
+changes until you save, and the save is recorded like any other edit.
 
 ### Systems through an assistant
 
@@ -295,6 +309,7 @@ The form fields are:
 | **Environment** | — | Free text with suggestions (`prod`, `staging`, `dev`, `test`, `dr`); you can type your own. |
 | **Instance Count** | — | How many instances you run (minimum 1). Feeds the "total instances potentially affected" figure used in AI prompts and notifications. |
 | **Owner / Team** | — | Optional owning team, e.g. `platform-team`. |
+| **Runs on** | — | The systems the product runs on, picked from a filterable checkbox list ([Products on a system](#products-on-a-system)). Shown once there are systems. |
 | **End-of-life tracking** | — | The [endoflife.date](https://endoflife.date) product used for the support / EOL status. Auto-detected from the product name; change it to pick a different product, or clear it to unlink. Hidden when EOL tracking is disabled on the server. |
 | **Notes** | — | Optional free-text notes. Empty the field to remove them; the same goes for **Owner**. |
 

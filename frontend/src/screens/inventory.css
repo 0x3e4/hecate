@@ -166,6 +166,28 @@ textarea.inventory-input { resize: vertical; }
 .inventory-systems-none { color: var(--color-muted); font-weight: 400; }
 .dialog .inventory-systems-hint { margin: 0; color: var(--color-muted); font-size: var(--text-xs); }
 .inventory-systems-error { margin: 0; color: var(--color-error); font-size: var(--text-sm); }
+.inventory-systems-link { display: inline-flex; align-self: center; color: var(--color-muted); }
+.inventory-systems-link:hover { color: var(--color-ink); }
+.inventory-systems-link svg { width: 14px; height: 14px; }
+/* Both edit dialogs: wider on desktop, the full width on phones (the base rule in styles.css) */
+.dialog.inventory-dialog { width: min(960px, 94vw); max-width: 94vw; }
+@media (max-width: 40rem) { .dialog.inventory-dialog { width: 100%; max-width: 100%; } }
+/* "Use prod from the linked systems" under environment and owner */
+.inventory-takeover { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--color-ink-2); font-size: var(--text-xs); text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.inventory-takeover:hover { color: var(--color-ink); }
+.inventory-takeover:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* ChecklistPicker: filter, "all shown", a scrolling list of checkboxes */
+.checklist-picker { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; margin: 0; padding: 0; border: 0; }
+.checklist-picker legend { margin-bottom: var(--space-2xs); padding: 0; }
+.checklist-picker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); }
+.checklist-picker-filter { flex: 1 1 16rem; }
+.checklist-picker-all { display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-ink-2); font-size: var(--text-sm); white-space: nowrap; cursor: pointer; }
+.dialog p.checklist-picker-count, .checklist-picker-count { margin: 0; color: var(--color-muted); font-size: var(--text-xs); }
+.dialog p.checklist-picker-empty, .checklist-picker-empty { margin: 0; padding: var(--space-sm); border: var(--rule-hair) solid var(--color-field-edge); border-radius: var(--radius-control); color: var(--color-muted); font-size: var(--text-sm); }
+.checklist-picker-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: 0 var(--space-md); max-block-size: 15rem; margin: 0; padding: var(--space-2xs) var(--space-sm); overflow-y: auto; border: var(--rule-hair) solid var(--color-field-edge); border-radius: var(--radius-control); list-style: none; }
+.checklist-picker-list label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: var(--space-xs); padding: var(--space-3xs) 0; font-size: var(--text-sm); cursor: pointer; }
+.checklist-picker-label { overflow-wrap: anywhere; }
+.checklist-picker-hint { grid-column: 2; color: var(--color-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
 .inventory-systems-table td { vertical-align: baseline; }
 /* Groups as a tree, like SCA → Targets (screens/scans.css): a header row per level with the systems
    below it rolled up; each level and its systems indent by --tree-depth. */

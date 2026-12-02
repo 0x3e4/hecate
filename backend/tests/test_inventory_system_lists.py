@@ -326,9 +326,12 @@ def test_netbox_devices_become_systems_with_their_site_role_tenant_and_tags() ->
     by_name = {s.name: s for s in parsed.systems}
     assert set(by_name) == {"esx01.example.local", "Backup library", "db-01"}
     assert by_name["esx01.example.local"].groups == ["Main site/Server room", "Server", "Example Corp", "vmware", "Source: vmware"]
-    assert by_name["esx01.example.local"].fields == {}  # no guessing the kind of a device
+    # No guessing the kind of a device; the link is its NetBox page.
+    assert by_name["esx01.example.local"].fields == {"link": "http://netbox.example.com/dcim/devices/4/"}
     assert by_name["Backup library"].groups[0] == "Branch office"
-    assert by_name["db-01"].fields == {"kind": "host", "exposure": "internal", "owner": "dba"}
+    assert by_name["db-01"].fields == {
+        "kind": "host", "exposure": "internal", "owner": "dba", "link": "http://netbox.example.com/dcim/devices/31/",
+    }
     assert parsed.skipped == [{"where": "id 30", "reason": "no name in NetBox"}]
 
 
@@ -364,3 +367,26 @@ def test_json_that_is_no_known_list_names_the_shapes_it_reads() -> None:
         parse_system_list('{"devices": []}')
     with pytest.raises(ListError, match="NetBox list"):
         parse_system_list('{"systems": []}', "netbox")
+
+
+def test_a_netbox_object_links_to_its_page() -> None:
+    device = _nb_device(4, "esx01")  # NetBox 4.0: no display_url, the API url names the page
+    vm = {"id": 7, "name": "vm-01", "vcpus": 2, "url": "https://netbox.example.com/api/virtualization/virtual-machines/7/",
+          "display_url": "https://netbox.example.com/virtualization/virtual-machines/7/", "tags": [], "custom_fields": {}}
+    own = _nb_device(5, "esx02", custom={"hecate_link": "https://cmdb.example.com/hosts/esx02"})
+    by_name = {s.name: s for s in parse_system_list(_nb_page([device, vm, own])).systems}
+    assert by_name["esx01"].fields["link"] == "http://netbox.example.com/dcim/devices/4/"
+    assert by_name["vm-01"].fields["link"] == "https://netbox.example.com/virtualization/virtual-machines/7/"
+    assert by_name["esx02"].fields["link"] == "https://cmdb.example.com/hosts/esx02"
+
+
+def test_links_from_csv_and_ansible_must_be_http() -> None:
+    parsed = parse_system_list(
+        "name,url\nweb-01,https://wiki.example.com/web-01\nweb-02,javascript:alert(1)\nweb-03,https://u:p@x.example.com/\n",
+    )
+    by_name = {s.name: s for s in parsed.systems}
+    assert by_name["web-01"].fields == {"link": "https://wiki.example.com/web-01"}
+    assert by_name["web-02"].fields == {} and by_name["web-03"].fields == {}
+    assert [s["reason"] for s in parsed.skipped] == ["link is not an http(s) address; ignored"] * 2
+    ini = parse_system_list("[web]\nweb-01 hecate_link=https://wiki.example.com/web-01\n", "ansible-ini")
+    assert ini.systems[0].fields == {"link": "https://wiki.example.com/web-01"}

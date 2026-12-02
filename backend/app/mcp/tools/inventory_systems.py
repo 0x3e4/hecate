@@ -199,13 +199,15 @@ def register(mcp: FastMCP) -> None:
         notes: str | None = None,
         groups: list[str] | None = None,
         products: list[str] | None = None,
+        link: str | None = None,
     ) -> dict[str, Any]:
         """Add a system to the inventory. Requires write scope.
 
         `name` is the host name or FQDN, unique case-insensitively. `kind` ∈
         host|kubernetes-node|container|other, `exposure` ∈ internet|internal,
         `groups` are free labels (cluster, site, team), `products` the inventory
-        products that run on it (item ids or names from list_inventory_items). When SBOMs already arrive
+        products that run on it (item ids or names from list_inventory_items), `link`
+        a page about it elsewhere (http/https, e.g. its NetBox device). When SBOMs already arrive
         under this name, the system is linked to them at once; otherwise the first
         SBOM pushed under the name links it.
         """
@@ -227,7 +229,7 @@ def register(mcp: FastMCP) -> None:
                     return await _fail(tool, inputs, started_at, unresolved)
             payload = InventorySystemCreateRequest.model_validate({
                 "name": name, "kind": kind or None, "exposure": exposure or None, "environment": environment,
-                "owner": owner, "notes": notes, "groups": groups or [], "productIds": product_ids,
+                "owner": owner, "notes": notes, "groups": groups or [], "productIds": product_ids, "link": link,
             })
             try:
                 created = await get_inventory_system_service().create_system(payload)
@@ -249,11 +251,12 @@ def register(mcp: FastMCP) -> None:
         notes: str | None = None,
         groups: list[str] | None = None,
         products: list[str] | None = None,
+        link: str | None = None,
     ) -> dict[str, Any]:
         """Change a system, addressed by id or name (partial). Requires write scope.
 
         Only the fields you pass change. "" clears `kind`, `exposure`,
-        `environment`, `owner` or `notes`; `groups` replaces the labels ([] removes
+        `environment`, `owner`, `notes` or `link`; `groups` replaces the labels ([] removes
         them all), `products` replaces the inventory products that run on it (item
         ids or names; [] unlinks them all). Kind and exposure also reach the system's SBOM-import target, so
         "Affected in your scans" lists internet-facing systems first.
@@ -269,7 +272,10 @@ def register(mcp: FastMCP) -> None:
             from app.schemas.inventory_system import InventorySystemUpdateRequest
             from app.services.inventory_system_service import get_inventory_system_service
 
-            values = {"kind": kind, "exposure": exposure, "environment": environment, "owner": owner, "notes": notes}
+            values = {
+                "kind": kind, "exposure": exposure, "environment": environment, "owner": owner, "notes": notes,
+                "link": link,
+            }
             payload: dict[str, Any] = {k: (v or None) for k, v in values.items() if v is not None}
             if name is not None:
                 payload["name"] = name

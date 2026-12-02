@@ -45,6 +45,8 @@ export interface InventorySystemInput {
   owner?: string | null;
   notes?: string | null;
   groups?: string[];
+  /** A page about it elsewhere (http/https); null clears it. */
+  link?: string | null;
   /** Replaces the inventory products that run on the system (item ids); left out, the links stay. */
   productIds?: string[];
 }
@@ -59,7 +61,7 @@ export async function createInventorySystem(payload: InventorySystemInput): Prom
   return response.data;
 }
 
-/** Partial; null clears kind, exposure, environment, owner and notes. */
+/** Partial; null clears kind, exposure, environment, owner, notes and link. */
 export async function updateInventorySystem(
   systemId: string,
   payload: Partial<InventorySystemInput>,

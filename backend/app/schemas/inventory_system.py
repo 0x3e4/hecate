@@ -11,6 +11,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.services.inventory_system_lists import MAX_LINK_LENGTH, clean_link
+
 from app.schemas._utc import UtcDatetime
 from app.schemas.scan import ScanSummarySchema, TargetExposure, TargetKind
 
@@ -23,6 +25,16 @@ ListFormat = Literal["csv", "text", "ansible-ini", "ansible-yaml", "ansible-json
 _SOURCE_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,63}$"
 
 _MAX_GROUPS = 20
+
+
+def _link(value: str | None) -> str | None:
+    """Blank clears it; anything but an http(s) address without credentials is refused."""
+    if value is None or not value.strip():
+        return None
+    link = clean_link(value)
+    if link is None:
+        raise ValueError("link must be an http(s) address without credentials")
+    return link
 
 
 def _clean_groups(values: list[str] | None) -> list[str] | None:
@@ -44,6 +56,10 @@ class InventorySystemCreateRequest(BaseModel):
     owner: str | None = Field(default=None, max_length=200)
     notes: str | None = Field(default=None, max_length=2000)
     groups: list[str] = Field(default_factory=list, description="Free labels: cluster, site, team")
+    link: str | None = Field(
+        default=None, max_length=MAX_LINK_LENGTH,
+        description="A page about the system elsewhere, such as its NetBox device (http or https)",
+    )
     product_ids: list[str] | None = Field(
         default=None, alias="productIds", serialization_alias="productIds", max_length=1000,
         description="Inventory products that run on the system (item ids); unknown ids are ignored",
@@ -64,6 +80,11 @@ class InventorySystemCreateRequest(BaseModel):
     def _groups(cls, value: list[str]) -> list[str]:
         return _clean_groups(value) or []
 
+    @field_validator("link")
+    @classmethod
+    def _check_link(cls, value: str | None) -> str | None:
+        return _link(value)
+
 
 class InventorySystemUpdateRequest(BaseModel):
     """Partial update. ``null`` clears kind, exposure, environment, owner and notes."""
@@ -75,6 +96,7 @@ class InventorySystemUpdateRequest(BaseModel):
     owner: str | None = Field(default=None, max_length=200)
     notes: str | None = Field(default=None, max_length=2000)
     groups: list[str] | None = None
+    link: str | None = Field(default=None, max_length=MAX_LINK_LENGTH, description="null or blank clears it")
     product_ids: list[str] | None = Field(
         default=None, alias="productIds", serialization_alias="productIds", max_length=1000,
         description="Replaces the inventory products linked to the system (item ids; [] unlinks all); "
@@ -98,6 +120,11 @@ class InventorySystemUpdateRequest(BaseModel):
     def _groups(cls, value: list[str] | None) -> list[str] | None:
         return _clean_groups(value)
 
+    @field_validator("link")
+    @classmethod
+    def _check_link(cls, value: str | None) -> str | None:
+        return _link(value)
+
 
 class InventorySystemProduct(BaseModel):
     id: str
@@ -114,6 +141,7 @@ class InventorySystemResponse(BaseModel):
     owner: str | None = None
     notes: str | None = None
     groups: list[str] = Field(default_factory=list)
+    link: str | None = Field(default=None, description="A page about the system elsewhere, such as its NetBox device")
     source: SystemSource = "manual"
     target_id: str | None = Field(
         default=None, alias="targetId", serialization_alias="targetId",

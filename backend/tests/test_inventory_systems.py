@@ -309,3 +309,16 @@ async def test_backups_carry_systems_and_product_links(monkeypatch: pytest.Monke
     # An older backup without systems still restores.
     old = InventoryBackupPayload.model_validate({"metadata": data["metadata"], "items": data["items"]})
     assert (await restore.restore_inventory(old)).updated == 1
+
+
+async def test_a_system_link_is_checked_and_can_be_cleared() -> None:
+    from pydantic import ValidationError
+
+    svc = _service()
+    created = await svc.create_system(InventorySystemCreateRequest(name="web-01", link=" https://netbox.example.com/dcim/devices/4/ "))
+    assert created.link == "https://netbox.example.com/dcim/devices/4/"
+    for bad in ("javascript:alert(1)", "ftp://x.example.com/", "https://user:pw@x.example.com/"):
+        with pytest.raises(ValidationError):
+            InventorySystemUpdateRequest(link=bad)
+    cleared = await svc.update_system(created.id, InventorySystemUpdateRequest(link=""))
+    assert cleared is not None and cleared.link is None

@@ -1,7 +1,8 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import Select, { type StylesConfig } from "react-select";
-import { LuChevronDown, LuChevronsDownUp, LuChevronsUpDown, LuPencil, LuPlus, LuTrash2, LuUpload, LuX } from "react-icons/lu";
+import {
+  LuChevronDown, LuChevronsDownUp, LuChevronsUpDown, LuExternalLink, LuPencil, LuPlus, LuTrash2, LuUpload, LuX,
+} from "react-icons/lu";
 
 import {
   createInventorySystem,
@@ -16,6 +17,7 @@ import { BusyLabel, EmptyState, IconButton, Section, SeverityTag, Stat } from ".
 import { describeError } from "../utils/apiError";
 import { severityLabel } from "../utils/cveGroups";
 import { formatDateOnly, formatDateTime } from "../utils/dateFormat";
+import { sharedValue, type ChecklistOption } from "../utils/checklist";
 import { buildGroupTree, flattenGroupTree, groupPaths, type GroupNode } from "../utils/groupTree";
 import {
   isRetired,
@@ -30,6 +32,7 @@ import {
   type SystemFilters,
 } from "../utils/inventorySystems";
 import { TARGET_KINDS, exposureLabel, kindLabel } from "../utils/targetClass";
+import { ChecklistPicker, TakeOverHint } from "./ChecklistPicker";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { InventorySystemListImport } from "./InventorySystemListImport";
 import { DocsLink } from "./DocsLink";
@@ -38,11 +41,22 @@ import { useToastContext } from "./ToastProvider";
 
 const STATUSES: InventorySystemReportStatus[] = ["stale", "never", "reporting"];
 
-/** An inventory product in the "Products on it" picker. */
-export interface ProductOption {
-  value: string;
-  label: string;
+/** An inventory product in the "Products on it" picker, with what the system can take over from it. */
+export interface ProductOption extends ChecklistOption {
+  environment?: string | null;
+  owner?: string | null;
 }
+
+/** An outside page about a system, only as an http(s) address (the backend checks it too). */
+const safeLink = (link?: string | null): string | null => (link && /^https?:\/\//i.test(link) ? link : null);
+
+const linkHost = (link: string): string => {
+  try {
+    return new URL(link).host;
+  } catch {
+    return link;
+  }
+};
 
 interface FormState {
   name: string;
@@ -52,11 +66,12 @@ interface FormState {
   owner: string;
   groups: string;
   notes: string;
+  link: string;
   productIds: string[];
 }
 
 const EMPTY_FORM: FormState = {
-  name: "", kind: "host", exposure: "", environment: "", owner: "", groups: "", notes: "", productIds: [],
+  name: "", kind: "host", exposure: "", environment: "", owner: "", groups: "", notes: "", link: "", productIds: [],
 };
 
 const formFor = (system: InventorySystem): FormState => ({
@@ -67,6 +82,7 @@ const formFor = (system: InventorySystem): FormState => ({
   owner: system.owner ?? "",
   groups: system.groups.join(", "),
   notes: system.notes ?? "",
+  link: system.link ?? "",
   productIds: system.products.map((p) => p.id),
 });
 
@@ -84,7 +100,6 @@ export const InventorySystemsPanel = ({
   loaded,
   environmentSuggestions,
   productOptions,
-  selectStyles,
   onChanged,
 }: {
   systems: InventorySystem[];
@@ -93,7 +108,6 @@ export const InventorySystemsPanel = ({
   environmentSuggestions: string[];
   /** Inventory products to link; empty while they load, and then the links are left alone. */
   productOptions: ProductOption[];
-  selectStyles: StylesConfig<ProductOption, true>;
   onChanged: () => Promise<void> | void;
 }) => {
   const { t } = useI18n();
@@ -140,6 +154,24 @@ export const InventorySystemsPanel = ({
     if (!saving) setEditing(null);
   };
 
+  // Environment and owner of the products on the system: an empty field takes the value
+  // they agree on when the products change; a filled one is only offered it (TakeOverHint).
+  const linkedShared = (ids: string[]) => {
+    const linked = productOptions.filter((o) => ids.includes(o.value));
+    return { environment: sharedValue(linked.map((o) => o.environment)), owner: sharedValue(linked.map((o) => o.owner)) };
+  };
+  const fromProducts = linkedShared(form.productIds);
+  const setProducts = (ids: string[]) => {
+    const shared = linkedShared(ids);
+    setForm((f) => ({
+      ...f,
+      productIds: ids,
+      environment: f.environment.trim() ? f.environment : shared.environment ?? f.environment,
+      owner: f.owner.trim() ? f.owner : shared.owner ?? f.owner,
+    }));
+  };
+  const productsSource = t("the products on it", "den Produkten darauf");
+
   const save = async () => {
     if (!form.name.trim()) {
       setFormError(t("A name is needed.", "Ein Name ist nötig."));
@@ -152,6 +184,7 @@ export const InventorySystemsPanel = ({
       environment: form.environment.trim() || null,
       owner: form.owner.trim() || null,
       notes: form.notes.trim() || null,
+      link: form.link.trim() || null,
       groups: parseGroups(form.groups),
       // The other side of "Runs on" in the product dialog; only sent once the products are known.
       ...(productOptions.length > 0 ? { productIds: form.productIds } : {}),
@@ -173,6 +206,8 @@ export const InventorySystemsPanel = ({
       setFormError(
         described.status === 409
           ? t("A system with this name already exists.", "Ein System mit diesem Namen gibt es bereits.")
+          : described.status === 422 && form.link.trim()
+          ? t("The link must be an http or https address.", "Der Link muss eine http- oder https-Adresse sein.")
           : described.detail || t("Saving failed.", "Speichern fehlgeschlagen."),
       );
     } finally {
@@ -206,6 +241,20 @@ export const InventorySystemsPanel = ({
               <Link to={`/scans/targets/${encodeURIComponent(system.targetId)}`}>{system.name}</Link>
             ) : (
               <span>{system.name}</span>
+            )}
+            {safeLink(system.link) && (
+              <a
+                className="inventory-systems-link"
+                href={safeLink(system.link) ?? undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={linkHost(system.link ?? "")}
+              >
+                <LuExternalLink aria-hidden="true" />
+                <span className="visually-hidden">
+                  {t(`${system.name} on ${linkHost(system.link ?? "")}`, `${system.name} auf ${linkHost(system.link ?? "")}`)}
+                </span>
+              </a>
             )}
             <TargetClassChips kind={system.kind} exposure={system.exposure} />
           </div>
@@ -484,7 +533,7 @@ export const InventorySystemsPanel = ({
       {editing && (
         <div className="dialog-overlay" role="presentation" onClick={close}>
           <div
-            className="dialog dialog--wide"
+            className="dialog dialog--wide inventory-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="inventory-system-dialog-title"
@@ -558,6 +607,12 @@ export const InventorySystemsPanel = ({
                 <datalist id="system-environment-suggestions">
                   {environmentSuggestions.map((env) => <option key={env} value={env} />)}
                 </datalist>
+                <TakeOverHint
+                  value={fromProducts.environment}
+                  current={form.environment}
+                  source={productsSource}
+                  onUse={(environment) => setForm({ ...form, environment })}
+                />
               </div>
               <div className="inventory-field">
                 <label className="inventory-label" htmlFor="system-owner">{t("Owner", "Verantwortlich")}</label>
@@ -567,6 +622,12 @@ export const InventorySystemsPanel = ({
                   className="inventory-input"
                   value={form.owner}
                   onChange={(e) => setForm({ ...form, owner: e.target.value })}
+                />
+                <TakeOverHint
+                  value={fromProducts.owner}
+                  current={form.owner}
+                  source={productsSource}
+                  onUse={(owner) => setForm({ ...form, owner })}
                 />
               </div>
               <div className="inventory-field inventory-field--full">
@@ -580,22 +641,34 @@ export const InventorySystemsPanel = ({
                   placeholder={t("dmz, cluster-a, payments", "dmz, cluster-a, zahlungen")}
                 />
               </div>
+              <div className="inventory-field inventory-field--full">
+                <label className="inventory-label" htmlFor="system-link">{t("Link (optional)", "Link (optional)")}</label>
+                <input
+                  id="system-link"
+                  type="url"
+                  className="inventory-input"
+                  value={form.link}
+                  onChange={(e) => setForm({ ...form, link: e.target.value })}
+                  placeholder="https://netbox.example.com/dcim/devices/4/"
+                  aria-describedby="system-link-hint"
+                />
+                <p id="system-link-hint" className="inventory-systems-hint">
+                  {t(
+                    "Its page elsewhere, such as the NetBox device. Lists from NetBox fill it in.",
+                    "Seine Seite anderswo, etwa das NetBox-Gerät. Listen aus NetBox tragen ihn ein.",
+                  )}
+                </p>
+              </div>
               {productOptions.length > 0 && (
                 <div className="inventory-field inventory-field--full">
-                  <label className="inventory-label" htmlFor="system-products">
-                    {t("Products on it (optional)", "Produkte darauf (optional)")}
-                  </label>
-                  <Select<ProductOption, true>
-                    inputId="system-products"
-                    isMulti
+                  <ChecklistPicker
+                    id="system-products"
+                    legend={t("Products on it (optional)", "Produkte darauf (optional)")}
                     options={productOptions}
-                    value={productOptions.filter((o) => form.productIds.includes(o.value))}
-                    onChange={(selected) => setForm({ ...form, productIds: selected.map((o) => o.value) })}
-                    placeholder={t("Products…", "Produkte…")}
-                    styles={selectStyles}
-                    menuPortalTarget={document.body}
-                    menuPosition="fixed"
-                    noOptionsMessage={() => t("No more products", "Keine weiteren Produkte")}
+                    selected={form.productIds}
+                    onChange={setProducts}
+                    filterPlaceholder={t("Filter products…", "Produkte filtern…")}
+                    emptyText={t("No product matches.", "Kein Produkt passt.")}
                   />
                 </div>
               )}
