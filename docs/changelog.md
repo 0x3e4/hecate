@@ -28,6 +28,7 @@ generated from it on every semver tag. The format follows
 
 ### Fixed
 
+- Frontend: React Router 7.18.5 (CVE-2026-139994 to -139999). Most of the six sit in server-side modes Hecate's client-only SPA does not use; the route-matching ReDoS (CVE-2026-139998) runs in the browser too, where a crafted link could stall the tab.
 - **Images took the OS security fixes of their base image's build day only.** Every Dockerfile upgrades the distribution packages on top of its base image, but CI's layer cache kept that step from the day the base image last changed, so fixes released since (here Alpine's busybox 1.37.0-r32 and OpenSSL 3.5.10) never reached the frontend and docs images. The upgrade step now carries the build date in its cache key (`OS_PACKAGES_DATE`, set by CI), so it runs again once a day.
 - **VEX rule names were cut off** in a scan's Findings table: a name longer than about 14rem was clipped without an ellipsis, and the chip sat a few pixels right of the status above it. It now sits flush under the status and wraps a long name.
 - **Docs stayed at an old version after an update** when served from the `docs` compose service: it sits behind a profile, which `docker compose pull && docker compose up -d` skips. The deployment guide now sets `COMPOSE_PROFILES=docs` in `.env`.
