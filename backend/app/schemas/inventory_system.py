@@ -19,7 +19,7 @@ from app.schemas.scan import ScanSummarySchema, TargetExposure, TargetKind
 ReportStatus = Literal["reporting", "stale", "never"]
 SystemSource = Literal["manual", "sbom-import", "list"]
 ListMode = Literal["merge", "replace"]
-ListFormat = Literal["csv", "text", "ansible-ini", "ansible-yaml", "ansible-json", "json"]
+ListFormat = Literal["csv", "text", "ansible-ini", "ansible-yaml", "ansible-json", "netbox", "json"]
 _SOURCE_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,63}$"
 
 _MAX_GROUPS = 20

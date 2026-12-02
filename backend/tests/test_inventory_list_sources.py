@@ -377,3 +377,55 @@ def test_routes_are_admin_only_and_mounted_before_the_systems(monkeypatch: pytes
     assert http.put(f"{base}/{source_id}", json={"enabled": False}, headers=admin).json()["nextRunAt"] is None
     assert http.delete(f"{base}/{source_id}", headers=admin).status_code == 204
     assert http.delete(f"{base}/{source_id}", headers=admin).status_code == 404
+
+
+# ---------------------------------------------------------------- NetBox pages
+
+
+def _page(names: list[str], next_: str | None) -> bytes:
+    import json as _json
+    return _json.dumps({"count": 5, "next": next_, "previous": None, "results": [{"id": i, "name": n} for i, n in enumerate(names)]}).encode()
+
+
+async def test_fetch_follows_netbox_pages_on_the_saved_url(transport) -> None:
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        offset = request.url.params.get("offset", "0")
+        # NetBox behind a proxy names itself http:// and by an internal host in "next".
+        pages = {
+            "0": _page(["a", "b"], "http://netbox.internal:8080/api/dcim/devices/?limit=2&offset=2"),
+            "2": _page(["c", "d"], "http://netbox.internal:8080/api/dcim/devices/?limit=2&offset=4"),
+            "4": _page(["e"], None),
+        }
+        return httpx.Response(200, content=pages[offset])
+
+    transport["handler"] = handler
+    text = await fetch_list("https://netbox.example.com/api/dcim/devices/?limit=2", ("Authorization", "Token abc"))
+    assert seen == [
+        "https://netbox.example.com/api/dcim/devices/?limit=2",
+        "https://netbox.example.com/api/dcim/devices/?limit=2&offset=2",
+        "https://netbox.example.com/api/dcim/devices/?limit=2&offset=4",
+    ]
+    from app.services.inventory_system_lists import parse_system_list
+    parsed = parse_system_list(text)
+    assert parsed.format == "netbox" and [s.name for s in parsed.systems] == ["a", "b", "c", "d", "e"]
+    assert parsed.skipped == []
+
+
+async def test_netbox_paging_is_bounded(transport, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(module, "MAX_LIST_PAGES", 3)
+    transport["handler"] = lambda request: httpx.Response(
+        200, content=_page(["x"], "https://netbox.example.com/api/dcim/devices/?offset=1")
+    )
+    with pytest.raises(ListFetchError) as exc:
+        await fetch_list("https://netbox.example.com/api/dcim/devices/", None)
+    assert exc.value.kind == "too_large" and "limit=1000" in exc.value.message
+
+
+async def test_a_refused_credential_says_so(transport) -> None:
+    transport["handler"] = lambda request: httpx.Response(403, json={"detail": "Invalid token"})
+    with pytest.raises(ListFetchError) as exc:
+        await fetch_list("https://netbox.example.com/api/dcim/devices/", ("Authorization", "Token x"))
+    assert exc.value.kind == "http_status" and "credential" in exc.value.message and "Invalid token" not in exc.value.message

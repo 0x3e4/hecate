@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [Unreleased]
+
+### Added
+
+- **NetBox as a server list**: a device or virtual machine list of NetBox's REST API (`/api/dcim/devices/`, `/api/virtualization/virtual-machines/`) is a list format of its own, detected like the others. Hecate follows NetBox's pages on the saved URL, takes the site (as *site/location*), role, tenant, cluster and tags as groups, makes virtual machines hosts, and reads `hecate_kind`, `hecate_exposure`, `hecate_environment`, `hecate_owner` and `hecate_notes` from custom fields. Tested against NetBox 4.7.6 with both token forms. See [NetBox](docs/guide/inventory.md#netbox).
+
+### Changed
+
+- **Server lists show their errors better**: a failed **Preview** or **Fetch now** is a toast instead of a red line under the table; the row's last fetch says *Failed* and gives the reason in quiet text. A 401 or 403 now says that the credential is missing or not accepted, a 404 that there is no list at the URL, and JSON that is no known list names the shapes Hecate reads.
+
 ## [2.6.0-beta.1] - 2026-12-02
 
 ### Added

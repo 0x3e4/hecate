@@ -640,7 +640,7 @@ export interface InventorySystem {
   updatedAt: string;
 }
 
-export type InventorySystemListFormat = "csv" | "text" | "ansible-ini" | "ansible-yaml" | "ansible-json" | "json";
+export type InventorySystemListFormat = "csv" | "text" | "ansible-ini" | "ansible-yaml" | "ansible-json" | "netbox" | "json";
 
 export interface InventorySystemImportResult {
   format: InventorySystemListFormat;

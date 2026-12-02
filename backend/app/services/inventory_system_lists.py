@@ -1,4 +1,4 @@
-"""Server lists for the inventory's systems: CSV, text, Ansible and Hecate JSON.
+"""Server lists for the inventory's systems: CSV, text, Ansible, NetBox and Hecate JSON.
 
 A list names systems and, optionally, what they are. It comes from a file
 someone keeps (static) or from a script on their side that pushes it on a
@@ -16,6 +16,15 @@ Formats (``LIST_FORMATS``, detected when not named):
 - ``ansible-yaml``: an Ansible YAML inventory (``all: hosts / children / vars``).
 - ``ansible-json``: the output of ``ansible-inventory --list`` (any inventory
   source, plugins included, comes out in this shape).
+- ``netbox``: a NetBox REST list of devices or virtual machines
+  (``/api/dcim/devices/``, ``/api/virtualization/virtual-machines/``, the
+  ``{"count", "next", "results"}`` page shape). Groups are the site (as
+  ``site/location`` when there is a location), role, tenant, cluster and
+  tags; custom fields ``hecate_kind``, ``hecate_exposure``,
+  ``hecate_environment``, ``hecate_owner`` and ``hecate_notes`` set the fields,
+  and a virtual machine is a ``host`` unless its ``hecate_kind`` says otherwise.
+  A fetched list follows ``next`` (inventory_list_source_service.py); a pasted
+  or uploaded page reads that page only and says so.
 - ``json``: ``{"systems": [{"name": …, "kind": …, "groups": […]}]}`` or the list
   alone; the ``systems`` of an inventory backup read the same way.
 
@@ -34,7 +43,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-LIST_FORMATS = ("csv", "text", "ansible-ini", "ansible-yaml", "ansible-json", "json")
+LIST_FORMATS = ("csv", "text", "ansible-ini", "ansible-yaml", "ansible-json", "netbox", "json")
 MAX_LIST_SYSTEMS = 10_000
 MAX_LIST_BYTES = 5 * 1024 * 1024
 
@@ -353,10 +362,60 @@ def _parse_ansible_json(data: dict[str, Any], skipped: list[dict[str, Any]]) -> 
     return groups.systems(skipped)
 
 
+def is_netbox_page(data: Any) -> bool:
+    """NetBox's (Django REST framework's) page shape: ``{"count", "next", "previous", "results": [...]}``."""
+    return isinstance(data, dict) and isinstance(data.get("results"), list) and "count" in data
+
+
+def _nb_name(value: Any) -> str | None:
+    """The name of a nested NetBox object (``{"id", "name", "slug", …}``), or a plain string."""
+    if isinstance(value, dict):
+        value = value.get("name") or value.get("display")
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def _parse_netbox(data: Any, skipped: list[dict[str, Any]]) -> list[ListedSystem]:
+    if not is_netbox_page(data):
+        raise ListError('A NetBox list is the API\'s page shape: {"count": …, "results": [{"name": …}, …]}.')
+    rows = data["results"]
+    if data.get("next"):
+        # A fetched source follows "next"; a pasted or uploaded file holds one page.
+        skipped.append({
+            "where": "list",
+            "reason": f"only this page was read ({len(rows)} of {data.get('count')}); "
+                      "fetch the URL as a list source, or ask for one page with ?limit=",
+        })
+    systems: dict[str, ListedSystem] = {}
+    for index, row in enumerate(rows, start=1):
+        if not isinstance(row, dict):
+            continue
+        where = f"id {row.get('id')}" if row.get("id") is not None else f"entry {index}"
+        name = _clean_name(row.get("name"))
+        if name is None:
+            skipped.append({"where": where, "reason": "no name in NetBox"})
+            continue
+        # The site, as "site/location" when the device has a location (a tree level on
+        # Inventory → Systems); NetBox 4 says "role", NetBox 3 devices "device_role".
+        site, location = _nb_name(row.get("site")), _nb_name(row.get("location"))
+        groups = [f"{site}/{location}" if site and location else site] + [
+            _nb_name(row.get(key)) for key in ("role", "device_role", "tenant", "cluster")
+        ] + [_nb_name(tag) for tag in row.get("tags") or []]
+        custom = row.get("custom_fields") if isinstance(row.get("custom_fields"), dict) else {}
+        values = _hecate_vars(custom)
+        # A defined custom field comes back on every object, null where unset (seen on NetBox 4.7).
+        if not values.get("kind") and "vcpus" in row and "device_type" not in row:
+            values["kind"] = "host"  # a virtual machine
+        _merge(systems, name, [g for g in groups if g], _clean_fields(values, where, skipped))
+    return list(systems.values())
+
+
 def _parse_hecate_json(data: Any, skipped: list[dict[str, Any]]) -> list[ListedSystem]:
     rows = data.get("systems") if isinstance(data, dict) else data
     if not isinstance(rows, list):
-        raise ListError('A Hecate list is {"systems": [{"name": …}, …]}.')
+        raise ListError(
+            'This JSON is none of the known lists: Hecate ({"systems": [{"name": …}, …]}), '
+            "ansible-inventory --list, or a NetBox API page ({\"results\": [...]})."
+        )
     systems: dict[str, ListedSystem] = {}
     for index, row in enumerate(rows, start=1):
         name = _clean_name(row.get("name")) if isinstance(row, dict) else _clean_name(row)
@@ -383,6 +442,8 @@ def detect_list_format(content: str) -> str:
             isinstance(v, dict) and ("hosts" in v or "children" in v) for v in data.values()
         )):
             return "ansible-json"
+        if is_netbox_page(data):
+            return "netbox"
         if data is not None:
             return "json"
     first = next((line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")), "")
@@ -423,6 +484,8 @@ def parse_system_list(content: str, fmt: str | None = None) -> ParsedList:
             if not isinstance(data, dict):
                 raise ListError("ansible-inventory --list writes an object of groups.")
             systems = _parse_ansible_json(data, skipped)
+        elif fmt == "netbox":
+            systems = _parse_netbox(data, skipped)
         else:
             systems = _parse_hecate_json(data, skipped)
     if len(systems) > MAX_LIST_SYSTEMS:

@@ -75,6 +75,7 @@ list on a schedule, so the inventory follows the fleet without anyone editing it
 | Ansible INI | `[group]` sections, `[group:children]`, `[group:vars]`, ranges such as `web[01:20].example.com`. |
 | Ansible YAML | `all:` with `hosts`, `children` and `vars`. |
 | `ansible-inventory --list` | The JSON Ansible prints for any inventory, dynamic inventory plugins included. |
+| NetBox API | A device or virtual machine list of NetBox's REST API (`{"count": …, "results": [...]}`), see [NetBox](#netbox). |
 | Hecate JSON | `{"systems": [{"name": "web-01", "kind": "host", "groups": ["dmz"]}]}`; the `systems` of an inventory backup read the same way. |
 
 The format is detected; pick it in the dialog (or send `format`) when the detection guesses wrong.
@@ -197,8 +198,40 @@ sends a *sync failed* notification. After the half-of-the-list refusal, **Apply 
 answer once.
 
 A list behind a login takes a credential: a header name (`Authorization` by default, or e.g.
-`X-API-Key`) and its value, such as `Token 0123…` for NetBox or `Bearer …` for AWX. It is only sent
-over https, stored on the server and never shown again; leave the field empty to keep it.
+`X-API-Key`) and its value, such as `Bearer nbt_…` for NetBox or `Bearer …` for AWX. It is only sent
+over https, stored on the server and never shown again; leave the field empty to keep it. A list that
+answers HTTP 401 or 403 says so: the credential is missing, wrong, or its account may not read the list.
+
+#### NetBox
+
+Hecate reads NetBox's REST API directly; no export template or script is needed. Add one server list
+per object type, with an API token of a user who may view them:
+
+| List | URL |
+| --- | --- |
+| Devices (hosts, hypervisors, appliances) | `https://netbox.example.com/api/dcim/devices/?limit=1000` |
+| Virtual machines | `https://netbox.example.com/api/virtualization/virtual-machines/?limit=1000` |
+
+- **Credential**: header `Authorization`, value `Bearer nbt_<key>.<token>` (NetBox 4.5 and later; the
+  `nbt_` prefix belongs to the token). Older NetBox versions use `Token <40 characters>`. Without it
+  NetBox answers 403, the same as for a token without the view permission.
+- **Paging**: NetBox answers in pages (50 entries unless `limit` asks for more, at most its
+  `MAX_PAGE_SIZE`, 1,000 by default). Hecate follows `next` up to 200 pages and 5 MB in all, on the URL
+  you saved: only the page number is taken from NetBox's link, so a NetBox behind a proxy that writes
+  `http://` or an internal host into `next` still works. `&exclude=config_context` keeps the pages small.
+- **Filters** go into the URL like in NetBox itself, for example `&status=active&role=server` or
+  `&tag=prod`.
+- **What a system takes**: the name (a device without one is left out and listed under *left out*),
+  the groups site (as *site/location* when the device has a location, a level of the tree on the
+  Systems tab), role, tenant, cluster and tags. A virtual machine is a `host`; for devices the kind stays
+  open, since a NetBox device is a server as often as a switch. Custom fields named like the Ansible
+  variables set the fields: `hecate_kind`, `hecate_exposure`, `hecate_environment`, `hecate_owner`,
+  `hecate_notes`.
+- **Names**: a system picks up the SBOMs pushed under its name, so NetBox's name and the `targetName` of
+  the push have to agree (both the FQDN, or both the short name).
+
+A NetBox answer pasted into **Import list** reads that one page and says so; fetch the URL as a
+server list to get all of them.
 
 The backend makes these requests, so only admins manage server lists, and the URL is held to the same
 rules as advisory feeds:

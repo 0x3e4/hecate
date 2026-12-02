@@ -38,6 +38,7 @@ const FORMATS: { value: InventorySystemListFormat | ""; en: string; de: string }
   { value: "ansible-ini", en: "Ansible INI", de: "Ansible INI" },
   { value: "ansible-yaml", en: "Ansible YAML", de: "Ansible YAML" },
   { value: "ansible-json", en: "ansible-inventory --list", de: "ansible-inventory --list" },
+  { value: "netbox", en: "NetBox API (devices, VMs)", de: "NetBox-API (Geräte, VMs)" },
   { value: "json", en: "Hecate JSON", de: "Hecate JSON" },
 ];
 
@@ -169,8 +170,19 @@ export const InventoryListSourcesPanel = () => {
     try {
       const outcome = await pullInventoryListSource(source.id, options);
       if (!options.dryRun) replace(outcome.source);
-      setOutcomes((current) => ({ ...current, [source.id]: outcome }));
-      if (!options.dryRun && outcome.ok) {
+      const keepRow = outcome.ok || outcome.errorKind === "too_destructive";
+      setOutcomes((current) => {
+        const next = { ...current };
+        if (keepRow) next[source.id] = outcome;
+        else delete next[source.id];
+        return next;
+      });
+      if (!outcome.ok && outcome.errorKind !== "too_destructive") {
+        showToast(
+          `${source.source}: ${outcome.error ?? t("The list could not be fetched.", "Die Liste konnte nicht abgerufen werden.")}`,
+          "error",
+        );
+      } else if (!options.dryRun && outcome.ok) {
         showToast(t(`List "${source.source}" fetched.`, `Liste „${source.source}“ abgerufen.`), "success");
       }
     } catch (error) {
@@ -376,13 +388,14 @@ export const InventoryListSourcesPanel = () => {
                           {source.lastRunAt ? (
                             <>
                               {formatDateTime(source.lastRunAt)}
-                              <span className={`list-sources-sub${source.lastStatus === "error" ? " list-sources-error" : ""}`}>
-                                {source.lastStatus === "error"
-                                  ? source.lastError
-                                  : source.lastResult
-                                    ? changesText(source.lastResult, t)
-                                    : null}
-                              </span>
+                              {source.lastStatus === "error" ? (
+                                <span className="list-sources-sub">
+                                  <span className="list-sources-failed">{t("Failed", "Fehlgeschlagen")}</span>{" "}
+                                  {source.lastError}
+                                </span>
+                              ) : source.lastResult ? (
+                                <span className="list-sources-sub">{changesText(source.lastResult, t)}</span>
+                              ) : null}
                             </>
                           ) : (
                             <span className="list-sources-sub">
@@ -448,7 +461,7 @@ export const InventoryListSourcesPanel = () => {
                                 .
                               </span>
                             ) : (
-                              <span className="list-sources-error">{outcome.error}</span>
+                              <span>{outcome.error}</span>
                             )}
                             {outcome.errorKind === "too_destructive" && (
                               <button

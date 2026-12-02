@@ -15,6 +15,16 @@ generated from it on every semver tag. The format follows
 
 ### Added
 
+- **NetBox as a server list**: a device or virtual machine list of NetBox's REST API (`/api/dcim/devices/`, `/api/virtualization/virtual-machines/`) is a list format of its own, detected like the others. Hecate follows NetBox's pages on the saved URL, takes the site (as *site/location*), role, tenant, cluster and tags as groups, makes virtual machines hosts, and reads `hecate_kind`, `hecate_exposure`, `hecate_environment`, `hecate_owner` and `hecate_notes` from custom fields. Tested against NetBox 4.7.6 with both token forms. See [NetBox](guide/inventory.md#netbox).
+
+### Changed
+
+- **Server lists show their errors better**: a failed **Preview** or **Fetch now** is a toast instead of a red line under the table; the row's last fetch says *Failed* and gives the reason in quiet text. A 401 or 403 now says that the credential is missing or not accepted, a 404 that there is no list at the URL, and JSON that is no known list names the shapes Hecate reads.
+
+## [2.6.0-beta.1] - 2026-12-02
+
+### Added
+
 - **API tokens limited to targets** ([#3](https://github.com/0x3e4/hecate/issues/3)): a `scan:submit` or `sbom:import` token can carry target id patterns (`k8s:prod-eu/*`, `ghcr.io/acme/*`; `*` and `?`, case-insensitive), chosen under **Targets → Only matching targets** when it is created. It then writes only the targets they match, worked out the way the scan or import works them out, and runs no checks; anything else is `403`. Tokens without patterns behave as before. The token list shows the patterns, and the audit log records them.
 - **Inventory → Systems grouped as a tree**: once systems have groups (set by hand, by a server list or Ansible), the list shows them like SCA → Targets, `/` nesting a group, each group's row with its system count, how many are not reporting, the worst severity and the findings, also when collapsed. A system in several groups appears under each but counts once per level; **By group** switches back to the flat list.
 - **Group paths as a tree** on SCA → Targets: a `/` in a target's group (`prod-eu/shop/web`, as Kubernetes pushes set it) nests it, and every level shows how many targets it holds and their summed findings, also when collapsed. Groups without a `/` look as before.

@@ -15,10 +15,11 @@ inventory; the response itself is never shown. Managing sources is admin-only
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 from uuid import uuid4
 
 import httpx
@@ -38,7 +39,7 @@ from app.schemas.inventory_system import (
 from app.services.advisory_feed_service import redact_feed_url
 from app.services.http.public_host import is_public_url
 from app.services.http.ssl import get_http_verify
-from app.services.inventory_system_lists import MAX_LIST_BYTES, ListError, parse_system_list
+from app.services.inventory_system_lists import MAX_LIST_BYTES, ListError, is_netbox_page, parse_system_list
 from app.services.inventory_system_service import (
     InventorySystemService,
     ListTooDestructive,
@@ -49,6 +50,9 @@ from app.utils.strings import has_control_chars
 log = structlog.get_logger()
 
 MAX_LIST_SOURCES = 20
+# NetBox pages: at its default page size of 50 that is 10,000 systems, the list limit;
+# ``?limit=1000`` (NetBox's default MAX_PAGE_SIZE) needs ten.
+MAX_LIST_PAGES = 200
 _ERROR_TEXT_LIMIT = 300
 
 
@@ -90,8 +94,61 @@ _NOT_PUBLIC = (
 )
 
 
+def _status_message(status: int) -> str:
+    if status in (401, 403):
+        return (
+            f"The server refused access (HTTP {status}): the credential header is missing or not accepted, "
+            "or its account may not read this list."
+        )
+    if status == 404:
+        return "The server answered HTTP 404: there is no list at this URL."
+    return f"The server answered HTTP {status}."
+
+
+def _next_page_url(url: str, next_link: Any) -> str | None:
+    """The next page on the source's own URL: only the query string of NetBox's ``next`` is taken.
+
+    NetBox builds ``next`` from the Host it sees, so behind a proxy it can say
+    http:// for an https list or name an internal host. Keeping scheme, host and
+    path from the configured URL keeps every page on what was checked and saved.
+    """
+    if not isinstance(next_link, str) or not next_link:
+        return None
+    query = urlsplit(next_link).query
+    if not query:
+        return None
+    parts = urlsplit(url)
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, query, ""))
+
+
+async def _read(client: httpx.AsyncClient, url: str, budget: int) -> bytes:
+    async with client.stream("GET", url) as response:
+        if response.is_redirect:
+            raise ListFetchError("redirect", f"The server answered with a redirect (HTTP {response.status_code}); use the final URL.")
+        if response.status_code != 200:
+            raise ListFetchError("http_status", _status_message(response.status_code))
+        body = bytearray()
+        async for chunk in response.aiter_bytes():
+            body.extend(chunk)
+            if len(body) > budget:
+                raise ListFetchError("too_large", f"The list is larger than {MAX_LIST_BYTES // (1024 * 1024)} MB.")
+        return bytes(body)
+
+
+def _decode(body: bytes) -> str:
+    try:
+        return body.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ListFetchError("not_text", "The answer is not UTF-8 text.") from exc
+
+
 async def fetch_list(url: str, header: Header) -> str:
-    """GET the list: guarded host, no redirects, at most ``MAX_LIST_BYTES``, UTF-8 text."""
+    """GET the list: guarded host, no redirects, at most ``MAX_LIST_BYTES``, UTF-8 text.
+
+    A NetBox page with a ``next`` link is followed (``_next_page_url``), at most
+    ``MAX_LIST_PAGES`` pages and ``MAX_LIST_BYTES`` in all, and handed on as one
+    page holding every result.
+    """
     if not await _host_allowed(url):
         raise ListFetchError("not_public", _NOT_PUBLIC)
     headers = {"User-Agent": settings.ingestion_user_agent, "Accept": "*/*"}
@@ -104,22 +161,42 @@ async def fetch_list(url: str, header: Header) -> str:
             follow_redirects=False,
             headers=headers,
         ) as client:
-            async with client.stream("GET", url) as response:
-                if response.is_redirect:
-                    raise ListFetchError("redirect", f"The server answered with a redirect (HTTP {response.status_code}); use the final URL.")
-                if response.status_code != 200:
-                    raise ListFetchError("http_status", f"The server answered HTTP {response.status_code}.")
-                body = bytearray()
-                async for chunk in response.aiter_bytes():
-                    body.extend(chunk)
-                    if len(body) > MAX_LIST_BYTES:
-                        raise ListFetchError("too_large", f"The list is larger than {MAX_LIST_BYTES // (1024 * 1024)} MB.")
+            body = await _read(client, url, MAX_LIST_BYTES)
+            text = _decode(body)
+            first = _json_or_none(text)
+            if not is_netbox_page(first) or not first.get("next"):
+                return text
+            results = list(first["results"])
+            used = len(body)
+            next_url = _next_page_url(url, first.get("next"))
+            pages = 1
+            while next_url:
+                pages += 1
+                if pages > MAX_LIST_PAGES:
+                    raise ListFetchError(
+                        "too_large",
+                        f"The list has more than {MAX_LIST_PAGES} pages; ask for bigger pages with ?limit=1000.",
+                    )
+                page_body = await _read(client, next_url, MAX_LIST_BYTES - used)
+                used += len(page_body)
+                page = _json_or_none(_decode(page_body))
+                if not is_netbox_page(page):
+                    raise ListFetchError("not_text", f"Page {pages} of the list is not a NetBox page.")
+                results.extend(page["results"])
+                next_url = _next_page_url(url, page.get("next"))
     except httpx.HTTPError as exc:
         raise ListFetchError("network", f"The request failed ({type(exc).__name__}).") from exc
+    return json.dumps({"count": len(results), "next": None, "previous": None, "results": results})
+
+
+def _json_or_none(text: str) -> Any:
+    stripped = text.lstrip()
+    if not stripped.startswith("{"):
+        return None
     try:
-        return bytes(body).decode("utf-8-sig")
-    except UnicodeDecodeError as exc:
-        raise ListFetchError("not_text", "The answer is not UTF-8 text.") from exc
+        return json.loads(stripped)
+    except json.JSONDecodeError:
+        return None
 
 
 def next_run_at(doc: dict[str, Any]) -> datetime | None:

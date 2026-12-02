@@ -15,6 +15,7 @@ const FORMATS: { value: InventorySystemListFormat | ""; en: string; de: string }
   { value: "ansible-ini", en: "Ansible INI", de: "Ansible INI" },
   { value: "ansible-yaml", en: "Ansible YAML", de: "Ansible YAML" },
   { value: "ansible-json", en: "ansible-inventory --list", de: "ansible-inventory --list" },
+  { value: "netbox", en: "NetBox API (devices, VMs)", de: "NetBox-API (Geräte, VMs)" },
   { value: "json", en: "Hecate JSON", de: "Hecate JSON" },
 ];
 

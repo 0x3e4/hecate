@@ -289,3 +289,70 @@ async def test_push_with_a_sync_token(client) -> None:
                      headers={"X-API-Key": sync}).status_code == 422
     assert http.post("/inventory/systems/import", json={"content": "a"},
                      headers={"X-System-Password": PASSWORD}).status_code == 200
+
+
+# ---------------------------------------------------------------- NetBox API lists
+
+
+def _nb_device(id_: int, name: str | None, *, site: str = "Main site", location: str | None = "Server room",
+               role: str = "Server", tags: tuple[str, ...] = (), custom: dict[str, Any] | None = None) -> dict[str, Any]:
+    """A device as NetBox 4's REST API returns it (trimmed to the fields that matter, plus some noise)."""
+    nested = lambda name_: {"id": 1, "url": "http://netbox.example.com/api/x/1/", "display": name_, "name": name_, "slug": name_.lower()}  # noqa: E731
+    return {
+        "id": id_, "url": f"http://netbox.example.com/api/dcim/devices/{id_}/", "display": name or f"Device {id_}", "name": name,
+        "device_type": {"id": 3, "model": "PowerEdge R760", "manufacturer": nested("Dell")},
+        "role": nested(role), "tenant": nested("Example Corp"), "platform": nested("VMware ESXi 8.0.3"),
+        "site": nested(site), "location": nested(location) if location else None, "rack": nested("Rack#2"),
+        "status": {"value": "active", "label": "Active"}, "cluster": None, "primary_ip": None,
+        "comments": "**Hardware**\nBIOS: 2.11.4", "tags": [nested(t) for t in tags],
+        "custom_fields": {"source": "vmware", "uuid": None, **(custom or {})},
+        "config_context": {}, "interface_count": 10,
+    }
+
+
+def _nb_page(results: list[dict[str, Any]], *, next_: str | None = None, count: int | None = None) -> str:
+    return json.dumps({"count": count if count is not None else len(results), "next": next_, "previous": None, "results": results})
+
+
+def test_netbox_devices_become_systems_with_their_site_role_tenant_and_tags() -> None:
+    page = _nb_page([
+        _nb_device(4, "esx01.example.local", tags=("vmware", "Source: vmware")),
+        _nb_device(26, "Backup library", role="Backup", location=None, site="Branch office"),
+        _nb_device(30, None),
+        _nb_device(31, "db-01", custom={"hecate_kind": "host", "hecate_exposure": "internal", "hecate_owner": "dba"}),
+    ])
+    assert detect_list_format(page) == "netbox"
+    parsed = parse_system_list(page)
+    by_name = {s.name: s for s in parsed.systems}
+    assert set(by_name) == {"esx01.example.local", "Backup library", "db-01"}
+    assert by_name["esx01.example.local"].groups == ["Main site/Server room", "Server", "Example Corp", "vmware", "Source: vmware"]
+    assert by_name["esx01.example.local"].fields == {}  # no guessing the kind of a device
+    assert by_name["Backup library"].groups[0] == "Branch office"
+    assert by_name["db-01"].fields == {"kind": "host", "exposure": "internal", "owner": "dba"}
+    assert parsed.skipped == [{"where": "id 30", "reason": "no name in NetBox"}]
+
+
+def test_netbox_virtual_machines_are_hosts_and_netbox_3_roles_count() -> None:
+    # Once the custom field exists, NetBox returns it on every object, null where unset (NetBox 4.7).
+    vm = {"id": 7, "name": "app-vm-01", "site": None, "cluster": {"id": 1, "name": "CL01"}, "role": None,
+          "tenant": None, "vcpus": 4.0, "memory": 8192, "tags": [], "custom_fields": {"hecate_kind": None}}
+    old = {"id": 8, "name": "sw-core", "device_type": {"model": "x"}, "device_role": {"name": "Switch"},
+           "site": {"name": "HQ"}, "tags": [], "custom_fields": {"hecate_kind": "other"}}
+    parsed = parse_system_list(_nb_page([vm, old]), "netbox")
+    by_name = {s.name: s for s in parsed.systems}
+    assert by_name["app-vm-01"].fields == {"kind": "host"} and by_name["app-vm-01"].groups == ["CL01"]
+    assert by_name["sw-core"].groups == ["HQ", "Switch"] and by_name["sw-core"].fields == {"kind": "other"}
+
+
+def test_a_pasted_netbox_page_says_it_is_only_one_page() -> None:
+    page = _nb_page([_nb_device(1, "a")], next_="http://netbox.example.com/api/dcim/devices/?limit=1&offset=1", count=32)
+    parsed = parse_system_list(page)
+    assert [s.name for s in parsed.systems] == ["a"]
+    assert parsed.skipped[0]["where"] == "list" and "1 of 32" in parsed.skipped[0]["reason"]
+
+
+def test_json_that_is_no_known_list_names_the_shapes_it_reads() -> None:
+    with pytest.raises(ListError, match="NetBox"):
+        parse_system_list('{"devices": []}')
+    with pytest.raises(ListError, match="NetBox list"):
+        parse_system_list('{"systems": []}', "netbox")

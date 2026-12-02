@@ -318,7 +318,7 @@ def register(mcp: FastMCP) -> None:
         owner, groups, notes), one name per line, an Ansible inventory (INI, YAML or
         `ansible-inventory --list` JSON; `hecate_kind`, `hecate_exposure`,
         `hecate_environment`, `hecate_owner`, `hecate_notes` variables) or Hecate
-        JSON. `format` ∈ csv|text|ansible-ini|ansible-yaml|ansible-json|json,
+        JSON. `format` ∈ csv|text|ansible-ini|ansible-yaml|ansible-json|netbox|json,
         detected when omitted.
 
         `source` names the list: `mode="merge"` adds and updates systems,
