@@ -282,10 +282,11 @@ class InventoryService:
             updates["vendor_slug"] = payload.vendor_slug.strip().lower()
         if payload.product_slug is not None:
             updates["product_slug"] = payload.product_slug.strip().lower()
-        if payload.vendor_name is not None:
-            updates["vendor_name"] = payload.vendor_name
-        if payload.product_name is not None:
-            updates["product_name"] = payload.product_name
+        # Optional text fields: sent as null or blank, they are cleared (the web form
+        # sends every field, so a removed note arrives as null); left out, they stay.
+        for field in ("vendor_name", "product_name", "owner", "notes"):
+            if field in payload.model_fields_set:
+                updates[field] = (getattr(payload, field) or "").strip() or None
         if payload.version is not None:
             updates["version"] = payload.version.strip()
         if payload.deployment is not None:
@@ -294,10 +295,6 @@ class InventoryService:
             updates["environment"] = payload.environment
         if payload.instance_count is not None:
             updates["instance_count"] = payload.instance_count
-        if payload.owner is not None:
-            updates["owner"] = payload.owner
-        if payload.notes is not None:
-            updates["notes"] = payload.notes
         if payload.system_ids is not None:
             updates["system_ids"] = await _known_system_ids(payload.system_ids)
 

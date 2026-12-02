@@ -44,6 +44,10 @@ class InventorySystemCreateRequest(BaseModel):
     owner: str | None = Field(default=None, max_length=200)
     notes: str | None = Field(default=None, max_length=2000)
     groups: list[str] = Field(default_factory=list, description="Free labels: cluster, site, team")
+    product_ids: list[str] | None = Field(
+        default=None, alias="productIds", serialization_alias="productIds", max_length=1000,
+        description="Inventory products that run on the system (item ids); unknown ids are ignored",
+    )
 
     model_config = {"populate_by_name": True}
 
@@ -71,6 +75,11 @@ class InventorySystemUpdateRequest(BaseModel):
     owner: str | None = Field(default=None, max_length=200)
     notes: str | None = Field(default=None, max_length=2000)
     groups: list[str] | None = None
+    product_ids: list[str] | None = Field(
+        default=None, alias="productIds", serialization_alias="productIds", max_length=1000,
+        description="Replaces the inventory products linked to the system (item ids; [] unlinks all); "
+                    "unknown ids are ignored. Omit to keep the links.",
+    )
 
     model_config = {"populate_by_name": True}
 

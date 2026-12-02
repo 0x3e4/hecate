@@ -146,6 +146,37 @@ async def test_deleting_a_system_keeps_its_target_and_unlinks_products() -> None
     assert (await svc.item_repo()).collection.docs[0]["system_ids"] == ["other"]
 
 
+async def test_products_can_be_linked_from_the_system() -> None:
+    items = [
+        {"_id": "a", "name": "nginx", "version": "1.24", "system_ids": ["other"]},
+        {"_id": "b", "name": "postgres", "version": "16", "system_ids": []},
+        {"_id": "c", "name": "postgres", "version": "17"},
+    ]
+    svc = _service(items=items)
+    items = (await svc.item_repo()).collection.docs
+    created = await svc.create_system(InventorySystemCreateRequest(name="web-01", productIds=["a", "gone", "a"]))
+    assert [p.id for p in created.products] == ["a"]
+    assert items[0]["system_ids"] == ["other", created.id]
+    # The list replaces the links: "a" loses only this system, "b" and "c" gain it.
+    updated = await svc.update_system(created.id, InventorySystemUpdateRequest(productIds=["b", "c"]))
+    assert updated is not None and [p.id for p in updated.products] == ["b", "c"]
+    assert items[0]["system_ids"] == ["other"] and items[2]["system_ids"] == [created.id]
+    # Left out, the links stay; [] removes them.
+    kept = await svc.update_system(created.id, InventorySystemUpdateRequest(owner="ops"))
+    assert kept is not None and len(kept.products) == 2
+    cleared = await svc.update_system(created.id, InventorySystemUpdateRequest(productIds=[]))
+    assert cleared is not None and cleared.products == []
+
+
+async def test_product_refs_resolve_ids_and_unique_names() -> None:
+    svc = _service(items=[
+        {"_id": "a", "name": "nginx", "version": "1.24"},
+        {"_id": "b", "name": "postgres", "version": "16"},
+        {"_id": "c", "name": "postgres", "version": "17"},
+    ])
+    assert await svc.resolve_product_refs(["NGINX", "b", "a", "postgres", "redis"]) == (["a", "b"], ["postgres", "redis"])
+
+
 async def test_deleting_the_target_unlinks_the_system() -> None:
     svc = _service([_target("sbom-import-x", kind="host")])
     system_id = await svc.link_import("sbom-import-x", "x", "host", None)

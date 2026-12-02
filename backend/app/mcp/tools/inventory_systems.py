@@ -83,6 +83,16 @@ def register(mcp: FastMCP) -> None:
     def _dump(system: Any) -> dict[str, Any]:
         return system.model_dump(by_alias=True, mode="json")
 
+    async def _product_ids(refs: list[str]) -> tuple[list[str], str | None]:
+        """Item ids for inventory item ids or names; an error text when one matches no item or several."""
+        from app.services.inventory_system_service import get_inventory_system_service
+
+        ids, unresolved = await get_inventory_system_service().resolve_product_refs(refs)
+        if unresolved:
+            names = ", ".join(repr(r) for r in unresolved[:5])
+            return ids, f"No single inventory product for {names}; pass item ids from list_inventory_items."
+        return ids, None
+
     @mcp.tool()
     async def list_inventory_systems(
         search: str | None = None,
@@ -188,12 +198,14 @@ def register(mcp: FastMCP) -> None:
         owner: str | None = None,
         notes: str | None = None,
         groups: list[str] | None = None,
+        products: list[str] | None = None,
     ) -> dict[str, Any]:
         """Add a system to the inventory. Requires write scope.
 
         `name` is the host name or FQDN, unique case-insensitively. `kind` ∈
         host|kubernetes-node|container|other, `exposure` ∈ internet|internal,
-        `groups` are free labels (cluster, site, team). When SBOMs already arrive
+        `groups` are free labels (cluster, site, team), `products` the inventory
+        products that run on it (item ids or names from list_inventory_items). When SBOMs already arrive
         under this name, the system is linked to them at once; otherwise the first
         SBOM pushed under the name links it.
         """
@@ -208,9 +220,14 @@ def register(mcp: FastMCP) -> None:
             from app.schemas.inventory_system import InventorySystemCreateRequest
             from app.services.inventory_system_service import get_inventory_system_service
 
+            product_ids: list[str] = []
+            if products:
+                product_ids, unresolved = await _product_ids(products)
+                if unresolved:
+                    return await _fail(tool, inputs, started_at, unresolved)
             payload = InventorySystemCreateRequest.model_validate({
                 "name": name, "kind": kind or None, "exposure": exposure or None, "environment": environment,
-                "owner": owner, "notes": notes, "groups": groups or [],
+                "owner": owner, "notes": notes, "groups": groups or [], "productIds": product_ids,
             })
             try:
                 created = await get_inventory_system_service().create_system(payload)
@@ -231,12 +248,14 @@ def register(mcp: FastMCP) -> None:
         owner: str | None = None,
         notes: str | None = None,
         groups: list[str] | None = None,
+        products: list[str] | None = None,
     ) -> dict[str, Any]:
         """Change a system, addressed by id or name (partial). Requires write scope.
 
         Only the fields you pass change. "" clears `kind`, `exposure`,
         `environment`, `owner` or `notes`; `groups` replaces the labels ([] removes
-        them all). Kind and exposure also reach the system's SBOM-import target, so
+        them all), `products` replaces the inventory products that run on it (item
+        ids or names; [] unlinks them all). Kind and exposure also reach the system's SBOM-import target, so
         "Affected in your scans" lists internet-facing systems first.
         """
         tool = "update_inventory_system"
@@ -256,6 +275,10 @@ def register(mcp: FastMCP) -> None:
                 payload["name"] = name
             if groups is not None:
                 payload["groups"] = groups
+            if products is not None:
+                payload["productIds"], unresolved = await _product_ids(products)
+                if unresolved:
+                    return await _fail(tool, inputs, started_at, unresolved)
             if not payload:
                 return await _fail(tool, inputs, started_at, "No fields to update.")
             service = get_inventory_system_service()

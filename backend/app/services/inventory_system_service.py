@@ -78,6 +78,13 @@ def _text(value: str | None) -> str | None:
 # A container is a workload on one; its pushes stay SCA targets.
 SYSTEM_KINDS = frozenset({"host", "kubernetes-node", "other"})
 
+def _invalidate_inventory_cache() -> None:
+    """The inventory service caches its items; a product link written here has to show at once."""
+    from app.services.inventory_service import _inventory_cache
+
+    _inventory_cache.invalidate()
+
+
 class InventorySystemService:
     def __init__(
         self,
@@ -184,6 +191,24 @@ class InventorySystemService:
                 ids.append(str(doc["_id"]))
         return ids, unknown
 
+    async def resolve_product_refs(self, refs: list[str]) -> tuple[list[str], list[str]]:
+        """Item ids for inventory item ids or names, and the refs that matched no item or more than one."""
+        docs = await (await self.item_repo()).list_all()
+        by_id = {str(d["_id"]) for d in docs}
+        ids: list[str] = []
+        unresolved: list[str] = []
+        for ref in refs:
+            ref = (ref or "").strip()
+            if ref in by_id:
+                found = [ref]
+            else:
+                found = [str(d["_id"]) for d in docs if str(d.get("name") or "").casefold() == ref.casefold()]
+            if len(found) != 1:
+                unresolved.append(ref)
+            elif found[0] not in ids:
+                ids.append(found[0])
+        return ids, unresolved
+
     # ---------------------------------------------------------------- writes
 
     async def create_system(self, payload: InventorySystemCreateRequest) -> InventorySystemResponse:
@@ -200,6 +225,8 @@ class InventorySystemService:
         }
         system_id = str(uuid4())
         await repo.insert(system_id, data)
+        if payload.product_ids:
+            await self.set_products(system_id, payload.product_ids)
         await self._link_existing_target(system_id, payload.name)
         return await self.get_system(system_id)  # type: ignore[return-value]
 
@@ -246,10 +273,21 @@ class InventorySystemService:
             else:
                 set_fields[field] = value
         await repo.update(system_id, set_fields, unset)
+        if "product_ids" in given and payload.product_ids is not None:
+            await self.set_products(system_id, payload.product_ids)
         classification = {k: getattr(payload, k) for k in ("kind", "exposure") if k in given}
         if classification and isinstance(existing.get("target_id"), str):
             await (await self.target_repo()).update_classification(existing["target_id"], classification)
         return await self.get_system(system_id)
+
+    async def set_products(self, system_id: str, product_ids: list[str]) -> None:
+        """Link exactly these inventory products to the system (the other side of an item's ``system_ids``)."""
+        ids = list(dict.fromkeys(i for i in product_ids if isinstance(i, str) and i))
+        items = (await self.item_repo()).collection
+        if ids:
+            await items.update_many({"_id": {"$in": ids}}, {"$addToSet": {"system_ids": system_id}})
+        await items.update_many({"system_ids": system_id, "_id": {"$nin": ids}}, {"$pull": {"system_ids": system_id}})
+        _invalidate_inventory_cache()
 
     async def delete_system(self, system_id: str) -> bool:
         """Remove the system and its product links; its target and scan history stay (an SCA target again)."""
@@ -258,6 +296,7 @@ class InventorySystemService:
             await (await self.item_repo()).collection.update_many(
                 {"system_ids": system_id}, {"$pull": {"system_ids": system_id}},
             )
+            _invalidate_inventory_cache()
         return deleted
 
     # ---------------------------------------------------------------- the import side

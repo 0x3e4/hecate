@@ -902,6 +902,12 @@ export const InventoryPage = () => {
   }, [loadSystems]);
   const systemNames = useMemo(() => new Map(systems.map((s) => [s.id, s.name])), [systems]);
   const systemOptions = useMemo(() => systems.map((s) => ({ value: s.id, label: s.name })), [systems]);
+  const productOptions = useMemo(
+    () => [...items]
+      .sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
+      .map((i) => ({ value: i.id, label: `${i.name} ${i.version}` })),
+    [items],
+  );
 
   const loadItems = useCallback(async () => {
     setLoading(true);
@@ -1531,6 +1537,8 @@ export const InventoryPage = () => {
           staleAfterDays={systemsStaleDays}
           loaded={systemsLoaded}
           environmentSuggestions={environmentSuggestions}
+          productOptions={productOptions}
+          selectStyles={selectStyles}
           onChanged={async () => {
             await loadSystems();
             void loadItems();

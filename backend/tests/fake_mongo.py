@@ -2,7 +2,7 @@
 
 Supports equality (``None`` also matches a missing field), ``$ne``, ``$in``,
 ``$nin``, ``$regex``, ``$type: "string"``, ``$or`` and ``$and`` in filters (a scalar condition
-matches an element of an array field, as in MongoDB), ``$set`` / ``$unset`` / ``$pull`` updates, ``find`` with
+matches an element of an array field, as in MongoDB), ``$set`` / ``$unset`` / ``$pull`` / ``$addToSet`` updates, ``find`` with
 ``limit``, ``find_one``, ``insert_one`` (``unique`` fields raise ``DuplicateKeyError``),
 ``delete_one``, ``update_one`` / ``update_many``, ``replace_one``
 (with ``upsert``) and ``bulk_write`` with ``UpdateOne`` / ``UpdateMany``.
@@ -149,6 +149,9 @@ class FakeCollection:
             for key, value in update.get("$pull", {}).items():
                 if isinstance(doc.get(key), list):
                     doc[key] = [v for v in doc[key] if v != value]
+            for key, value in update.get("$addToSet", {}).items():
+                current = doc.get(key) if isinstance(doc.get(key), list) else []
+                doc[key] = current if value in current else [*current, value]
             if doc != before:
                 result.modified_count += 1
             if not many:

@@ -45,6 +45,8 @@ export interface InventorySystemInput {
   owner?: string | null;
   notes?: string | null;
   groups?: string[];
+  /** Replaces the inventory products that run on the system (item ids); left out, the links stay. */
+  productIds?: string[];
 }
 
 export async function fetchInventorySystems(): Promise<InventorySystemListResponse> {

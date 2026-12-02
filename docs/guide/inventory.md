@@ -257,7 +257,8 @@ inventory backup.
 
 ### Products on a system
 
-A product can name the systems it runs on (**Runs on** in the product dialog). The product row then says
+A product can name the systems it runs on (**Runs on** in the product dialog), and a system the products
+that run on it (**Products on it** in the system dialog); both edit the same link. The product row then says
 *on web-01, web-02*, and the system lists its products. The link is a description, not a match: a product's
 CVEs come from its own version, a system's findings from its own report.
 
@@ -294,7 +295,7 @@ The form fields are:
 | **Instance Count** | — | How many instances you run (minimum 1). Feeds the "total instances potentially affected" figure used in AI prompts and notifications. |
 | **Owner / Team** | — | Optional owning team, e.g. `platform-team`. |
 | **End-of-life tracking** | — | The [endoflife.date](https://endoflife.date) product used for the support / EOL status. Auto-detected from the product name; change it to pick a different product, or clear it to unlink. Hidden when EOL tracking is disabled on the server. |
-| **Notes** | — | Optional free-text notes. |
+| **Notes** | — | Optional free-text notes. Empty the field to remove them; the same goes for **Owner**. |
 
 Picking the vendor and product from the catalogue rather than typing them by hand matters: it ensures the entry uses the same normalised vendor/product identifiers Hecate stores on vulnerability records, which is what lets the matcher line your entry up against the right advisories.
 

@@ -1,5 +1,6 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
+import Select, { type StylesConfig } from "react-select";
 import { LuChevronDown, LuPencil, LuPlus, LuTrash2, LuUpload, LuX } from "react-icons/lu";
 
 import {
@@ -37,6 +38,12 @@ import { useToastContext } from "./ToastProvider";
 
 const STATUSES: InventorySystemReportStatus[] = ["stale", "never", "reporting"];
 
+/** An inventory product in the "Products on it" picker. */
+export interface ProductOption {
+  value: string;
+  label: string;
+}
+
 interface FormState {
   name: string;
   kind: string;
@@ -45,9 +52,12 @@ interface FormState {
   owner: string;
   groups: string;
   notes: string;
+  productIds: string[];
 }
 
-const EMPTY_FORM: FormState = { name: "", kind: "host", exposure: "", environment: "", owner: "", groups: "", notes: "" };
+const EMPTY_FORM: FormState = {
+  name: "", kind: "host", exposure: "", environment: "", owner: "", groups: "", notes: "", productIds: [],
+};
 
 const formFor = (system: InventorySystem): FormState => ({
   name: system.name,
@@ -57,6 +67,7 @@ const formFor = (system: InventorySystem): FormState => ({
   owner: system.owner ?? "",
   groups: system.groups.join(", "),
   notes: system.notes ?? "",
+  productIds: system.products.map((p) => p.id),
 });
 
 /** Collapsed-state key of the level that holds systems without a group (never a real path). */
@@ -72,12 +83,17 @@ export const InventorySystemsPanel = ({
   staleAfterDays,
   loaded,
   environmentSuggestions,
+  productOptions,
+  selectStyles,
   onChanged,
 }: {
   systems: InventorySystem[];
   staleAfterDays: number;
   loaded: boolean;
   environmentSuggestions: string[];
+  /** Inventory products to link; empty while they load, and then the links are left alone. */
+  productOptions: ProductOption[];
+  selectStyles: StylesConfig<ProductOption, true>;
   onChanged: () => Promise<void> | void;
 }) => {
   const { t } = useI18n();
@@ -128,6 +144,8 @@ export const InventorySystemsPanel = ({
       owner: form.owner.trim() || null,
       notes: form.notes.trim() || null,
       groups: parseGroups(form.groups),
+      // The other side of "Runs on" in the product dialog; only sent once the products are known.
+      ...(productOptions.length > 0 ? { productIds: form.productIds } : {}),
     };
     setSaving(true);
     setFormError(null);
@@ -547,6 +565,25 @@ export const InventorySystemsPanel = ({
                   placeholder={t("dmz, cluster-a, payments", "dmz, cluster-a, zahlungen")}
                 />
               </div>
+              {productOptions.length > 0 && (
+                <div className="inventory-field inventory-field--full">
+                  <label className="inventory-label" htmlFor="system-products">
+                    {t("Products on it (optional)", "Produkte darauf (optional)")}
+                  </label>
+                  <Select<ProductOption, true>
+                    inputId="system-products"
+                    isMulti
+                    options={productOptions}
+                    value={productOptions.filter((o) => form.productIds.includes(o.value))}
+                    onChange={(selected) => setForm({ ...form, productIds: selected.map((o) => o.value) })}
+                    placeholder={t("Products…", "Produkte…")}
+                    styles={selectStyles}
+                    menuPortalTarget={document.body}
+                    menuPosition="fixed"
+                    noOptionsMessage={() => t("No more products", "Keine weiteren Produkte")}
+                  />
+                </div>
+              )}
               <div className="inventory-field inventory-field--full">
                 <label className="inventory-label" htmlFor="system-notes">{t("Notes", "Notizen")}</label>
                 <textarea

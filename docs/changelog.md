@@ -16,11 +16,16 @@ generated from it on every semver tag. The format follows
 ### Added
 
 - **NetBox as a system list**: a device or virtual machine list of NetBox's REST API (`/api/dcim/devices/`, `/api/virtualization/virtual-machines/`) is a list format of its own, detected like the others. Hecate follows NetBox's pages on the saved URL, takes the site (as *site/location*), role, tenant, cluster and tags as groups (a `/` inside a NetBox name stays part of it, so a tag *w/o backup* is one group, not two levels), makes virtual machines hosts, and reads `hecate_kind`, `hecate_exposure`, `hecate_environment`, `hecate_owner` and `hecate_notes` from custom fields. Tested against NetBox 4.7.6 with both token forms. See [NetBox](guide/inventory.md#netbox).
+- **Link products from the system's side**: the system dialog on Inventory → Systems has **Products on it**, the other half of **Runs on** in the product dialog; both edit the same link. The API takes `productIds` on `POST` / `PUT /inventory/systems`, MCP `create_inventory_system` / `update_inventory_system` take `products` (item ids or names). See [Products on a system](guide/inventory.md#products-on-a-system).
 
 ### Changed
 
 - **Server lists are now *system lists*** (System → Data, the import dialog, the token scope, audit labels and the docs): they bring in hosts, nodes, VMs and network devices alike, and they fill Inventory → Systems. Links to the old docs anchors still work.
 - **System lists show their errors better**: a failed **Preview** or **Fetch now** is a toast instead of a red line under the table; the row's last fetch says *Failed* and gives the reason in quiet text. A 401 or 403 now says that the credential is missing or not accepted, a 404 that there is no list at the URL, and JSON that is no known list names the shapes Hecate reads.
+
+### Fixed
+
+- **A product's notes and owner can be removed again**: emptying **Notes** or **Owner** in the product dialog and saving kept the old text, because an empty field arrived as "no change". An empty field now clears it; a request that leaves the field out still keeps it.
 
 ## [2.6.0-beta.1] - 2026-12-02
 

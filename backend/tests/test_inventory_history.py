@@ -117,6 +117,17 @@ async def test_full_form_save_without_a_change_writes_no_history() -> None:
     assert history.entries == []
 
 
+async def test_notes_and_owner_sent_as_null_are_cleared() -> None:
+    # The web form sends a removed note as null; left out of a request, the field stays.
+    service, repo, history = _service(_item(notes="behind the proxy", owner="ops"))
+    await service.update_item("id-0", InventoryItemUpdateRequest.model_validate({"notes": None, "owner": "  "}))
+    assert repo.docs["id-0"]["notes"] is None and repo.docs["id-0"]["owner"] is None
+    assert {c["field"] for c in history.entries[0]["changes"]} >= {"notes", "owner"}
+    repo.docs["id-0"]["notes"] = "kept"
+    await service.update_item("id-0", InventoryItemUpdateRequest(version="1.30.1"))
+    assert repo.docs["id-0"]["notes"] == "kept"
+
+
 async def test_version_change_is_recorded_with_its_source() -> None:
     service, repo, history = _service(_item())
     await service.update_item(
