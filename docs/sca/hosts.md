@@ -41,11 +41,11 @@ install.
 
 ## 1. Create a token
 
-On **System → Access Control → API tokens**, create a token with the scope **Import SBOMs (hosts,
-nodes)** (`sbom:import`). It opens the two SBOM import endpoints and nothing else: it creates new
+On **System → Access Control → API tokens**, **New token** creates a token; give it the scope
+**Import SBOMs (hosts, nodes)** (`sbom:import`). It opens the two SBOM import endpoints and nothing else: it creates new
 SBOM-import targets and writes existing ones, and is refused for repository and image targets. Give
-each fleet or tool its own token, so one can be revoked alone. Under **Targets** you can hold a token
-to the target ids of its fleet, for example `k8s:prod-eu/*` for one cluster
+each fleet or tool its own token, so one can be revoked alone. **Targets → Only matching targets**
+holds a token to the target ids of its fleet, for example `k8s:prod-eu/*` for one cluster
 ([limit a token to targets](../security-access-control.md#limit-a-token-to-targets)).
 
 ## 2. Produce the SBOM on the system
@@ -83,7 +83,7 @@ curl -fsS -X POST \
   Both are optional and only set when given, so a cron job doesn't have to repeat them, and a value
   changed on the target page stays until a push sends another one.
 - `group` puts the target into an application group, as on the SCA Targets tab (for containers, say
-  `prod/shop` for a cluster and namespace). Optional and only set when given, like `kind`.
+  `prod/shop` for a cluster and namespace; each `/` is a level of the tree on that tab). Optional and only set when given, like `kind`.
 - The JSON endpoint `POST /api/v1/scans/import-sbom` takes the same as fields: `sbom`, `targetName`
   (or `targetId`), `kind`, `exposure`, `group`.
 
@@ -191,6 +191,11 @@ already produces these SBOMs, such as NeuVector, only needs a small job that pos
 file it exports; with `targetId` set to a path such as `k8s:prod-eu/shop/web/nginx` and a token held to
 `k8s:prod-eu/*`, one cluster's job cannot write another's targets. Container *images* you build
 or pull are better scanned as image targets (**New scan**), which also runs the image-only checks.
+
+![SCA → Targets with group paths as a tree](../img/hecate-sca-group-tree.png)
+
+The group path is a tree on **SCA → Targets**: each level counts the targets below it and sums their
+findings, so a collapsed cluster or namespace still says what it holds.
 
 ## Where it shows
 

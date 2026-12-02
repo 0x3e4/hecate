@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { LuArrowDown, LuArrowUp, LuChevronDown, LuExternalLink, LuInfo, LuLock, LuPencil, LuPlus, LuRefreshCw, LuSquare, LuTrash2, LuX } from "react-icons/lu";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -37,7 +37,8 @@ import { TargetRenameDialog } from "../components/TargetRenameDialog";
 import { DocsLink } from "../components/DocsLink";
 import { TargetClassChips } from "../components/TargetClassChips";
 import { TabPill } from "../ui/TabPill";
-import { formatDateTime } from "../utils/dateFormat";
+import { formatDateTime } from "../utils/dateFormat";
+import { buildGroupTree, flattenGroupTree } from "../utils/groupTree";
 import { safeHref } from "../utils/safeHref";
 import {
   TYPE_ALIASES,
@@ -780,19 +781,9 @@ export const ScansPage = () => {
                 <EmptyState title={<>{t("No targets match", "Keine Ziele passen zu")} “{targetSearch.trim()}”.</>} />
               );
             }
-            // Group targets by their `group` field; ungrouped targets bucket last.
+            // Groups are paths ("prod/shop/web"): one level per segment, ungrouped targets last.
             const UNGROUPED = "__ungrouped__";
-            const buckets = new Map<string, ScanTarget[]>();
-            for (const tgt of visibleTargets) {
-              const key = (tgt.group && tgt.group.trim()) || UNGROUPED;
-              if (!buckets.has(key)) buckets.set(key, []);
-              buckets.get(key)!.push(tgt);
-            }
-            const orderedKeys = Array.from(buckets.keys()).sort((a, b) => {
-              if (a === UNGROUPED) return 1;
-              if (b === UNGROUPED) return -1;
-              return a.localeCompare(b);
-            });
+            const { roots: groupRoots, ungrouped } = buildGroupTree(visibleTargets);
             // Group autocomplete should list every existing group, not just
             // those surviving the current search filter.
             const allGroupNames = Array.from(
@@ -818,33 +809,82 @@ export const ScansPage = () => {
                       <th scope="col" className="scans-col-actions"><span className="visually-hidden">{t("Actions", "Aktionen")}</span></th>
                     </tr>
                   </thead>
-                  {orderedKeys.map(key => {
-                    const items = buckets.get(key)!;
-                    const isUngrouped = key === UNGROUPED;
-                    const collapsed = !!collapsedGroups[key];
-                    const rollup = sumSummary(items);
-                    const label = isUngrouped ? t("Ungrouped", "Ohne Gruppe") : key;
-                    const toggleGroup = () => setCollapsedGroups({ ...collapsedGroups, [key]: !collapsed });
+                  {groupRoots.map(root => (
+                    <tbody key={root.path}>
+                      {flattenGroupTree([root], collapsedGroups).map(row => {
+                        if (row.kind === "target") {
+                          return (
+                            <TargetRow
+                              key={row.target.id}
+                              target={row.target}
+                              depth={row.depth}
+                              colSpan={targetColumns}
+                              groupSuggestions={allGroupNames}
+                              onDelete={handleDeleteTarget}
+                              onRescan={handleRescan}
+                              onToggleAutoScan={handleToggleAutoScan}
+                              onUpdateScanners={handleUpdateScanners}
+                              onUpdateGroup={handleUpdateGroup}
+                              onRenamed={handleRenamed}
+                              onCancelScan={handleCancelScan}
+                              onFilterScans={onFilterScansFn}
+                            />
+                          );
+                        }
+                        const { node, collapsed } = row;
+                        const toggleGroup = () => setCollapsedGroups({ ...collapsedGroups, [node.path]: !collapsed });
+                        return (
+                          <tr
+                            key={`group:${node.path}`}
+                            className="scans-group"
+                            data-depth={node.depth}
+                            style={{ "--tree-depth": node.depth } as CSSProperties}
+                            onClick={toggleGroup}
+                          >
+                            <th scope="rowgroup" className="scans-group-name">
+                              <button
+                                type="button"
+                                className="scans-group-toggle"
+                                aria-expanded={!collapsed}
+                                title={node.path}
+                                onClick={e => { e.stopPropagation(); toggleGroup(); }}
+                              >
+                                <LuChevronDown className={`scans-group-chevron${collapsed ? " is-collapsed" : ""}`} aria-hidden="true" />
+                                <span>{node.label}</span>
+                                <span className="scans-group-count">{node.all.length}</span>
+                              </button>
+                            </th>
+                            <td colSpan={targetColumns - 1} className="scans-group-rollup">
+                              <SeverityBadges summary={sumSummary(node.all)} />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  ))}
+                  {ungrouped.length > 0 && (() => {
+                    const collapsed = !!collapsedGroups[UNGROUPED];
+                    const toggleGroup = () => setCollapsedGroups({ ...collapsedGroups, [UNGROUPED]: !collapsed });
                     return (
-                      <tbody key={key}>
+                      <tbody key={UNGROUPED}>
                         <tr className="scans-group" onClick={toggleGroup}>
                           <th scope="rowgroup" className="scans-group-name">
                             <button
                               type="button"
-                              className={`scans-group-toggle${isUngrouped ? " is-ungrouped" : ""}`}
+                              className="scans-group-toggle is-ungrouped"
                               aria-expanded={!collapsed}
                               onClick={e => { e.stopPropagation(); toggleGroup(); }}
                             >
                               <LuChevronDown className={`scans-group-chevron${collapsed ? " is-collapsed" : ""}`} aria-hidden="true" />
-                              <span>{label}</span>
-                              <span className="scans-group-count">{items.length}</span>
+                              <span>{t("Ungrouped", "Ohne Gruppe")}</span>
+                              <span className="scans-group-count">{ungrouped.length}</span>
                             </button>
                           </th>
                           <td colSpan={targetColumns - 1} className="scans-group-rollup">
-                            <SeverityBadges summary={rollup} />
+                            <SeverityBadges summary={sumSummary(ungrouped)} />
                           </td>
                         </tr>
-                        {!collapsed && items.map(target => (
+                        {!collapsed && ungrouped.map(target => (
                           <TargetRow
                             key={target.id}
                             target={target}
@@ -862,7 +902,7 @@ export const ScansPage = () => {
                         ))}
                       </tbody>
                     );
-                  })}
+                  })()}
                 </table>
               </div>
             );
@@ -2273,7 +2313,7 @@ const FoundInTargets = ({ refs, targets }: { refs: { targetId: string; scanId: s
   );
 };
 
-const TargetRow = ({ target, colSpan, groupSuggestions = [], onDelete, onRescan, onToggleAutoScan, onUpdateScanners, onUpdateGroup, onRenamed, onFilterScans, onCancelScan }: { target: ScanTarget; colSpan: number; groupSuggestions?: string[]; onDelete: (id: string) => void; onRescan: (target: ScanTarget) => void; onToggleAutoScan: (target: ScanTarget) => void; onUpdateScanners: (targetId: string, scanners: string[]) => void; onUpdateGroup?: (targetId: string, group: string | null) => void; onRenamed?: (target: ScanTarget) => void; onFilterScans: (id: string, name: string) => void; onCancelScan?: (scanId: string) => void }) => {
+const TargetRow = ({ target, depth = 0, colSpan, groupSuggestions = [], onDelete, onRescan, onToggleAutoScan, onUpdateScanners, onUpdateGroup, onRenamed, onFilterScans, onCancelScan }: { target: ScanTarget; depth?: number; colSpan: number; groupSuggestions?: string[]; onDelete: (id: string) => void; onRescan: (target: ScanTarget) => void; onToggleAutoScan: (target: ScanTarget) => void; onUpdateScanners: (targetId: string, scanners: string[]) => void; onUpdateGroup?: (targetId: string, group: string | null) => void; onRenamed?: (target: ScanTarget) => void; onFilterScans: (id: string, name: string) => void; onCancelScan?: (scanId: string) => void }) => {
   const { t } = useI18n();
   const { scaAutoScanEnabled } = useServerConfig();
   const isRunning = !!target.hasRunningScan;
@@ -2315,7 +2355,7 @@ const TargetRow = ({ target, colSpan, groupSuggestions = [], onDelete, onRescan,
 
   return (
     <>
-      <tr className="scans-target-row">
+      <tr className="scans-target-row" style={depth ? ({ "--tree-depth": depth } as CSSProperties) : undefined}>
         <td className="scans-cell-target">
           <div className="scans-target-title">
             <Link to={`/scans/targets/${encodeURIComponent(target.id)}`} className="row-link scans-target-name">

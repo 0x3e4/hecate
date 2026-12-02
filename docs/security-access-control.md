@@ -177,9 +177,10 @@ touching the others. Create them on **System → Access Control**.
 ### Limit a token to targets
 
 A `scan:submit` or `sbom:import` token can be held to a list of target id patterns, so the token of
-one cluster or one pipeline cannot write another's targets. Enter them under **Targets** when you
-create the token, one per line (at most 20); `*` stands for any run of characters, slashes included,
-`?` for one character, and case does not matter.
+one cluster or one pipeline cannot write another's targets. In **New token**, choose **Only matching
+targets** under **Targets** and enter the target ids, one per line (at most 20); `*` stands for any
+run of characters, slashes included, `?` for one character, and case does not matter. **Targets**
+appears once one of the two scopes is ticked.
 
 | Patterns | Writes | Refused |
 | --- | --- | --- |

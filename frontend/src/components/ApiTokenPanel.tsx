@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AxiosError } from "axios";
-import { LuCheck, LuCopy } from "react-icons/lu";
+import { LuCheck, LuCopy, LuPlus } from "react-icons/lu";
 
 import "../screens/api-tokens.css";
 import "../screens/scan-target.css";
@@ -8,7 +8,7 @@ import "../screens/scan-target.css";
 import { createApiToken, fetchApiTokens, revokeApiToken } from "../api/apiTokens";
 import { useI18n } from "../i18n/context";
 import type { ApiToken, ApiTokenCreated, ApiTokenScope } from "../types";
-import { BusyLabel, EmptyState, ErrorState, IconButton } from "../ui/primitives";
+import { BusyLabel, EmptyState, ErrorState, IconButton, Section } from "../ui/primitives";
 import { limitsTargets, MAX_TARGET_PATTERNS, parseTargetPatterns } from "../utils/apiTokenTargets";
 import { formatDateOnly, formatDateTime } from "../utils/dateFormat";
 import { LoadingRegion, SkeletonRows } from "./Skeleton";
@@ -16,26 +16,32 @@ import { DocsLink } from "./DocsLink";
 import { useToastContext } from "./ToastProvider";
 
 const DEFAULT_EXPIRY = "365";
+const DEFAULT_SCOPES: ApiTokenScope[] = ["scan:submit"];
 
 /**
  * Admin manager for API tokens (System, Access Control). A token carries scopes
  * and opens only the routes of those scopes, so a pipeline never needs the admin
  * password, and one leaked token can be revoked without touching the others.
+ * The list leads; "New token" opens the form above it, like the other lists on
+ * the System page.
  */
 export const ApiTokenPanel = () => {
   const { t } = useI18n();
   const { showToast } = useToastContext();
   const [tokens, setTokens] = useState<ApiToken[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable" | "error">("loading");
+  const [formOpen, setFormOpen] = useState(false);
   const [name, setName] = useState("");
-  const [scopes, setScopes] = useState<ApiTokenScope[]>(["scan:submit"]);
+  const [scopes, setScopes] = useState<ApiTokenScope[]>(DEFAULT_SCOPES);
   const [expiry, setExpiry] = useState(DEFAULT_EXPIRY);
+  const [limitTargets, setLimitTargets] = useState(false);
   const [targetsText, setTargetsText] = useState("");
   const [created, setCreated] = useState<ApiTokenCreated | null>(null);
   const [copied, setCopied] = useState(false);
   const [creating, setCreating] = useState(false);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetchApiTokens()
@@ -54,10 +60,14 @@ export const ApiTokenPanel = () => {
     return () => clearTimeout(timer);
   }, [copied]);
 
+  useEffect(() => {
+    if (formOpen) nameRef.current?.focus();
+  }, [formOpen]);
+
   const scopeOptions: { value: ApiTokenScope; label: string }[] = [
     { value: "scan:submit", label: t("Submit scans", "Scans einreichen") },
-    { value: "inventory:report", label: t("Report deployed versions", "Ausgerollte Versionen melden") },
     { value: "sbom:import", label: t("Import SBOMs (hosts, nodes)", "SBOMs importieren (Hosts, Nodes)") },
+    { value: "inventory:report", label: t("Report deployed versions", "Ausgerollte Versionen melden") },
     { value: "inventory:sync", label: t("Sync server lists", "Serverlisten abgleichen") },
   ];
 
@@ -66,8 +76,24 @@ export const ApiTokenPanel = () => {
   };
 
   const showsTargets = limitsTargets(scopes);
-  const targetPatterns = showsTargets ? parseTargetPatterns(targetsText) : null;
+  const limited = showsTargets && limitTargets;
+  const targetPatterns = limited ? parseTargetPatterns(targetsText) : null;
   const tooManyTargets = (targetPatterns?.length ?? 0) > MAX_TARGET_PATTERNS;
+  const missingTargets = limited && targetPatterns === null;
+  const canCreate = !creating && name.trim().length > 0 && scopes.length > 0 && !tooManyTargets && !missingTargets;
+
+  const resetForm = () => {
+    setName("");
+    setScopes(DEFAULT_SCOPES);
+    setExpiry(DEFAULT_EXPIRY);
+    setLimitTargets(false);
+    setTargetsText("");
+  };
+
+  const closeForm = () => {
+    setFormOpen(false);
+    resetForm();
+  };
 
   const handleCreate = async () => {
     setCreating(true);
@@ -80,10 +106,7 @@ export const ApiTokenPanel = () => {
       });
       setTokens((current) => [token, ...current]);
       setCreated(token);
-      setName("");
-      setScopes(["scan:submit"]);
-      setExpiry(DEFAULT_EXPIRY);
-      setTargetsText("");
+      closeForm();
     } catch {
       showToast(t("Failed to create the token.", "Token konnte nicht erstellt werden."), "error");
     } finally {
@@ -115,9 +138,36 @@ export const ApiTokenPanel = () => {
     }
   };
 
+  const targetsHint = tooManyTargets
+    ? t(`At most ${MAX_TARGET_PATTERNS} target ids.`, `Höchstens ${MAX_TARGET_PATTERNS} Target-IDs.`)
+    : missingTargets
+      ? t("Enter at least one target id.", "Mindestens eine Target-ID eintragen.")
+      : t(
+          "One target id per line, * and ? as wildcards. A limited token runs no checks.",
+          "Eine Target-ID pro Zeile, * und ? als Platzhalter. Ein begrenztes Token führt keine Checks aus."
+        );
+
   return (
-    <div className="scan-target-access api-tokens">
-      <h2>{t("API tokens", "API-Tokens")}</h2>
+    <Section
+      className="scan-target-access api-tokens"
+      title={t("API tokens", "API-Tokens")}
+      actions={
+        status === "ready" ? (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setCreated(null);
+              setFormOpen(true);
+            }}
+            disabled={formOpen}
+          >
+            <LuPlus aria-hidden="true" />
+            {t("New token", "Neues Token")}
+          </button>
+        ) : undefined
+      }
+    >
       <p className="scan-target-access-intro">
         {t(
           "A token goes to one pipeline or tool and opens only what its scopes allow. Send it as the X-API-Key header. Revoking one leaves the others working.",
@@ -149,78 +199,116 @@ export const ApiTokenPanel = () => {
 
       {status === "ready" && (
         <>
-          <form
-            className="api-tokens-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void handleCreate();
-            }}
-          >
-            <label className="api-tokens-field">
-              <span>{t("Name", "Name")}</span>
-              <input
-                className="system-input"
-                value={name}
-                maxLength={64}
-                onChange={(event) => setName(event.target.value)}
-                placeholder={t("deploy-prod", "deploy-prod")}
-              />
-            </label>
-            <fieldset className="api-tokens-scopes">
-              <legend>{t("Scopes", "Scopes")}</legend>
-              {scopeOptions.map((option) => (
-                <label key={option.value} className="api-tokens-scope">
-                  <input
-                    type="checkbox"
-                    checked={scopes.includes(option.value)}
-                    onChange={() => toggleScope(option.value)}
-                  />
-                  {option.label}
-                </label>
-              ))}
-            </fieldset>
-            <label className="api-tokens-field">
-              <span>{t("Expires", "Läuft ab")}</span>
-              <select className="system-input" value={expiry} onChange={(event) => setExpiry(event.target.value)}>
-                <option value="30">{t("In 30 days", "In 30 Tagen")}</option>
-                <option value="90">{t("In 90 days", "In 90 Tagen")}</option>
-                <option value="365">{t("In one year", "In einem Jahr")}</option>
-                <option value="">{t("Never", "Nie")}</option>
-              </select>
-            </label>
-            {showsTargets && (
-              <label className="api-tokens-field api-tokens-targets">
-                <span>{t("Targets", "Targets")}</span>
-                <textarea
-                  className="system-input"
-                  rows={2}
-                  value={targetsText}
-                  spellCheck={false}
-                  aria-describedby="api-tokens-targets-hint"
-                  aria-invalid={tooManyTargets || undefined}
-                  onChange={(event) => setTargetsText(event.target.value)}
-                  placeholder={"k8s:prod/*\nghcr.io/acme/*"}
-                />
-                <small id="api-tokens-targets-hint" className="api-tokens-hint">
-                  {tooManyTargets
-                    ? t(`At most ${MAX_TARGET_PATTERNS} patterns.`, `Höchstens ${MAX_TARGET_PATTERNS} Muster.`)
-                    : t(
-                        "Empty: any target. One target id per line, * and ? as wildcards. A limited token runs no checks.",
-                        "Leer: jedes Target. Eine Target-ID pro Zeile, * und ? als Platzhalter. Ein begrenztes Token führt keine Checks aus."
-                      )}{" "}
-                  <DocsLink path="security-access-control/#limit-a-token-to-targets">{t("Target patterns", "Target-Muster")}</DocsLink>
-                </small>
-              </label>
-            )}
-            <button
-              type="submit"
-              className="btn-primary"
-              disabled={creating || !name.trim() || scopes.length === 0 || tooManyTargets}
-              aria-busy={creating || undefined}
+          {formOpen && (
+            <form
+              className="well api-tokens-form"
+              aria-label={t("New token", "Neues Token")}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void handleCreate();
+              }}
             >
-              <BusyLabel busy={creating}>{t("Create token", "Token erstellen")}</BusyLabel>
-            </button>
-          </form>
+              <label className="api-tokens-field">
+                <span>{t("Name", "Name")}</span>
+                <input
+                  ref={nameRef}
+                  className="system-input"
+                  name="token-name"
+                  autoComplete="off"
+                  value={name}
+                  maxLength={64}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder={t("deploy-prod", "deploy-prod")}
+                />
+              </label>
+              <label className="api-tokens-field">
+                <span>{t("Expires", "Läuft ab")}</span>
+                <select className="system-input" value={expiry} onChange={(event) => setExpiry(event.target.value)}>
+                  <option value="30">{t("In 30 days", "In 30 Tagen")}</option>
+                  <option value="90">{t("In 90 days", "In 90 Tagen")}</option>
+                  <option value="365">{t("In one year", "In einem Jahr")}</option>
+                  <option value="">{t("Never", "Nie")}</option>
+                </select>
+              </label>
+
+              <fieldset className="api-tokens-group">
+                <legend>{t("Scopes", "Scopes")}</legend>
+                <div className="api-tokens-options">
+                  {scopeOptions.map((option) => (
+                    <label key={option.value} className="api-tokens-option">
+                      <input
+                        type="checkbox"
+                        checked={scopes.includes(option.value)}
+                        onChange={() => toggleScope(option.value)}
+                      />
+                      <span>
+                        <span className="api-tokens-option-label">{option.label}</span>
+                        <code className="api-tokens-option-id">{option.value}</code>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              {showsTargets && (
+                <fieldset className="api-tokens-group">
+                  <legend>{t("Targets", "Targets")}</legend>
+                  <div className="api-tokens-options">
+                    <label className="api-tokens-option">
+                      <input
+                        type="radio"
+                        name="api-token-targets"
+                        checked={!limitTargets}
+                        onChange={() => setLimitTargets(false)}
+                      />
+                      <span className="api-tokens-option-label">{t("Any target", "Jedes Target")}</span>
+                    </label>
+                    <label className="api-tokens-option">
+                      <input
+                        type="radio"
+                        name="api-token-targets"
+                        checked={limitTargets}
+                        onChange={() => setLimitTargets(true)}
+                      />
+                      <span className="api-tokens-option-label">
+                        {t("Only matching targets", "Nur passende Targets")}
+                      </span>
+                    </label>
+                  </div>
+                  {limitTargets && (
+                    <div className="api-tokens-patterns">
+                      <textarea
+                        className="system-input"
+                        rows={3}
+                        value={targetsText}
+                        spellCheck={false}
+                        aria-label={t("Target ids", "Target-IDs")}
+                        aria-describedby="api-tokens-targets-hint"
+                        aria-invalid={tooManyTargets || undefined}
+                        onChange={(event) => setTargetsText(event.target.value)}
+                        placeholder={"k8s:prod/*\nghcr.io/acme/*"}
+                      />
+                      <p id="api-tokens-targets-hint" className="api-tokens-hint">
+                        {targetsHint}{" "}
+                        <DocsLink path="security-access-control/#limit-a-token-to-targets">
+                          {t("Target patterns", "Target-Muster")}
+                        </DocsLink>
+                      </p>
+                    </div>
+                  )}
+                </fieldset>
+              )}
+
+              <div className="api-tokens-actions">
+                <button type="submit" className="btn btn-primary" disabled={!canCreate} aria-busy={creating || undefined}>
+                  <BusyLabel busy={creating}>{t("Create token", "Token erstellen")}</BusyLabel>
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={closeForm} disabled={creating}>
+                  {t("Cancel", "Abbrechen")}
+                </button>
+              </div>
+            </form>
+          )}
 
           {created && (
             <div className="api-tokens-created" role="status">
@@ -246,14 +334,13 @@ export const ApiTokenPanel = () => {
           )}
 
           {tokens.length === 0 ? (
-            <EmptyState title={t("No API tokens yet.", "Noch keine API-Tokens.")} />
+            !formOpen && <EmptyState title={t("No API tokens yet.", "Noch keine API-Tokens.")} />
           ) : (
             <div className="table-scroll scan-target-scroll">
               <table className="scan-target-table scan-target-access-table api-tokens-table">
                 <thead>
                   <tr>
                     <th scope="col">{t("Name", "Name")}</th>
-                    <th scope="col">{t("Token", "Token")}</th>
                     <th scope="col">{t("Scopes", "Scopes")}</th>
                     <th scope="col">{t("Targets", "Targets")}</th>
                     <th scope="col">{t("Expires", "Läuft ab")}</th>
@@ -263,21 +350,29 @@ export const ApiTokenPanel = () => {
                 </thead>
                 <tbody>
                   {tokens.map((token) => (
-                    <tr key={token.id}>
-                      <td className="scan-target-access-name">{token.name}</td>
-                      <td className="mono scan-target-access-id">{token.tokenPrefix}…</td>
-                      <td className="mono api-tokens-scope-list">
+                    <tr key={token.id} className={token.expired ? "api-tokens-expired" : undefined}>
+                      <td>
+                        <span className="scan-target-access-name">{token.name}</span>
+                        <span className="mono api-tokens-prefix">{token.tokenPrefix}…</span>
+                      </td>
+                      <td className="mono api-tokens-list" data-label={t("Scopes", "Scopes")}>
                         {token.scopes.map((scope) => (
                           <span key={scope}>{scope}</span>
                         ))}
                       </td>
-                      <td data-label={t("Targets", "Targets")} className={token.targets ? "mono api-tokens-scope-list" : undefined}>
-                        {token.targets
-                          ? token.targets.map((pattern) => <span key={pattern}>{pattern}</span>)
-                          : limitsTargets(token.scopes)
-                            ? t("Any", "Alle")
-                            : "—"}
-                      </td>
+                      {token.targets ? (
+                        <td className="mono api-tokens-list" data-label={t("Targets", "Targets")}>
+                          {token.targets.map((pattern) => (
+                            <span key={pattern}>{pattern}</span>
+                          ))}
+                        </td>
+                      ) : limitsTargets(token.scopes) ? (
+                        <td className="api-tokens-any" data-label={t("Targets", "Targets")}>
+                          {t("Any target", "Jedes Target")}
+                        </td>
+                      ) : (
+                        <td className="api-tokens-none" />
+                      )}
                       <td data-label={t("Expires", "Läuft ab")}>
                         {token.expired
                           ? t("Expired", "Abgelaufen")
@@ -320,6 +415,6 @@ export const ApiTokenPanel = () => {
           )}
         </>
       )}
-    </div>
+    </Section>
   );
 };

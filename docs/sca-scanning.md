@@ -19,7 +19,9 @@ A **target** is a scannable entity identified by a path-like id — a container 
 `ghcr.io/org/app`, or a source-repository URL. Register one on **SCA Scans → Targets**, or simply run
 a scan and the target is created for you. Related targets (say the backend repo, the frontend repo and
 the worker image of one product) can be grouped into a single **application**, and the Targets tab then
-shows each group as a collapsible section with a combined severity roll-up.
+shows each group as a collapsible section with a combined severity roll-up. A `/` in the group name
+nests it: `prod-eu/shop/web` shows as prod-eu › shop › web, and every level counts the targets below
+it and sums their findings, so a collapsed cluster still says what it holds.
 
 A target's name starts out derived from its reference (`hecate-docs` for `ghcr.io/0x3e4/hecate-docs`).
 **Rename** on the target page, or the pencil next to the name in the Targets tab, gives it another one.
