@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { LuChevronRight, LuPlus } from "react-icons/lu";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import "../screens/system.css";
 
@@ -216,11 +217,23 @@ const SystemSettings = () => {
   const [aiBatchDraft, setAiBatchDraft] = useState<string>(String(aiBatchMaxVulns));
   const [aiBatchSaving, setAiBatchSaving] = useState(false);
 
-  // ?tab=policies (e.g. from a VEX rule chip on a scan) opens that tab
+  // The tab stays out of the URL, like SCA's tabs. A link opens one through router state
+  // (<Link to="/system" state={{ tab: "policies" }}>, the VEX rule chip on a scan); an old
+  // ?tab=policies link still works once. This component mounts behind the admin gate, so
+  // it reads them here, after the unlock, and then drops them.
+  const location = useLocation();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<SystemTab>(() => {
-    const wanted = new URLSearchParams(window.location.search).get("tab");
+    const wanted = (location.state as { tab?: string } | null)?.tab ?? new URLSearchParams(location.search).get("tab");
     return (["general", "access", "notifications", "data", "policies"] as const).find(k => k === wanted) ?? "general";
   });
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (!params.has("tab") && !(location.state as { tab?: string } | null)?.tab) return;
+    params.delete("tab");
+    const search = params.toString();
+    navigate({ pathname: location.pathname, search: search ? `?${search}` : "" }, { replace: true, state: null });
+  }, [location.search, location.state, location.pathname, navigate]);
 
   // --- Regular state ---
   const [backupBusy, setBackupBusy] = useState<{ id: string; action: "export" | "restore" } | null>(null);

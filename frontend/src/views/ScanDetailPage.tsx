@@ -1420,7 +1420,8 @@ export const ScanDetailPage = () => {
                             const ruleName = vexRuleNames[ruleId] ?? ruleId;
                             return (
                               <Link
-                                to="/system?tab=policies"
+                                to="/system"
+                                state={{ tab: "policies" }}
                                 className="chip scan-detail-vex-origin"
                                 title={t(`Set by the VEX rule “${ruleName}”`, `Gesetzt von der VEX-Regel „${ruleName}“`)}
                               >

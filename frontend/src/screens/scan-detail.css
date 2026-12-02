@@ -73,8 +73,10 @@
 .scan-detail-toolbar-date { flex: 0 1 10rem; }
 /* Scope and VEX origin chips: neutral; "needs re-review" is state, so info */
 .scan-detail-scope-chip { margin-left: var(--space-xs); vertical-align: middle; }
-.scan-detail-vex-origin, .scan-detail-review-chip { margin-left: var(--space-2xs); white-space: nowrap; vertical-align: middle; }
-.scan-detail-vex-origin { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
+/* Origin and review chips sit on their own line under the status, flush with it, and wrap a long
+   rule name instead of cutting it (.chip is inline-flex, where text-overflow never shows an ellipsis). */
+.scan-detail-vex-origin, .scan-detail-review-chip { display: flex; width: fit-content; max-width: 100%; margin-top: var(--space-2xs); white-space: normal; overflow-wrap: anywhere; }
+.scan-detail-vex-origin { text-decoration: none; }
 .scan-detail-vex-origin:hover { background: var(--overlay-2); color: var(--color-ink); }
 .scan-detail-review-chip { border-color: var(--color-info); color: var(--color-info); }
 .scan-detail-vex-evidence { grid-column: 1 / -1; margin: 0; font-size: var(--text-xs); }
@@ -274,6 +276,7 @@
   .scan-detail-stack .scan-detail-cell-scanner { order: 8; flex: 1 1 100%; }
   .scan-detail-stack .scan-detail-cell-check input { width: 20px; height: 20px; margin: 0; }
   .scan-detail-stack .scan-detail-vex-toggle { min-width: 44px; min-height: 44px; justify-content: flex-end; }
+  .scan-detail-stack .scan-detail-vex-origin, .scan-detail-stack .scan-detail-review-chip { margin-top: 0; }
   .scan-detail-stack .scan-detail-cell-name .scan-detail-link-button { width: 100%; min-height: var(--control-height); white-space: normal; }
   .scan-detail-stack tr.scan-detail-expansion { display: block; padding: 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
   .scan-detail-stack .scan-detail-expansion > td { padding: var(--space-sm); }
