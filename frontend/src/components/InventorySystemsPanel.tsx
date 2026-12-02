@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import Select, { type StylesConfig } from "react-select";
-import { LuChevronDown, LuPencil, LuPlus, LuTrash2, LuUpload, LuX } from "react-icons/lu";
+import { LuChevronDown, LuChevronsDownUp, LuChevronsUpDown, LuPencil, LuPlus, LuTrash2, LuUpload, LuX } from "react-icons/lu";
 
 import {
   createInventorySystem,
@@ -16,7 +16,7 @@ import { BusyLabel, EmptyState, IconButton, Section, SeverityTag, Stat } from ".
 import { describeError } from "../utils/apiError";
 import { severityLabel } from "../utils/cveGroups";
 import { formatDateOnly, formatDateTime } from "../utils/dateFormat";
-import { buildGroupTree, flattenGroupTree, type GroupNode } from "../utils/groupTree";
+import { buildGroupTree, flattenGroupTree, groupPaths, type GroupNode } from "../utils/groupTree";
 import {
   isRetired,
   matchesSystemFilters,
@@ -121,6 +121,15 @@ export const InventorySystemsPanel = ({
     [hasGroups, byGroup, visible],
   );
   const toggleGroup = (path: string) => setCollapsed({ ...collapsed, [path]: !collapsed[path] });
+  // Every level of the tree, the "no group" one included: Collapse all folds them all,
+  // Expand all opens them; the button offers Expand all once everything is folded.
+  const allPaths = useMemo(
+    () => (tree ? [...groupPaths(tree.roots), ...(tree.ungrouped.length ? [UNGROUPED] : [])] : []),
+    [tree],
+  );
+  const allCollapsed = allPaths.length > 0 && allPaths.every((path) => collapsed[path]);
+  const setAllCollapsed = (fold: boolean) =>
+    setCollapsed(fold ? Object.fromEntries(allPaths.map((path) => [path, true])) : {});
 
   const open = (system: InventorySystem | "new") => {
     setEditing(system);
@@ -386,6 +395,12 @@ export const InventorySystemsPanel = ({
                 <input type="checkbox" checked={byGroup} onChange={(e) => setByGroup(e.target.checked)} />
                 <span>{t("By group", "Nach Gruppe")}</span>
               </label>
+            )}
+            {tree && (
+              <button type="button" className="btn" onClick={() => setAllCollapsed(!allCollapsed)}>
+                {allCollapsed ? <LuChevronsUpDown aria-hidden="true" /> : <LuChevronsDownUp aria-hidden="true" />}
+                {allCollapsed ? t("Expand all", "Alle aufklappen") : t("Collapse all", "Alle zuklappen")}
+              </button>
             )}
             {stats.retired > 0 && (
               <label className="inventory-control">

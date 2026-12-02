@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildGroupTree, flattenGroupTree, groupSegments } from "./groupTree";
+import { buildGroupTree, flattenGroupTree, groupPaths, groupSegments } from "./groupTree";
 
 const t = (id: string, group: string | null) => ({ id, group });
 
@@ -72,3 +72,12 @@ describe("buildGroupTree with several groups per item", () => {
   });
 });
 
+describe("groupPaths", () => {
+  it("lists every level depth first, sub-levels included", () => {
+    const { roots } = buildGroupTree(
+      [{ id: "a", groups: ["prod/shop", "dmz"] }, { id: "b", groups: ["prod/api"] }],
+      (s) => s.groups,
+    );
+    expect(groupPaths(roots)).toEqual(["dmz", "prod", "prod/api", "prod/shop"]);
+  });
+});

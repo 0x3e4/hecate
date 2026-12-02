@@ -28,6 +28,7 @@ export const readAdvancedFiltersFromParams = (params: URLSearchParams): Advanced
   includeReserved: params.get("includeReserved") === "true",
   exploitedOnly: params.get("exploitedOnly") === "true",
   aiAnalysedOnly: params.get("aiAnalysedOnly") === "true",
+  onlyMyStack: params.get("onlyMyStack") === "true",
   severity: sanitizeList(params.getAll("severity")),
   sources: sanitizeList(params.getAll("sources")),
   epssScoreMin: params.get("epssScoreMin") ?? "",
@@ -100,6 +101,7 @@ export const buildVulnerabilityRequestParams = (
     if (af.includeReserved) requestParams.includeReserved = true;
     if (af.exploitedOnly) requestParams.exploitedOnly = true;
     if (af.aiAnalysedOnly) requestParams.aiAnalysedOnly = true;
+    if (af.onlyMyStack) requestParams.onlyMyStack = true;
     if (af.severity.length) requestParams.severity = af.severity;
     if (af.epssScoreMin) requestParams.epssScoreMin = parseFloat(af.epssScoreMin) / 100;
     if (af.epssScoreMax) requestParams.epssScoreMax = parseFloat(af.epssScoreMax) / 100;

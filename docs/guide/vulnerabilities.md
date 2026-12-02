@@ -71,12 +71,18 @@ inside that range, so the click still lands on real results — see
 
 Below the asset filters, **Advanced Filters** expands a panel for everything that isn't a free-text
 match. A badge on the toggle shows how many filters are currently active, and a **Clear all filters**
-button at the bottom resets them in one click. The panel opens with four quick toggles —
+button at the bottom resets them in one click. The panel opens with five quick toggles —
 
 - **Show rejected CVEs** — include entries the issuing authority has withdrawn
 - **Show reserved CVEs** — include placeholder IDs with no published data yet
 - **Exploited CVEs only** — restrict to entries on CISA's Known Exploited list
 - **AI-analysed CVEs only** — restrict to entries that already carry an AI assessment
+- **Only my stack** — restrict to entries that concern something you run: a finding of the latest scan
+  of one of your SCA targets, a package in such a scan's SBOM at a version the advisory covers, or an
+  inventory product whose version it affects. The same rule as the dashboard's
+  [Only my stack](dashboard.md#only-my-stack), applied to the whole index. The set is worked out on the
+  server and kept for five minutes; an inventory change takes effect at once, a finished scan within those
+  five minutes. Notification rules that run a saved search do not apply this filter.
 
 — and then a grid of structured filters. You can constrain **severity** (Critical / High / Medium /
 Low / None) and **source** (NVD, EUVD, GHSA, OSV, CIRCL, KEV) as multi-select chips, set numeric

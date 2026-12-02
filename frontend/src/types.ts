@@ -289,6 +289,7 @@ export interface VulnerabilityQuery {
   includeReserved?: boolean;
   exploitedOnly?: boolean;
   aiAnalysedOnly?: boolean;
+  onlyMyStack?: boolean;
   // Advanced filters
   epssScoreMin?: number;
   epssScoreMax?: number;

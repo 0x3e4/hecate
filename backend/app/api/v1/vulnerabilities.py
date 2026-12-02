@@ -316,6 +316,12 @@ async def list_vulnerabilities(
         alias="aiAnalysedOnly",
         description="Return only vulnerabilities with AI analysis.",
     ),
+    only_my_stack: bool = Query(
+        default=False,
+        alias="onlyMyStack",
+        description="Return only vulnerabilities in your stack: a finding of the latest scan of a target, "
+                    "a package of its SBOM at an affected version, or a matching inventory product.",
+    ),
     # Advanced filters
     severity: list[str] = Query(default_factory=list),
     epss_score_min: float | None = Query(default=None, alias="epssScoreMin"),
@@ -365,6 +371,7 @@ async def list_vulnerabilities(
             includeReserved=include_reserved,
             exploitedOnly=exploited_only,
             aiAnalysedOnly=ai_analysed_only,
+            onlyMyStack=only_my_stack,
             epssScoreMin=epss_score_min,
             epssScoreMax=epss_score_max,
             assigner=assigner,

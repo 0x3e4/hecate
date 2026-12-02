@@ -12,6 +12,8 @@ export interface AdvancedFiltersState {
   includeReserved: boolean;
   exploitedOnly: boolean;
   aiAnalysedOnly: boolean;
+  /** Only vulnerabilities in your stack: a scan finding, an affected SBOM package or an inventory match. */
+  onlyMyStack: boolean;
   // Severity & sources
   severity: string[];
   sources: string[];
@@ -44,6 +46,7 @@ export const EMPTY_ADVANCED_FILTERS: AdvancedFiltersState = {
   includeReserved: false,
   exploitedOnly: false,
   aiAnalysedOnly: false,
+  onlyMyStack: false,
   severity: [],
   sources: [],
   epssScoreMin: "",
@@ -72,6 +75,7 @@ export const countActiveAdvancedFilters = (s: AdvancedFiltersState): number => {
   if (s.includeReserved) n++;
   if (s.exploitedOnly) n++;
   if (s.aiAnalysedOnly) n++;
+  if (s.onlyMyStack) n++;
   if (s.severity.length) n++;
   if (s.sources.length) n++;
   if (s.epssScoreMin || s.epssScoreMax) n++;
@@ -209,6 +213,14 @@ export const AdvancedFilters = ({ value, onChange }: Props) => {
             onChange={(e) => update({ aiAnalysedOnly: e.target.checked })}
           />
           {t("AI-analysed CVEs only", "Nur AI-analysierte CVEs")}
+        </label>
+        <label className="vulnerability-list-filter-toggle">
+          <input
+            type="checkbox"
+            checked={value.onlyMyStack}
+            onChange={(e) => update({ onlyMyStack: e.target.checked })}
+          />
+          {t("Only my stack", "Nur mein Stack")}
         </label>
       </div>
 

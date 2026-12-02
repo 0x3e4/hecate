@@ -14,6 +14,7 @@ const emptyAdvanced: AdvancedFiltersState = {
   includeReserved: false,
   exploitedOnly: false,
   aiAnalysedOnly: false,
+  onlyMyStack: false,
   severity: [],
   sources: [],
   epssScoreMin: "",
@@ -116,6 +117,12 @@ describe("buildQueryFromSavedSearch", () => {
   it("honours regex queryMode using regexQuery", () => {
     const saved = makeSaved({ queryParams: "mode=regex", queryMode: "regex", regexQuery: "GHSA-.*" });
     expect(buildQueryFromSavedSearch(saved, 10).regexQuery).toBe("GHSA-.*");
+  });
+
+  it("carries Only my stack from the saved parameters into the request", () => {
+    const saved = makeSaved({ queryParams: "mode=keyword&search=openssl&onlyMyStack=true" });
+    expect(buildQueryFromSavedSearch(saved, 10).onlyMyStack).toBe(true);
+    expect(buildQueryFromSavedSearch(makeSaved({ queryParams: "search=openssl" }), 10).onlyMyStack).toBeUndefined();
   });
 
   it("falls back to the mode param for legacy saved searches without queryMode", () => {

@@ -69,6 +69,10 @@ class InventoryCache:
     def invalidate(self) -> None:
         self._expires_at = 0.0
         self._items = []
+        # The vulnerability list's Only my stack filter reads the inventory too.
+        from app.services.stack_index import invalidate_stack_index
+
+        invalidate_stack_index()
 
 
 _inventory_cache = InventoryCache()
@@ -486,6 +490,27 @@ class InventoryService:
             return []
         matches = items_for_vuln(vuln, raw_items)
         return [to_affected_inventory_item(m) for m in matches]
+
+    async def stack_vulnerability_ids(self) -> set[str]:
+        """Every vulnerability that affects some inventory item (the inventory side of Only my stack)."""
+        items = await self.list_all_cached()
+        if not items:
+            return set()
+        vuln_repo = await VulnerabilityRepository.create()
+        ids: set[str] = set()
+        for doc in items:
+            key = InventoryKey(
+                vendor_slug=str(doc.get("vendor_slug") or ""),
+                product_slug=str(doc.get("product_slug") or ""),
+                version=str(doc.get("version") or ""),
+            )
+            if not key.vendor_slug or not key.product_slug or not key.version:
+                continue
+            for hit in await vulns_for_item(vuln_repo, key):
+                vuln_id = hit.get("_id") or hit.get("vuln_id")
+                if isinstance(vuln_id, str) and vuln_id:
+                    ids.add(vuln_id)
+        return ids
 
     async def vulns_affecting_item(
         self,

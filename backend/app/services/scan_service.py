@@ -128,6 +128,9 @@ _LOCAL_MATCH_PROJECTION = {
     "published": 1,
 }
 SBOM_HITS_BUDGET_SECONDS = 1.0
+# sbom_vulnerability_ids (the stack filter): server time per slug batch; no
+# document cap, since a capped batch would silently drop stack members.
+_STACK_SBOM_TIMEOUT_MS = 30_000
 _EPOCH = datetime.min.replace(tzinfo=UTC)
 
 
@@ -2554,6 +2557,56 @@ class ScanService:
         except Exception as exc:  # noqa: BLE001 - never break the dashboard
             log.warning("scan_service.sbom_version_hits_failed", error=str(exc))
             return {}
+
+    async def sbom_vulnerability_ids(self, vuln_collection: Any = None) -> set[str]:
+        """Every vulnerability with a package of a latest scan's SBOM at a version it covers.
+
+        The SBOM side of the vulnerability list's **Only my stack** filter
+        (app/services/stack_index.py, cached there): the rule of
+        :meth:`sbom_version_hits`, but from the packages towards the advisories.
+        One indexed ``product_slugs $in`` query per batch of package slugs, the
+        version check in Python. Rejected records count for nothing.
+        """
+        from app.services.sbom_ecosystem import affected_entries_by_slug, component_in_affected_range
+        from app.services.vulnerability_service import _get_impacted_products_or_build
+
+        state = await self._load_coverage_state()
+        if not state.sbom_by_slug:
+            return set()
+        if vuln_collection is None:
+            from app.db.mongo import get_database
+
+            vuln_collection = (await get_database())[settings.mongo_vulnerabilities_collection]
+        hits: set[str] = set()
+        memo: dict[tuple[str, tuple[str, ...]], bool] = {}
+        slugs = sorted(state.sbom_by_slug)
+        read = 0
+        for start in range(0, len(slugs), _LOCAL_MATCH_SLUG_BATCH):
+            batch = slugs[start:start + _LOCAL_MATCH_SLUG_BATCH]
+            cursor = vuln_collection.find(
+                {"product_slugs": {"$in": batch}}, {**_LOCAL_MATCH_PROJECTION, "rejected": 1},
+            )
+            try:
+                cursor = cursor.max_time_ms(_STACK_SBOM_TIMEOUT_MS)
+            except AttributeError:
+                pass
+            async for doc in cursor:
+                read += 1
+                if read % 200 == 0:
+                    await asyncio.sleep(0)  # long runs must not hold the event loop
+                vuln_id = doc.get("_id")
+                if not isinstance(vuln_id, str) or doc.get("rejected"):
+                    continue
+                entries, _ = affected_entries_by_slug(_get_impacted_products_or_build(doc))
+                if any(
+                    component_in_affected_range(
+                        entries, name=comp.name, version=comp.version, slug=slug, allowed=comp.allowed, memo=memo,
+                    )
+                    for slug in entries.keys() & state.sbom_by_slug.keys()
+                    for comp in state.sbom_by_slug[slug]
+                ):
+                    hits.add(vuln_id)
+        return hits
 
     async def get_badge_counts(self) -> dict[str, int]:
         """Return lightweight counts for tab badges (findings, SBOM, licenses, alerts).

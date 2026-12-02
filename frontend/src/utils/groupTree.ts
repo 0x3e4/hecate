@@ -81,6 +81,17 @@ export function buildGroupTree<T>(
   return { roots, ungrouped };
 }
 
+/** Every level's path, depth first: the keys that "Collapse all" folds. */
+export function groupPaths<T>(roots: GroupNode<T>[]): string[] {
+  const paths: string[] = [];
+  const walk = (node: GroupNode<T>) => {
+    paths.push(node.path);
+    node.children.forEach(walk);
+  };
+  roots.forEach(walk);
+  return paths;
+}
+
 /** The rows to draw, depth first: a level, its own targets, then its sub-levels. Collapsed levels hide everything below. */
 export function flattenGroupTree<T>(roots: GroupNode<T>[], collapsed: Record<string, boolean>): TreeRow<T>[] {
   const rows: TreeRow<T>[] = [];
