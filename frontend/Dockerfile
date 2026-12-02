@@ -27,7 +27,11 @@ RUN pnpm run build
 # minimatch, compression, ip-address, …), none of which the page needs, and
 # every one of them a scan finding.
 FROM nginx:1.31.9-alpine-slim AS gateway
-RUN apk upgrade --no-cache  && rm -f /etc/nginx/conf.d/default.conf
+# OS_PACKAGES_DATE (CI passes the day's date) is part of this layer's cache key: without it a
+# cached build kept the upgrade from the day the base image last changed, fixes and all.
+ARG OS_PACKAGES_DATE=
+RUN echo "OS packages as of ${OS_PACKAGES_DATE:-the cache}" \
+    && apk upgrade --no-cache && rm -f /etc/nginx/conf.d/default.conf
 # The frontend is also the gateway to the backend (nginx.conf.template). The nginx
 # image fills in the ${...} placeholders from these variables on start (envsubst on
 # /etc/nginx/templates); nginx's own $variables are left alone.

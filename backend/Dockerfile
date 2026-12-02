@@ -34,7 +34,11 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 # The backend installs nothing at runtime. pip's vendored urllib3, msgpack and
 # setuptools were the image's only fixable Python findings. Debian security
 # fixes that landed after the python image was built are taken here too.
-RUN python -m pip uninstall -y -q pip \
+# OS_PACKAGES_DATE (CI passes the day's date) is part of this layer's cache key: without it a
+# cached build kept the upgrade from the day the base image last changed, fixes and all.
+ARG OS_PACKAGES_DATE=
+RUN echo "OS packages as of ${OS_PACKAGES_DATE:-the cache}" \
+    && python -m pip uninstall -y -q pip \
     && apt-get update && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 COPY app /app

@@ -21,12 +21,14 @@ generated from it on every semver tag. The format follows
 
 ### Changed
 
+- Scanner: tools updated to Grype 0.122.1, TruffleHog 3.100.1, Semgrep 1.187.0 and govulncheck 1.10.0, each release at least a week old. Trivy 0.77.0 (1 December) follows once it is.
 - **Inventory and System tabs stay out of the address**, like the SCA tabs: `/inventory` opens Products and `/system` General; links inside Hecate still open the right tab (Inventory → Systems from SCA and the target page, System → Policies from a VEX rule chip), and an old `?tab=` link still works once.
 - **Buttons show that they are pressed**: every `.btn` darkens one step past hover and settles by a pixel while held (the primary falls back from the lighter hover gold to its own); a disabled button doesn't react.
 - **API tokens** on System → Access Control: the list comes first and **New token** opens the form above it, like the other System lists; each scope shows its id (`scan:submit`) as in the list, and the list shows the token prefix under the name.
 
 ### Fixed
 
+- **Images took the OS security fixes of their base image's build day only.** Every Dockerfile upgrades the distribution packages on top of its base image, but CI's layer cache kept that step from the day the base image last changed, so fixes released since (here Alpine's busybox 1.37.0-r32 and OpenSSL 3.5.10) never reached the frontend and docs images. The upgrade step now carries the build date in its cache key (`OS_PACKAGES_DATE`, set by CI), so it runs again once a day.
 - **VEX rule names were cut off** in a scan's Findings table: a name longer than about 14rem was clipped without an ellipsis, and the chip sat a few pixels right of the status above it. It now sits flush under the status and wraps a long name.
 - **Docs stayed at an old version after an update** when served from the `docs` compose service: it sits behind a profile, which `docker compose pull && docker compose up -d` skips. The deployment guide now sets `COMPOSE_PROFILES=docs` in `.env`.
 - **Disabled buttons no longer light up on hover**: a disabled "Create token" turned the brighter gold under the pointer as if it could be clicked; icon buttons took the hover and pressed backgrounds too.

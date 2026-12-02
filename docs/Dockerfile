@@ -26,6 +26,9 @@ RUN mkdocs build --strict --site-dir /site
 FROM nginx:1.31.9-alpine-slim
 # The nginx tag is rebuilt only now and then; Alpine fixes (curl, brotli,
 # expat) land in between, so take them at build time.
-RUN apk upgrade --no-cache
+# OS_PACKAGES_DATE (CI passes the day's date) is part of this layer's cache key: without it a
+# cached build kept the upgrade from the day the base image last changed, fixes and all.
+ARG OS_PACKAGES_DATE=
+RUN echo "OS packages as of ${OS_PACKAGES_DATE:-the cache}" && apk upgrade --no-cache
 COPY docs/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /site /usr/share/nginx/html

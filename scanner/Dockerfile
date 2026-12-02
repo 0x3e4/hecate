@@ -1,5 +1,5 @@
 FROM aquasec/trivy:0.76.2 AS trivy
-FROM anchore/grype:v0.122.0 AS grype
+FROM anchore/grype:v0.122.1 AS grype
 FROM anchore/syft:v1.57.2 AS syft
 
 # dive and dockle have had no release since early 2025, and their release
@@ -57,8 +57,8 @@ RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${SKOPEO_VERSI
 # gets this stage's Go toolchain, trimmed to what `go list` needs: no docs,
 # tests, testdata or wasm, and of pkg/tool only compile / asm / cgo / link
 # (the go command asks compile for its version when it builds action IDs).
-ARG GOVULNCHECK_VERSION=1.9.0
-ARG GOVULNCHECK_COMMIT=e672cbe8fbc8c76e28fcb6db0efd9ce354e0dac5
+ARG GOVULNCHECK_VERSION=1.10.0
+ARG GOVULNCHECK_COMMIT=ef4cb2f7cae47fe3e21fc596455f694951867b29
 RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${GOVULNCHECK_VERSION} https://github.com/golang/vuln.git vuln \
     && cd vuln && test "$(git rev-parse HEAD)" = "${GOVULNCHECK_COMMIT}" \
     && go build -ldflags "-s -w" -o /out/govulncheck ./cmd/govulncheck \
@@ -75,7 +75,11 @@ FROM python:3.14-slim
 # Install git for source repo cloning, plus the Debian security fixes that
 # landed after the python image was built. curl and unzip only serve the
 # downloads below and are purged after them.
-RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+# OS_PACKAGES_DATE (CI passes the day's date) is part of this layer's cache key: without it a
+# cached build kept the upgrade from the day the base image last changed, fixes and all.
+ARG OS_PACKAGES_DATE=
+RUN echo "OS packages as of ${OS_PACKAGES_DATE:-the cache}" \
+    && apt-get update && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends git ca-certificates curl unzip \
     && rm -rf /var/lib/apt/lists/*
 
@@ -104,13 +108,13 @@ RUN mkdir -p /etc/containers \
 # and mcp 1.29 (1.164: PyJWT 2.12, mcp 1.23). pip leaves the venv afterwards:
 # nothing runs it, and its vendored urllib3 / msgpack showed up as findings.
 RUN python -m venv /opt/semgrep \
-    && /opt/semgrep/bin/pip install --no-cache-dir semgrep==1.185.0 \
+    && /opt/semgrep/bin/pip install --no-cache-dir semgrep==1.187.0 \
     && /opt/semgrep/bin/python -m pip uninstall -y -q pip \
     && ln -s /opt/semgrep/bin/semgrep /usr/local/bin/semgrep
 
 # Install TruffleHog (secret scanner), checked against the release's checksums.txt.
-ARG TRUFFLEHOG_VERSION=3.99.9
-ARG TRUFFLEHOG_SHA256=12050095c8063bf4d34f9f6cbce6ba9fa8d0deea9d503d0570364feba093658e
+ARG TRUFFLEHOG_VERSION=3.100.1
+ARG TRUFFLEHOG_SHA256=b2460688116f29ce33f1afe16d14fef3fa3db928e74ba55a6c9fed392c60ad69
 RUN curl -fsSL "https://github.com/trufflesecurity/trufflehog/releases/download/v${TRUFFLEHOG_VERSION}/trufflehog_${TRUFFLEHOG_VERSION}_linux_amd64.tar.gz" \
         -o /tmp/trufflehog.tar.gz \
     && echo "${TRUFFLEHOG_SHA256}  /tmp/trufflehog.tar.gz" | sha256sum -c - \

@@ -166,6 +166,12 @@ jobs:
             org.opencontainers.image.title=${{ matrix.title }}
             org.opencontainers.image.description=${{ matrix.description }}
 
+      # The Dockerfiles upgrade the base image's OS packages; the day's date in that
+      # layer's cache key makes the GitHub layer cache take new fixes once a day.
+      - name: Date for the OS package upgrade
+        id: osdate
+        run: echo "today=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
       - name: Build and push
         uses: docker/build-push-action@v7
         with:
@@ -181,5 +187,6 @@ jobs:
           # been pushed to GHCR.
           build-args: |
             HECATE_BUILD_SHA=${{ github.sha }}
+            OS_PACKAGES_DATE=${{ steps.osdate.outputs.today }}
           cache-from: type=gha,scope=${{ matrix.component }}
           cache-to: type=gha,mode=max,scope=${{ matrix.component }}

@@ -13,10 +13,10 @@
 set -euo pipefail
 
 TRIVY_IMAGE=aquasec/trivy:0.76.2
-GRYPE_IMAGE=anchore/grype:v0.122.0
+GRYPE_IMAGE=anchore/grype:v0.122.1
 SYFT_IMAGE=anchore/syft:v1.57.2
 GO_IMAGE=golang:1.27.4-trixie
-GOVULNCHECK_VERSION=v1.9.0
+GOVULNCHECK_VERSION=v1.10.0
 
 name=${1:?usage: collect.sh <backend|frontend|docs|scanner> [image-ref]}
 image=${2:-ghcr.io/0x3e4/hecate-$name:latest}
