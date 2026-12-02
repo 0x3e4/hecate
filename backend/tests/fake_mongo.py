@@ -84,6 +84,9 @@ class _Cursor:
     def max_time_ms(self, _ms: int) -> _Cursor:
         return self
 
+    async def to_list(self, length: int | None = None) -> list[dict[str, Any]]:
+        return [copy.deepcopy(doc) for doc in self._docs[:length]]
+
     def __aiter__(self):
         async def gen():
             for doc in self._docs:

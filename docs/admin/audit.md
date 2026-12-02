@@ -108,6 +108,12 @@ The **Actor** column names who is behind a row:
 Scheduled jobs (syncs, auto-scans) have no actor. Background results of a request, such as a finished
 AI analysis or an SCA scan started from the UI, carry the actor of the request that started them.
 
+To see what one person or one token did, sort by actor: click the **Actor** heading (again for Z to A)
+or pick *Actor A–Z* under **Sort**; **Started** or *Newest first* goes back to the time order. The sort
+covers the whole log, not just the page you see, and works together with the job and status filters.
+Rows of one actor stay newest first; rows without an actor come last. The browser remembers the choice.
+The API takes the same as `GET /api/v1/audit/ingestion?sort=actor` (or `-actor`).
+
 An **API write** row records the method and route template (for example
 `PATCH /scans/targets/{target_id:path}`), the path parameters, the HTTP status, whether it succeeded,
 was denied (401 / 403 / 429) or failed, the server's error message, and the client IP. It never holds

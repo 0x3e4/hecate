@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **NetBox as a system list**: a device or virtual machine list of NetBox's REST API (`/api/dcim/devices/`, `/api/virtualization/virtual-machines/`) is a list format of its own, detected like the others. Hecate follows NetBox's pages on the saved URL, takes the site (as *site/location*), role, tenant, cluster and tags as groups (a `/` inside a NetBox name stays part of it, so a tag *w/o backup* is one group, not two levels), makes virtual machines hosts, and reads `hecate_kind`, `hecate_exposure`, `hecate_environment`, `hecate_owner` and `hecate_notes` from custom fields. Tested against NetBox 4.7.6 with both token forms. See [NetBox](docs/guide/inventory.md#netbox).
 - **Link products from the system's side**: the system dialog on Inventory → Systems has **Products on it**, the other half of **Runs on** in the product dialog; both edit the same link. The API takes `productIds` on `POST` / `PUT /inventory/systems`, MCP `create_inventory_system` / `update_inventory_system` take `products` (item ids or names). See [Products on a system](docs/guide/inventory.md#products-on-a-system).
+- **Sort the audit log by actor**: click **Actor** (again for Z to A) or pick it under **Sort**, also on phones. The sort runs on the server over the whole log, with the job and status filters; each actor's rows stay newest first, scheduled jobs come last. `GET /audit/ingestion` takes `sort=started|actor|-actor`. See [Who did it](docs/admin/audit.md#who-did-it).
 
 ### Changed
 

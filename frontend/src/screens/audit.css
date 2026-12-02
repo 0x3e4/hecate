@@ -11,6 +11,9 @@
 
 .audit-table { font-size: var(--text-sm); }
 .audit-table th { color: var(--color-muted); }
+/* Started and Actor sort the log (on the server: it is paged). Phones sort with the toolbar select. */
+.audit-sort { display: inline-flex; align-items: center; gap: var(--space-3xs); min-height: var(--control-height); padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; transition: color var(--dur-micro) var(--ease-out); }
+.audit-sort:hover, .audit-sort:active, th[aria-sort] .audit-sort { color: var(--color-ink); }
 .audit-table th:first-child,
 .audit-table td:first-child { padding-left: 0; }
 .audit-table th:last-child,

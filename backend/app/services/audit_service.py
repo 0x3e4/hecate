@@ -16,10 +16,10 @@ class AuditService:
         self.log_repository = log_repository
 
     async def list_logs(
-        self, *, job_name: str | None, status: str | None, limit: int, offset: int
+        self, *, job_name: str | None, status: str | None, limit: int, offset: int, sort: str = "started",
     ) -> IngestionLogResponse:
         total, items = await self.log_repository.list_logs(
-            job_name=job_name, status=status, limit=limit, offset=offset
+            job_name=job_name, status=status, limit=limit, offset=offset, sort=sort,
         )
         entries = [self._map_entry(item) for item in items]
         return IngestionLogResponse(total=total, items=entries)

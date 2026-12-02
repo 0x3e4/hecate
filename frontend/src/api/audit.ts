@@ -6,7 +6,11 @@ export interface FetchAuditParams {
   status?: string;
   limit?: number;
   offset?: number;
+  /** started: newest first (default); actor / -actor: by who did it, A to Z / Z to A. */
+  sort?: AuditSort;
 }
+
+export type AuditSort = "started" | "actor" | "-actor";
 
 export const fetchIngestionLogs = async (params: FetchAuditParams = {}): Promise<IngestionLogResponse> => {
   const response = await api.get<IngestionLogResponse>("/v1/audit/ingestion", { params });

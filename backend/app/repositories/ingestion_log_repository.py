@@ -10,6 +10,18 @@ from app.core.config import settings
 from app.db.mongo import get_database
 
 
+# Who an entry names, for sorting: the label the request audit writes (a person's
+# "Name (role)", a credential's name), else an MCP identity; "" for scheduled jobs.
+# Mirrors describeAuditActor in frontend/src/utils/auditActor.ts closely enough to sort by.
+ACTOR_SORT_KEY: dict[str, Any] = {
+    "$toLower": {
+        "$ifNull": [
+            "$metadata.actor.label", "$metadata.actor.name", "$metadata.actor.email", "$metadata.identity", "",
+        ],
+    },
+}
+ACTOR_SORT_MAX_TIME_MS = 15_000
+
 class IngestionLogRepository:
     def __init__(self, collection: AsyncIOMotorCollection) -> None:
         self.collection = collection
@@ -148,16 +160,43 @@ class IngestionLogRepository:
         status: str | None,
         limit: int,
         offset: int,
+        sort: str = "started",
     ) -> tuple[int, list[dict[str, Any]]]:
         query: dict[str, Any] = {}
         if job_name:
             query["jobName"] = job_name
         if status:
             query["status"] = status
-        cursor = self.collection.find(query).sort("startedAt", -1).skip(offset).limit(limit)
         total = await self.collection.count_documents(query)
+        if sort in ("actor", "-actor"):
+            return total, await self._list_by_actor(query, limit, offset, descending=sort == "-actor")
+        cursor = self.collection.find(query).sort("startedAt", -1).skip(offset).limit(limit)
         items = await cursor.to_list(length=limit)
         return total, items
+
+    async def _list_by_actor(
+        self, query: dict[str, Any], limit: int, offset: int, *, descending: bool,
+    ) -> list[dict[str, Any]]:
+        """One page ordered by who did it; entries naming nobody (scheduled jobs) last, newest first within.
+
+        Sorts only the key and the start time (no indexed field holds the actor),
+        then loads the page's documents by id.
+        """
+        pipeline: list[dict[str, Any]] = [
+            {"$match": query},
+            {"$project": {"startedAt": 1, "actorKey": ACTOR_SORT_KEY}},
+            {"$addFields": {"noActor": {"$cond": [{"$eq": ["$actorKey", ""]}, 1, 0]}}},
+            {"$sort": {"noActor": 1, "actorKey": -1 if descending else 1, "startedAt": -1, "_id": -1}},
+            {"$skip": offset},
+            {"$limit": limit},
+            {"$project": {"_id": 1}},
+        ]
+        cursor = self.collection.aggregate(pipeline, allowDiskUse=True, maxTimeMS=ACTOR_SORT_MAX_TIME_MS)
+        ids = [doc["_id"] async for doc in cursor]
+        if not ids:
+            return []
+        docs = {doc["_id"]: doc async for doc in self.collection.find({"_id": {"$in": ids}})}
+        return [docs[i] for i in ids if i in docs]
 
     async def insert_event(
         self,

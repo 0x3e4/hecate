@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { LuChevronDown, LuChevronUp } from "react-icons/lu";
 
-import { fetchIngestionLogs } from "../api/audit";
+import { fetchIngestionLogs, type AuditSort } from "../api/audit";
 import { IngestionLogEntry } from "../types";
 import { SkeletonBlock } from "../components/Skeleton";
+import { usePersistentState } from "../hooks/usePersistentState";
 import { AdminGate } from "../components/AdminGate";
 import { useI18n } from "../i18n/context";
 import { formatDateTime } from "../utils/dateFormat";
@@ -80,6 +82,12 @@ const AuditLog = () => {
   const [jobFilter, setJobFilter] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [page, setPage] = useState<number>(0);
+  const [storedSort, setStoredSort] = usePersistentState<AuditSort>("hecate.audit.sort", "started");
+  const sort: AuditSort = storedSort === "actor" || storedSort === "-actor" ? storedSort : "started";
+  const changeSort = (next: AuditSort) => {
+    setStoredSort(next);
+    setPage(0);
+  };
 
   useEffect(() => {
     document.title = t("Hecate Cyber Defense - Audit Log", "Hecate Cyber Defense - Audit-Log");
@@ -170,6 +178,7 @@ const AuditLog = () => {
           status: statusFilter || undefined,
           limit: PAGE_SIZE,
           offset: page * PAGE_SIZE,
+          sort,
         });
         setLogs(response.items);
         setTotal(response.total);
@@ -180,7 +189,7 @@ const AuditLog = () => {
     };
 
     load();
-  }, [jobFilter, statusFilter, page]);
+  }, [jobFilter, statusFilter, page, sort]);
 
   const rows = useMemo(
     () =>
@@ -439,6 +448,14 @@ const AuditLog = () => {
             <option value="cancelled">{t("Cancelled", "Abgebrochen")}</option>
           </select>
         </label>
+        <label className="audit-filter">
+          <span>{t("Sort", "Sortierung")}</span>
+          <select value={sort} onChange={(event) => changeSort(event.target.value as AuditSort)}>
+            <option value="started">{t("Newest first", "Neueste zuerst")}</option>
+            <option value="actor">{t("Actor A–Z", "Akteur A–Z")}</option>
+            <option value="-actor">{t("Actor Z–A", "Akteur Z–A")}</option>
+          </select>
+        </label>
         <div className="audit-pager">
           <span className="audit-range">
             {t("Showing", "Zeige")} {total === 0 ? 0 : pageStartIndex}-{pageEndIndex} {t("of", "von")} {total.toLocaleString(locale)}
@@ -469,9 +486,24 @@ const AuditLog = () => {
         >
           <thead>
             <tr>
-              <th>{t("Started", "Gestartet")}</th>
+              <th aria-sort={sort === "started" ? "descending" : undefined}>
+                <button type="button" className="audit-sort" onClick={() => changeSort("started")}>
+                  {t("Started", "Gestartet")}
+                  {sort === "started" && <LuChevronDown aria-hidden="true" />}
+                </button>
+              </th>
               <th>{t("Job", "Job")}</th>
-              <th>{t("Actor", "Akteur")}</th>
+              <th aria-sort={sort === "actor" ? "ascending" : sort === "-actor" ? "descending" : undefined}>
+                <button
+                  type="button"
+                  className="audit-sort"
+                  onClick={() => changeSort(sort === "actor" ? "-actor" : "actor")}
+                >
+                  {t("Actor", "Akteur")}
+                  {sort === "actor" && <LuChevronUp aria-hidden="true" />}
+                  {sort === "-actor" && <LuChevronDown aria-hidden="true" />}
+                </button>
+              </th>
               <th>{t("Status", "Status")}</th>
               <th>{t("Finished", "Beendet")}</th>
               <th className="audit-head-duration">{t("Duration", "Dauer")}</th>
