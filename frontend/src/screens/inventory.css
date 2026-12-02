@@ -167,6 +167,21 @@ textarea.inventory-input { resize: vertical; }
 .dialog .inventory-systems-hint { margin: 0; color: var(--color-muted); font-size: var(--text-xs); }
 .inventory-systems-error { margin: 0; color: var(--color-error); font-size: var(--text-sm); }
 .inventory-systems-table td { vertical-align: baseline; }
+/* Groups as a tree, like SCA → Targets (screens/scans.css): a header row per level with the systems
+   below it rolled up; each level and its systems indent by --tree-depth. */
+.inventory-group { cursor: pointer; }
+.inventory-group > th, .inventory-group > td { padding-block: var(--space-2xs); background: var(--color-paper-2); vertical-align: middle; }
+.inventory-group[data-depth]:not([data-depth="0"]) > th, .inventory-group[data-depth]:not([data-depth="0"]) > td { background: var(--color-paper); }
+.inventory-group-name { color: var(--color-ink); font-size: var(--text-sm); }
+.inventory-group-toggle { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: var(--control-height); padding: 0; border: 0; background: none; color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; text-align: left; cursor: pointer; }
+.inventory-group-toggle.is-ungrouped { color: var(--color-muted); }
+.inventory-group-toggle:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.inventory-group-toggle:active { color: var(--color-ink-2); }
+.inventory-group-chevron { flex: none; color: var(--color-muted); transition: transform var(--dur-micro) var(--ease-out); }
+.inventory-group-chevron.is-collapsed { transform: rotate(-90deg); }
+.inventory-group-count { color: var(--color-muted); font-size: var(--text-xs); font-weight: 400; font-variant-numeric: tabular-nums; }
+.inventory-group-report { color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.inventory-group > .inventory-group-name, .inventory-systems-table tr[style] > .inventory-cell-name { padding-inline-start: calc(var(--space-sm) + var(--tree-depth, 0) * 1.25rem); }
 
 @container (max-width: 60rem) {
   .inventory-systems-table, .inventory-systems-table tbody, .inventory-systems-table tr, .inventory-systems-table td { display: block; }
@@ -178,6 +193,13 @@ textarea.inventory-input { resize: vertical; }
   .inventory-systems-table .inventory-cell-actions { order: -1; }
   .inventory-systems-table .inventory-systems-products { flex-basis: 100%; max-width: none; }
   .inventory-systems-table td:empty, .inventory-systems-table td:has(> .inventory-systems-none:only-child) { display: none; }
+  .inventory-systems-table tr.inventory-group { align-items: center; justify-content: flex-end; padding: 0 var(--space-sm); padding-inline-start: calc(var(--space-sm) + var(--tree-depth, 0) * 1rem); background: var(--color-paper-2); }
+  .inventory-systems-table tr.inventory-group[data-depth]:not([data-depth="0"]) { background: var(--color-paper); }
+  /* The name takes the rest of the line; roll-up figures that wrap stay on the right. */
+  .inventory-systems-table tr.inventory-group > th { flex: 1 1 auto; min-width: 0; padding: 0; border: 0; background: none; }
+  .inventory-systems-table tr.inventory-group > td { background: none; }
+  .inventory-systems-table tr[style]:not(.inventory-group) { padding-inline-start: calc(var(--tree-depth, 0) * 1rem); }
+  .inventory-systems-table tr[style] > .inventory-cell-name { padding-inline-start: 0; }
 }
 
 /* Server lists: the import dialog, retired systems */

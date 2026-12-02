@@ -47,6 +47,13 @@ An [Inventory system notification rule](../integrations/notifications.md#invento
 when a system stops reporting, when a report brings new findings, or when a server list retires systems.
 The name opens the system's findings, SBOM and history; the number of findings opens its latest report.
 
+Once systems have groups, the list is a tree of them, like the targets on **SCA → Targets**: a `/` nests
+a group (`k8s/cluster-a` sits under `k8s`), and each group's row says how many systems it holds, how
+many of them are not reporting, their worst severity and their findings, also when it is collapsed. A
+system in several groups, as Ansible hosts usually are, appears under each of them but counts once per
+level. Systems without a group come last. **By group** switches back to one flat list; the choice and
+the collapsed groups are kept in the browser.
+
 What a system is and whether the internet reaches it is kept in step with its findings: changing it here or
 on the target page changes both, and *Affected in your scans* on a vulnerability page lists internet-facing
 systems first.

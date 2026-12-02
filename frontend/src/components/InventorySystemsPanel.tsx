@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { LuPencil, LuPlus, LuTrash2, LuUpload, LuX } from "react-icons/lu";
+import { LuChevronDown, LuPencil, LuPlus, LuTrash2, LuUpload, LuX } from "react-icons/lu";
 
 import {
   createInventorySystem,
@@ -8,12 +8,14 @@ import {
   updateInventorySystem,
   type InventorySystemInput,
 } from "../api/inventory";
+import { usePersistentState } from "../hooks/usePersistentState";
 import { useI18n } from "../i18n/context";
 import type { InventorySystem, InventorySystemReportStatus } from "../types";
 import { BusyLabel, EmptyState, IconButton, Section, SeverityTag, Stat } from "../ui/primitives";
 import { describeError } from "../utils/apiError";
 import { severityLabel } from "../utils/cveGroups";
 import { formatDateOnly, formatDateTime } from "../utils/dateFormat";
+import { buildGroupTree, flattenGroupTree, type GroupNode } from "../utils/groupTree";
 import {
   isRetired,
   matchesSystemFilters,
@@ -21,7 +23,9 @@ import {
   reportAgeLabel,
   reportStatusLabel,
   sortSystems,
+  systemGroupRollup,
   systemStats,
+  worstSystemSeverity,
   type SystemFilters,
 } from "../utils/inventorySystems";
 import { TARGET_KINDS, exposureLabel, kindLabel } from "../utils/targetClass";
@@ -55,14 +59,8 @@ const formFor = (system: InventorySystem): FormState => ({
   notes: system.notes ?? "",
 });
 
-const worstSeverity = (system: InventorySystem): string | null => {
-  const summary = system.latestSummary;
-  if (!summary) return null;
-  for (const level of ["critical", "high", "medium", "low"] as const) {
-    if (summary[level] > 0) return level;
-  }
-  return null;
-};
+/** Collapsed-state key of the level that holds systems without a group (never a real path). */
+const UNGROUPED = "\u0000ungrouped";
 
 /**
  * Inventory → Systems: the servers, nodes and other systems you run, whether
@@ -97,6 +95,16 @@ export const InventorySystemsPanel = ({
     () => sortSystems(systems.filter((s) => matchesSystemFilters(s, filters))),
     [systems, filters],
   );
+  // Groups as a tree, like SCA → Targets: a "/" nests, a system with several groups sits
+  // under each of them, and every level counts it once. Flat without any group, or by choice.
+  const hasGroups = useMemo(() => systems.some((s) => s.groups.length > 0), [systems]);
+  const [byGroup, setByGroup] = usePersistentState("hecate.inventory.systemsByGroup", true);
+  const [collapsed, setCollapsed] = usePersistentState<Record<string, boolean>>("hecate.inventory.systemGroupCollapsed", {});
+  const tree = useMemo(
+    () => (hasGroups && byGroup ? buildGroupTree(visible, (s) => s.groups) : null),
+    [hasGroups, byGroup, visible],
+  );
+  const toggleGroup = (path: string) => setCollapsed({ ...collapsed, [path]: !collapsed[path] });
 
   const open = (system: InventorySystem | "new") => {
     setEditing(system);
@@ -154,6 +162,135 @@ export const InventorySystemsPanel = ({
     } catch {
       showToast(t("Removing failed.", "Entfernen fehlgeschlagen."), "error");
     }
+  };
+
+  const renderRow = (system: InventorySystem, depth: number, key: string) => {
+    const worst = worstSystemSeverity(system);
+    const retired = isRetired(system);
+    return (
+      <tr
+        key={key}
+        className={retired ? "inventory-systems-retired" : undefined}
+        style={depth ? ({ "--tree-depth": depth } as CSSProperties) : undefined}
+      >
+        <td className="inventory-cell-name">
+          <div className="inventory-systems-name">
+            {system.targetId ? (
+              <Link to={`/scans/targets/${encodeURIComponent(system.targetId)}`}>{system.name}</Link>
+            ) : (
+              <span>{system.name}</span>
+            )}
+            <TargetClassChips kind={system.kind} exposure={system.exposure} />
+          </div>
+          {(system.groups.length > 0 || system.owner || (system.listSources ?? []).length > 0) && (
+            <div className="inventory-systems-sub">
+              {system.groups.length > 0 && <span>{system.groups.join(", ")}</span>}
+              {system.owner && <span>{system.owner}</span>}
+              {(system.listSources ?? []).length > 0 && (
+                <span>{t("list", "Liste")} {(system.listSources ?? []).join(", ")}</span>
+              )}
+            </div>
+          )}
+          {system.notes && <div className="inventory-systems-notes">{system.notes}</div>}
+        </td>
+        <td className="inventory-systems-report" title={system.lastReportAt ? formatDateTime(system.lastReportAt) : undefined}>
+          <span className={`inventory-systems-status is-${retired ? "retired" : system.reportStatus}`}>
+            {retired
+              ? t("Retired", "Stillgelegt")
+              : system.reportStatus === "reporting"
+                ? reportAgeLabel(system.lastReportAt, t)
+                : reportStatusLabel(system.reportStatus, t)}
+          </span>
+          {retired && system.retiredAt && (
+            <span className="inventory-systems-age">
+              {t("on no list since", "auf keiner Liste seit")} {formatDateOnly(system.retiredAt)}
+            </span>
+          )}
+          {!retired && system.reportStatus === "stale" && (
+            <span className="inventory-systems-age">{reportAgeLabel(system.lastReportAt, t)}</span>
+          )}
+        </td>
+        <td className="inventory-cell-severity">
+          {worst && <SeverityTag severity={worst}>{severityLabel(worst, t)}</SeverityTag>}
+        </td>
+        <td className="inventory-systems-findings">
+          {system.latestScanId ? (
+            <Link to={`/scans/${encodeURIComponent(system.latestScanId)}`}>
+              {system.latestSummary?.total ?? 0}
+              <span className="inventory-unit"> {t("findings", "Funde")}</span>
+            </Link>
+          ) : (
+            <span className="inventory-systems-none">–</span>
+          )}
+        </td>
+        <td className="inventory-systems-products">
+          {system.products.length > 0
+            ? system.products.map((p) => `${p.name} ${p.version}`).join(", ")
+            : <span className="inventory-systems-none">–</span>}
+        </td>
+        <td className="inventory-cell-meta">{system.environment || <span className="inventory-systems-none">–</span>}</td>
+        <td className="inventory-cell-actions">
+          <div className="inventory-actions">
+            <IconButton label={t(`Edit ${system.name}`, `${system.name} bearbeiten`)} onClick={() => open(system)}>
+              <LuPencil aria-hidden="true" />
+            </IconButton>
+            <IconButton
+              label={t(`Remove ${system.name}`, `${system.name} entfernen`)}
+              className="inventory-delete"
+              onClick={() => setDeleteCandidate(system)}
+            >
+              <LuTrash2 aria-hidden="true" />
+            </IconButton>
+          </div>
+        </td>
+      </tr>
+    );
+  };
+
+  const renderGroupRow = (node: GroupNode<InventorySystem> | null, isCollapsed: boolean, below: InventorySystem[]) => {
+    const path = node?.path ?? UNGROUPED;
+    const depth = node?.depth ?? 0;
+    const rollup = systemGroupRollup(below);
+    return (
+      <tr
+        key={`group:${path}`}
+        className="inventory-group"
+        data-depth={depth}
+        style={{ "--tree-depth": depth } as CSSProperties}
+        onClick={() => toggleGroup(path)}
+      >
+        <th scope="rowgroup" className="inventory-group-name" title={node?.path}>
+          <button
+            type="button"
+            className={`inventory-group-toggle${node ? "" : " is-ungrouped"}`}
+            aria-expanded={!isCollapsed}
+            onClick={(event) => {
+              event.stopPropagation();
+              toggleGroup(path);
+            }}
+          >
+            <LuChevronDown className={`inventory-group-chevron${isCollapsed ? " is-collapsed" : ""}`} aria-hidden="true" />
+            {node ? node.label : t("Ungrouped", "Ohne Gruppe")}
+            <span className="inventory-group-count">{rollup.count}</span>
+          </button>
+        </th>
+        <td className="inventory-group-report">
+          {rollup.notReporting > 0 && t(`${rollup.notReporting} not reporting`, `${rollup.notReporting} ohne Meldung`)}
+        </td>
+        <td className="inventory-cell-severity">
+          {rollup.worst && <SeverityTag severity={rollup.worst}>{severityLabel(rollup.worst, t)}</SeverityTag>}
+        </td>
+        <td className="inventory-systems-findings">
+          {rollup.findings > 0 && (
+            <>
+              {rollup.findings}
+              <span className="inventory-unit"> {t("findings", "Funde")}</span>
+            </>
+          )}
+        </td>
+        <td className="inventory-group-rest" colSpan={3} />
+      </tr>
+    );
   };
 
   return (
@@ -226,6 +363,12 @@ export const InventorySystemsPanel = ({
                 ))}
               </select>
             </label>
+            {hasGroups && (
+              <label className="inventory-control">
+                <input type="checkbox" checked={byGroup} onChange={(e) => setByGroup(e.target.checked)} />
+                <span>{t("By group", "Nach Gruppe")}</span>
+              </label>
+            )}
             {stats.retired > 0 && (
               <label className="inventory-control">
                 <input
@@ -262,86 +405,27 @@ export const InventorySystemsPanel = ({
                   <th scope="col"><span className="visually-hidden">{t("Actions", "Aktionen")}</span></th>
                 </tr>
               </thead>
-              <tbody>
-                {visible.map((system) => {
-                  const worst = worstSeverity(system);
-                  const retired = isRetired(system);
-                  return (
-                    <tr key={system.id} className={retired ? "inventory-systems-retired" : undefined}>
-                      <td className="inventory-cell-name">
-                        <div className="inventory-systems-name">
-                          {system.targetId ? (
-                            <Link to={`/scans/targets/${encodeURIComponent(system.targetId)}`}>{system.name}</Link>
-                          ) : (
-                            <span>{system.name}</span>
-                          )}
-                          <TargetClassChips kind={system.kind} exposure={system.exposure} />
-                        </div>
-                        {(system.groups.length > 0 || system.owner || (system.listSources ?? []).length > 0) && (
-                          <div className="inventory-systems-sub">
-                            {system.groups.length > 0 && <span>{system.groups.join(", ")}</span>}
-                            {system.owner && <span>{system.owner}</span>}
-                            {(system.listSources ?? []).length > 0 && (
-                              <span>{t("list", "Liste")} {(system.listSources ?? []).join(", ")}</span>
-                            )}
-                          </div>
-                        )}
-                        {system.notes && <div className="inventory-systems-notes">{system.notes}</div>}
-                      </td>
-                      <td className="inventory-systems-report" title={system.lastReportAt ? formatDateTime(system.lastReportAt) : undefined}>
-                        <span className={`inventory-systems-status is-${retired ? "retired" : system.reportStatus}`}>
-                          {retired
-                            ? t("Retired", "Stillgelegt")
-                            : system.reportStatus === "reporting"
-                              ? reportAgeLabel(system.lastReportAt, t)
-                              : reportStatusLabel(system.reportStatus, t)}
-                        </span>
-                        {retired && system.retiredAt && (
-                          <span className="inventory-systems-age">
-                            {t("on no list since", "auf keiner Liste seit")} {formatDateOnly(system.retiredAt)}
-                          </span>
-                        )}
-                        {!retired && system.reportStatus === "stale" && (
-                          <span className="inventory-systems-age">{reportAgeLabel(system.lastReportAt, t)}</span>
-                        )}
-                      </td>
-                      <td className="inventory-cell-severity">
-                        {worst && <SeverityTag severity={worst}>{severityLabel(worst, t)}</SeverityTag>}
-                      </td>
-                      <td className="inventory-systems-findings">
-                        {system.latestScanId ? (
-                          <Link to={`/scans/${encodeURIComponent(system.latestScanId)}`}>
-                            {system.latestSummary?.total ?? 0}
-                            <span className="inventory-unit"> {t("findings", "Funde")}</span>
-                          </Link>
-                        ) : (
-                          <span className="inventory-systems-none">–</span>
-                        )}
-                      </td>
-                      <td className="inventory-systems-products">
-                        {system.products.length > 0
-                          ? system.products.map((p) => `${p.name} ${p.version}`).join(", ")
-                          : <span className="inventory-systems-none">–</span>}
-                      </td>
-                      <td className="inventory-cell-meta">{system.environment || <span className="inventory-systems-none">–</span>}</td>
-                      <td className="inventory-cell-actions">
-                        <div className="inventory-actions">
-                          <IconButton label={t(`Edit ${system.name}`, `${system.name} bearbeiten`)} onClick={() => open(system)}>
-                            <LuPencil aria-hidden="true" />
-                          </IconButton>
-                          <IconButton
-                            label={t(`Remove ${system.name}`, `${system.name} entfernen`)}
-                            className="inventory-delete"
-                            onClick={() => setDeleteCandidate(system)}
-                          >
-                            <LuTrash2 aria-hidden="true" />
-                          </IconButton>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
+              {tree ? (
+                <>
+                  {tree.roots.map((root) => (
+                    <tbody key={root.path}>
+                      {flattenGroupTree([root], collapsed).map((row) =>
+                        row.kind === "group"
+                          ? renderGroupRow(row.node, row.collapsed, row.node.all)
+                          : renderRow(row.target, row.depth, `${row.parent}|${row.target.id}`),
+                      )}
+                    </tbody>
+                  ))}
+                  {tree.ungrouped.length > 0 && (
+                    <tbody>
+                      {renderGroupRow(null, Boolean(collapsed[UNGROUPED]), tree.ungrouped)}
+                      {!collapsed[UNGROUPED] && tree.ungrouped.map((system) => renderRow(system, 1, `${UNGROUPED}|${system.id}`))}
+                    </tbody>
+                  )}
+                </>
+              ) : (
+                <tbody>{visible.map((system) => renderRow(system, 0, system.id))}</tbody>
+              )}
             </table>
           </div>
         )}

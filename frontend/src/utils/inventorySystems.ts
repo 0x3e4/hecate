@@ -112,3 +112,36 @@ export const parseGroups = (text: string): string[] => {
   }
   return out;
 };
+
+const SEVERITY_ORDER = ["critical", "high", "medium", "low"] as const;
+export type SystemSeverity = (typeof SEVERITY_ORDER)[number];
+
+/** The worst severity of a system's latest report, or null when it found nothing (or never reported). */
+export const worstSystemSeverity = (system: InventorySystem): SystemSeverity | null => {
+  const summary = system.latestSummary;
+  if (!summary) return null;
+  return SEVERITY_ORDER.find((level) => summary[level] > 0) ?? null;
+};
+
+export interface SystemGroupRollup {
+  count: number;
+  /** Not retired and stale or never reported: what this list is for. */
+  notReporting: number;
+  worst: SystemSeverity | null;
+  findings: number;
+}
+
+/** What a group's header row says about every system below it. */
+export const systemGroupRollup = (systems: InventorySystem[]): SystemGroupRollup => {
+  let worstRank: number = SEVERITY_ORDER.length;
+  let findings = 0;
+  let notReporting = 0;
+  for (const system of systems) {
+    const worst = worstSystemSeverity(system);
+    if (worst) worstRank = Math.min(worstRank, SEVERITY_ORDER.indexOf(worst));
+    findings += system.latestSummary?.total ?? 0;
+    if (!isRetired(system) && system.reportStatus !== "reporting") notReporting += 1;
+  }
+  return { count: systems.length, notReporting, worst: SEVERITY_ORDER[worstRank] ?? null, findings };
+};
+

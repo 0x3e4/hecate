@@ -16,6 +16,7 @@ generated from it on every semver tag. The format follows
 ### Added
 
 - **API tokens limited to targets** ([#3](https://github.com/0x3e4/hecate/issues/3)): a `scan:submit` or `sbom:import` token can carry target id patterns (`k8s:prod-eu/*`, `ghcr.io/acme/*`; `*` and `?`, case-insensitive), chosen under **Targets → Only matching targets** when it is created. It then writes only the targets they match, worked out the way the scan or import works them out, and runs no checks; anything else is `403`. Tokens without patterns behave as before. The token list shows the patterns, and the audit log records them.
+- **Inventory → Systems grouped as a tree**: once systems have groups (set by hand, by a server list or Ansible), the list shows them like SCA → Targets, `/` nesting a group, each group's row with its system count, how many are not reporting, the worst severity and the findings, also when collapsed. A system in several groups appears under each but counts once per level; **By group** switches back to the flat list.
 - **Group paths as a tree** on SCA → Targets: a `/` in a target's group (`prod-eu/shop/web`, as Kubernetes pushes set it) nests it, and every level shows how many targets it holds and their summed findings, also when collapsed. Groups without a `/` look as before.
 
 ### Changed

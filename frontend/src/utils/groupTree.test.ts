@@ -48,3 +48,27 @@ describe("buildGroupTree", () => {
     expect(folded).toEqual(["#Hecate", "app", "#prod", "#prod/monitoring", "grafana", "#prod/shop"]);
   });
 });
+
+describe("buildGroupTree with several groups per item", () => {
+  const hosts = [
+    { id: "web-01", groups: ["webservers", "prod/eu"] },
+    { id: "web-02", groups: ["webservers", "prod/us"] },
+    { id: "db-01", groups: ["prod/eu", "prod/eu", " "] },
+    { id: "lab", groups: [] as string[] },
+  ];
+
+  it("puts an item under each group and counts it once per level", () => {
+    const { roots, ungrouped } = buildGroupTree(hosts, (h) => h.groups);
+    expect(roots.map((r) => r.label)).toEqual(["prod", "webservers"]);
+    const [prod, web] = roots;
+    // web-01 sits in prod/eu and webservers; prod counts each host once.
+    expect(prod.all.map((h) => h.id)).toEqual(["web-01", "web-02", "db-01"]);
+    expect(prod.children.map((c) => [c.path, c.targets.map((h) => h.id)])).toEqual([
+      ["prod/eu", ["web-01", "db-01"]],
+      ["prod/us", ["web-02"]],
+    ]);
+    expect(web.targets.map((h) => h.id)).toEqual(["web-01", "web-02"]);
+    expect(ungrouped.map((h) => h.id)).toEqual(["lab"]);
+  });
+});
+

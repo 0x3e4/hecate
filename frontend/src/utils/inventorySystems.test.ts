@@ -7,7 +7,9 @@ import {
   reportAgeDays,
   reportAgeLabel,
   sortSystems,
+  systemGroupRollup,
   systemStats,
+  worstSystemSeverity,
 } from "./inventorySystems";
 
 const t = (en: string) => en;
@@ -86,3 +88,26 @@ describe("systems list", () => {
     expect(parseGroups("")).toEqual([]);
   });
 });
+
+describe("group roll-up", () => {
+  const summary = (critical: number, high: number, medium: number, low: number) => ({
+    critical, high, medium, low, negligible: 0, unknown: 0, total: critical + high + medium + low,
+  });
+
+  it("takes the worst severity, sums the findings and counts systems that stopped reporting", () => {
+    const systems = [
+      system({ name: "a", latestSummary: summary(0, 2, 3, 0) }),
+      system({ name: "b", latestSummary: summary(1, 0, 0, 4), reportStatus: "stale" }),
+      system({ name: "c", reportStatus: "never" }),
+      system({ name: "d", reportStatus: "never", retiredAt: "2026-11-20T00:00:00Z" }),
+    ];
+    expect(systemGroupRollup(systems)).toEqual({ count: 4, notReporting: 2, worst: "critical", findings: 10 });
+  });
+
+  it("has no worst severity when nothing was found", () => {
+    expect(worstSystemSeverity(system({}))).toBeNull();
+    expect(worstSystemSeverity(system({ latestSummary: summary(0, 0, 0, 0) }))).toBeNull();
+    expect(systemGroupRollup([system({})])).toEqual({ count: 1, notReporting: 0, worst: null, findings: 0 });
+  });
+});
+

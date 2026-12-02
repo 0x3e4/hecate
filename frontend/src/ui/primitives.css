@@ -7,7 +7,9 @@
 
 .ui-section { padding-block: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
 .ui-section:first-of-type { border-top: 0; padding-top: 0; }
-.ui-section tbody tr:last-child > td { border-bottom: 0; }
+/* Only the table's last row drops its rule: a table with one tbody per group (SCA targets, inventory
+   systems) keeps the line between groups, under the group's own th as well as its cells. */
+.ui-section tbody:last-child > tr:last-child > :is(td, th) { border-bottom: 0; }
 .ui-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm); flex-wrap: wrap; }
 .ui-section-head h2 { font-size: var(--text-section); }
 .ui-section-actions { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
