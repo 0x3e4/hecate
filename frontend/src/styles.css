@@ -168,6 +168,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent);
 .btn:hover, .btn-secondary:hover { background: var(--overlay-2); color: var(--color-ink); }
 .btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
 .btn-primary:hover { background: var(--color-focus); border-color: var(--color-focus); color: var(--color-accent-ink); }
+/* Pressed: one step past hover and a 1px settle (transform only, no transition), never on a disabled
+   button. The primary falls back from the lighter hover gold to its own; same specificity, so it wins
+   over the .btn rule for "btn btn-primary" by coming later. */
+.btn:active:not(:disabled), .btn-secondary:active:not(:disabled) { background: var(--overlay-3); transform: translateY(1px); }
+.btn-primary:active:not(:disabled) { background: var(--color-accent); border-color: var(--color-accent); transform: translateY(1px); }
 .btn:disabled, .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); color: var(--color-ink-2); font-size: var(--text-xs); line-height: 1; }

@@ -20,6 +20,7 @@ generated from it on every semver tag. The format follows
 
 ### Changed
 
+- **Buttons show that they are pressed**: every `.btn` darkens one step past hover and settles by a pixel while held (the primary falls back from the lighter hover gold to its own); a disabled button doesn't react.
 - **API tokens** on System → Access Control: the list comes first and **New token** opens the form above it, like the other System lists; each scope shows its id (`scan:submit`) as in the list, and the list shows the token prefix under the name.
 
 ### Fixed
