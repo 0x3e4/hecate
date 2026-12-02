@@ -1,4 +1,4 @@
-"""Server lists Hecate fetches itself: URL checks, the fetcher, applying, scheduling and the admin gate."""
+"""System lists Hecate fetches itself: URL checks, the fetcher, applying, scheduling and the admin gate."""
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta

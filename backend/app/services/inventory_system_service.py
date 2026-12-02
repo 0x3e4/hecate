@@ -9,7 +9,7 @@ Linking happens on every import (``link_import``):
 
 1. a system already linked to the target stays linked;
 2. otherwise a system of the same name (case-insensitive) is linked, so a
-   system entered by hand or from a server list picks up its first push;
+   system entered by hand or from a system list picks up its first push;
 3. otherwise, when the import says what the target is (``kind``), a system
    is created for it. An SBOM without ``kind`` (an application, a vendor's
    product) stays a plain SCA target.
@@ -332,7 +332,7 @@ class InventorySystemService:
         dry_run: bool = False,
         force: bool = False,
     ) -> InventorySystemImportResponse:
-        """Apply a server list: add and update its systems; in replace mode retire what it dropped.
+        """Apply a system list: add and update its systems; in replace mode retire what it dropped.
 
         A list's fields win over what a system has (it is the record someone
         keeps); groups are set when the list names any. A system is retired only

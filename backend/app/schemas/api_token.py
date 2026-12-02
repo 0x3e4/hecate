@@ -10,7 +10,7 @@ SCOPE_SCAN_SUBMIT = "scan:submit"
 SCOPE_INVENTORY_REPORT = "inventory:report"
 # Push SBOMs (hosts, Kubernetes nodes, NeuVector exports) into SBOM-import targets.
 SCOPE_SBOM_IMPORT = "sbom:import"
-# Push server lists into the inventory's systems (static exports, Ansible, CMDB jobs).
+# Push lists of systems into the inventory (static exports, Ansible, CMDB jobs).
 SCOPE_INVENTORY_SYNC = "inventory:sync"
 
 ApiTokenScope = Literal["scan:submit", "inventory:report", "sbom:import", "inventory:sync"]

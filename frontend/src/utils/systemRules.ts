@@ -8,7 +8,7 @@ export function systemEventLabel(event: SystemRuleEvent, t: TranslateFn): string
   switch (event) {
     case "system_findings": return t("New findings in a report", "Neue Befunde in einer Meldung");
     case "system_stale": return t("Stopped reporting", "Meldet nicht mehr");
-    case "system_retired": return t("Retired by a server list", "Von einer Serverliste ausgemustert");
+    case "system_retired": return t("Retired by a system list", "Von einer Systemliste ausgemustert");
   }
 }
 

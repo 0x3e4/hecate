@@ -681,7 +681,7 @@ class NotificationService:
         return sent
 
     async def notify_systems_retired(self, *, source: str, names: list[str]) -> int:
-        """``system_retired``: a server list in replace mode retired these systems. Never raises."""
+        """``system_retired``: a system list in replace mode retired these systems. Never raises."""
         from app.services.inventory_system_service import get_inventory_system_service
         from app.services.system_notifications import system_matches
 
@@ -710,7 +710,7 @@ class NotificationService:
                     "systems_list": [self._system_line(s, self._format_datetime) for s in hits[:25]],
                 }
                 default_title = f"\U0001f5c4 Hecate \u2014 {len(hits)} {variables['noun']} retired by {source}"
-                lines = [f"The server list {source} no longer names:", ""]
+                lines = [f"The system list {source} no longer names:", ""]
                 lines += [f"  \u2022 {line['name']} (last report: {line['last_report']})" for line in variables["systems_list"]]
                 if len(hits) > 25:
                     lines.append(f"  ... and {len(hits) - 25} more")

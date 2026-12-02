@@ -87,7 +87,7 @@ const errorDetail = (error: unknown, fallback: string): string => {
 };
 
 /**
- * System → Data: server lists Hecate fetches itself on a schedule and applies
+ * System → Data: system lists Hecate fetches itself on a schedule and applies
  * like a pushed list (docs/guide/inventory.md#fetched-lists). Admin only: a
  * source holds a credential and makes the backend send requests.
  */
@@ -211,7 +211,7 @@ export const InventoryListSourcesPanel = () => {
 
   return (
     <Section
-      title={t("Server lists", "Serverlisten")}
+      title={t("System lists", "Systemlisten")}
       actions={
         <button type="button" className="btn btn-secondary" onClick={() => openForm()} disabled={editing !== null}>
           <LuPlus aria-hidden="true" />
@@ -221,8 +221,8 @@ export const InventoryListSourcesPanel = () => {
     >
       <p className="system-section-help">
         {t(
-          "Lists of servers Hecate fetches on a schedule and applies to the inventory's systems, like an import.",
-          "Serverlisten, die Hecate regelmäßig abruft und wie einen Import auf die Systeme im Inventar anwendet.",
+          "Lists of systems Hecate fetches on a schedule and applies to Inventory → Systems, like an import.",
+          "Listen von Systemen, die Hecate regelmäßig abruft und wie einen Import auf Inventar → Systeme anwendet.",
         )}{" "}
         <DocsLink path="guide/inventory/#fetched-lists">{t("Fetched lists", "Abgerufene Listen")}</DocsLink>
       </p>
@@ -345,13 +345,13 @@ export const InventoryListSourcesPanel = () => {
       )}
 
       {status === "loading" ? (
-        <LoadingRegion label={t("Loading server lists", "Serverlisten werden geladen")} className="system-skeleton">
+        <LoadingRegion label={t("Loading system lists", "Systemlisten werden geladen")} className="system-skeleton">
           <SkeletonRows rows={2} height={36} />
         </LoadingRegion>
       ) : status === "error" ? (
-        <ErrorState title={t("Server lists could not be loaded.", "Serverlisten konnten nicht geladen werden.")} />
+        <ErrorState title={t("System lists could not be loaded.", "Systemlisten konnten nicht geladen werden.")} />
       ) : sources.length === 0 ? (
-        <EmptyState title={t("No server lists are fetched yet.", "Noch werden keine Serverlisten abgerufen.")} />
+        <EmptyState title={t("No system lists are fetched yet.", "Noch werden keine Systemlisten abgerufen.")} />
       ) : (
         <div className="table-scroll">
           <table className="system-table system-table--stack-actions advisory-feeds-table list-sources-table">

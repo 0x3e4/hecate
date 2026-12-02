@@ -1,4 +1,4 @@
-"""Server lists Hecate fetches itself: ``/v1/inventory/systems/sources``.
+"""System lists Hecate fetches itself: ``/v1/inventory/systems/sources``.
 
 Admin-only for every method (``_admin_all`` in routes.py): a source holds a
 credential and makes the backend send requests. Mounted before the systems
@@ -61,7 +61,7 @@ async def create_list_source(
         raise HTTPException(status_code=400, detail=str(exc))
     await audit_service.record_event(
         "inventory_list_source_added",
-        metadata={"label": "Server list source added", "source": created.source},
+        metadata={"label": "System list source added", "source": created.source},
         result=_audit_result(created),
     )
     return created
@@ -85,7 +85,7 @@ async def update_list_source(
         raise HTTPException(status_code=404, detail="List source not found")
     await audit_service.record_event(
         "inventory_list_source_updated",
-        metadata={"label": "Server list source updated", "source": updated.source},
+        metadata={"label": "System list source updated", "source": updated.source},
         result=_audit_result(updated),
     )
     return updated
@@ -103,7 +103,7 @@ async def delete_list_source(
         raise HTTPException(status_code=404, detail="List source not found")
     await audit_service.record_event(
         "inventory_list_source_removed",
-        metadata={"label": "Server list source removed", "source": deleted.source},
+        metadata={"label": "System list source removed", "source": deleted.source},
         result=_audit_result(deleted),
     )
 

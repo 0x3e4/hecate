@@ -9,12 +9,12 @@ three events, listed in its ``event_types``:
   rule's last evaluation (``last_evaluated_at``, claimed atomically, the first
   evaluation only sets it), so each silence is reported once, and again only
   after the system reported and fell silent anew. Systems that never reported
-  are left out: a server list names many hosts that are not meant to push.
+  are left out: a system list names many hosts that are not meant to push.
 - ``system_findings``: a report brought findings the system's previous report
   did not have (same vulnerability in the same package counts as known, also
   at another version). Dismissed findings and ones whose VEX status is
   ``not_affected`` or ``fixed`` are not news. A first report counts in full.
-- ``system_retired``: a server list in replace mode retired systems.
+- ``system_retired``: a system list in replace mode retired systems.
 
 A rule narrows the systems with ``system_ids``, ``system_groups`` (any of) and
 ``system_exposure``; ``scan_severity_threshold`` is the lowest severity of a

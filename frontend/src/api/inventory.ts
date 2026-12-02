@@ -66,7 +66,7 @@ export async function updateInventorySystem(
   return response.data;
 }
 
-/** Apply a server list (docs/guide/inventory.md#server-lists); dryRun only reports. */
+/** Apply a system list (docs/guide/inventory.md#system-lists); dryRun only reports. */
 export async function importInventorySystemList(payload: {
   content: string;
   format?: InventorySystemListFormat | null;
@@ -79,7 +79,7 @@ export async function importInventorySystemList(payload: {
   return response.data;
 }
 
-/** Server lists Hecate fetches itself; admin only (System → Data). */
+/** System lists Hecate fetches itself; admin only (System → Data). */
 export async function fetchInventoryListSources(): Promise<{ items: InventoryListSource[]; allowPrivateHosts: boolean }> {
   const response = await api.get<{ items: InventoryListSource[]; allowPrivateHosts: boolean }>("/v1/inventory/systems/sources");
   return response.data;

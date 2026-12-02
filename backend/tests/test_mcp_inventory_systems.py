@@ -143,7 +143,7 @@ async def test_list_import_refuses_bad_input(fns: dict[str, Any], write_scope: N
     assert "source" in (await fns["import_inventory_system_list"](content=LIST, source="-bad"))["error"]
     assert "mode" in (await fns["import_inventory_system_list"](content=LIST, mode="wipe"))["error"]
     broken = await fns["import_inventory_system_list"](content="{not json", format="json")
-    assert broken["error"].startswith("Not a server list:")
+    assert broken["error"].startswith("Not a system list:")
 
 
 class FakeInventoryService:

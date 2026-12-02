@@ -15,11 +15,12 @@ generated from it on every semver tag. The format follows
 
 ### Added
 
-- **NetBox as a server list**: a device or virtual machine list of NetBox's REST API (`/api/dcim/devices/`, `/api/virtualization/virtual-machines/`) is a list format of its own, detected like the others. Hecate follows NetBox's pages on the saved URL, takes the site (as *site/location*), role, tenant, cluster and tags as groups, makes virtual machines hosts, and reads `hecate_kind`, `hecate_exposure`, `hecate_environment`, `hecate_owner` and `hecate_notes` from custom fields. Tested against NetBox 4.7.6 with both token forms. See [NetBox](guide/inventory.md#netbox).
+- **NetBox as a system list**: a device or virtual machine list of NetBox's REST API (`/api/dcim/devices/`, `/api/virtualization/virtual-machines/`) is a list format of its own, detected like the others. Hecate follows NetBox's pages on the saved URL, takes the site (as *site/location*), role, tenant, cluster and tags as groups, makes virtual machines hosts, and reads `hecate_kind`, `hecate_exposure`, `hecate_environment`, `hecate_owner` and `hecate_notes` from custom fields. Tested against NetBox 4.7.6 with both token forms. See [NetBox](guide/inventory.md#netbox).
 
 ### Changed
 
-- **Server lists show their errors better**: a failed **Preview** or **Fetch now** is a toast instead of a red line under the table; the row's last fetch says *Failed* and gives the reason in quiet text. A 401 or 403 now says that the credential is missing or not accepted, a 404 that there is no list at the URL, and JSON that is no known list names the shapes Hecate reads.
+- **Server lists are now *system lists*** (System → Data, the import dialog, the token scope, audit labels and the docs): they bring in hosts, nodes, VMs and network devices alike, and they fill Inventory → Systems. Links to the old docs anchors still work.
+- **System lists show their errors better**: a failed **Preview** or **Fetch now** is a toast instead of a red line under the table; the row's last fetch says *Failed* and gives the reason in quiet text. A 401 or 403 now says that the credential is missing or not accepted, a 404 that there is no list at the URL, and JSON that is no known list names the shapes Hecate reads.
 
 ## [2.6.0-beta.1] - 2026-12-02
 

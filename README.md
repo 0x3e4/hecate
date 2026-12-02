@@ -212,7 +212,7 @@ flowchart TB
 | **Provenance verification** | npm, PyPI, Go, Maven, RubyGems, Cargo, NuGet, Docker — Sigstore, PEP 740, Go sumdb, Cosign. |
 | **Attack-path graph** | Per-CVE deterministic Mermaid graph (`entry → asset → package → CVE → CWE → CAPEC → exploit → impact → fix`) with optional AI narrative. |
 | **Cross-CVE attack chain** | Per-scan ATT&CK kill-chain narrative bucketing all findings into Foothold → Credential Access → Privilege Escalation → Lateral Movement → Impact. |
-| **Environment inventory** | User-declared products + versions matched against the catalogue for impact callouts and a dedicated notification rule type, with a change history (each change can carry a note such as a ticket or server), version reports from your deployment pipeline, and a duplicate action for the next server of the same product. **Systems** (servers, VMs, nodes) come from SBOM pushes or server lists (CSV, Ansible inventories, also fetched on a schedule) and show which of them report and which went silent. |
+| **Environment inventory** | User-declared products + versions matched against the catalogue for impact callouts and a dedicated notification rule type, with a change history (each change can carry a note such as a ticket or server), version reports from your deployment pipeline, and a duplicate action for the next server of the same product. **Systems** (servers, VMs, nodes) come from SBOM pushes or system lists (CSV, Ansible inventories, also fetched on a schedule) and show which of them report and which went silent. |
 | **API tokens** | Named tokens with scopes (`scan:submit`, `inventory:report`, `sbom:import`, `inventory:sync`) and an optional expiry, managed on System → Access Control. |
 | **Sign-in (OIDC) & audit trail** | Optional web sign-in through any OIDC provider (Keycloak, Authelia, Authentik, Zitadel, Pocket ID, Entra ID) with admin / editor / viewer roles mapped from groups, server-side sessions, an optional login requirement for reads, and every API write recorded with the person or credential behind it. Passwords and tokens keep working alongside. |
 | **MCP server** | 53 tools, OAuth 2.0 with delegated auth (GitHub / Microsoft / OIDC), DCR + PKCE, scope-gated writes. |
@@ -359,7 +359,7 @@ scanner/
 | Changelog | Recent vulnerability changes with date and job filters. |
 | SCA scans | Targets, scans, consolidated findings, SBOM (sortable, provenance filter), licenses, scanner monitoring. |
 | Scan detail | Findings (multi-select VEX, dismissal toggle), **Attack Chain**, SBOM, history, compare, security alerts, SAST, secrets, best practices, layer analysis, license compliance. |
-| Inventory | Two tabs. **Products**: user-declared products + versions matched against the catalogue, compact status rows (click to expand the affecting CVEs), sort and filters, a "Flagged CVEs" roll-up table, a modal add/edit form, and endoflife.date support / end-of-life status per item. **Systems**: servers, VMs and nodes with their last report, report status and products, imported from server lists. |
+| Inventory | Two tabs. **Products**: user-declared products + versions matched against the catalogue, compact status rows (click to expand the affecting CVEs), sort and filters, a "Flagged CVEs" roll-up table, a modal add/edit form, and endoflife.date support / end-of-life status per item. **Systems**: servers, VMs and nodes with their last report, report status and products, imported from system lists. |
 | Malware feed | Overview of all MAL-aliased OSV advisories (~417 k records, server-paginated). |
 | System | 5 tabs: General, Access Control (per-target write passwords), Notifications, Data, Policies. |
 | Support | In-app diagnostics: per-component version check (backend / frontend / scanner) against the latest `main-<sha>` images on GHCR via `GET /api/v1/version`. |
@@ -369,7 +369,7 @@ scanner/
 
 - Apprise REST-API integration with bundled Docker sidecar or external service.
 - Channel routing via Apprise tags (Slack, Discord, email, Telegram, Signal, webhooks, …).
-- **Rule types**: `event`, `saved_search`, `vendor`, `product`, `dql`, `scan`, `inventory`, `sca_malware_alert` (retroactive MAL-* hits injected by the continuous watcher), `system` (an inventory system stopped reporting, a report brought new findings, a server list retired systems; scoped by systems, groups and exposure).
+- **Rule types**: `event`, `saved_search`, `vendor`, `product`, `dql`, `scan`, `inventory`, `sca_malware_alert` (retroactive MAL-* hits injected by the continuous watcher), `system` (an inventory system stopped reporting, a report brought new findings, a system list retired systems; scoped by systems, groups and exposure).
 - Customisable title and body templates per event with `{variable}` and `{#each list}{/each}` loops.
 - Watch rules evaluated after every ingestion with concurrency-safe compare-and-set claim.
 - Fire-and-forget: notification failures never break primary workflows.
@@ -508,8 +508,8 @@ Vite proxies `/api` to `http://backend:8000` (Docker) or `http://localhost:8000`
 - `PUT    /api/v1/inventory/{id}` — update an item
 - `DELETE /api/v1/inventory/{id}` — delete an item
 - `GET|POST /api/v1/inventory/systems`, `GET|PUT|DELETE /api/v1/inventory/systems/{id}` — systems (servers, nodes) with their last report
-- `POST /api/v1/inventory/systems/import`, `/import/upload` — apply a server list (CSV, Ansible inventory, …); `inventory:sync` token
-- `GET|POST /api/v1/inventory/systems/sources`, `PUT|DELETE …/{id}`, `POST …/{id}/pull` — server lists Hecate fetches on a schedule (admin)
+- `POST /api/v1/inventory/systems/import`, `/import/upload` — apply a system list (CSV, Ansible inventory, …); `inventory:sync` token
+- `GET|POST /api/v1/inventory/systems/sources`, `PUT|DELETE …/{id}`, `POST …/{id}/pull` — system lists Hecate fetches on a schedule (admin)
 - `GET    /api/v1/inventory/{id}/affected-vulnerabilities` — currently affected CVEs for an item
 </details>
 

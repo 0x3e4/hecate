@@ -308,7 +308,7 @@ async def require_inventory_sync(
     x_api_key: str | None = Header(default=None, alias="X-API-Key"),
     x_system_password: str | None = Header(default=None, alias=_ADMIN_HEADER),
 ) -> str | None:
-    """Authorize a server-list import and return the token's name, if any.
+    """Authorize a system-list import and return the token's name, if any.
 
     Scripts hold an ``inventory:sync`` token; people go through the editor gate
     like any inventory change. As with the version report, a wrong token fails

@@ -20,7 +20,7 @@ class ListSourceTaken(ValueError):
 
 
 class InventoryListSourceRepository:
-    """Server lists Hecate fetches itself (``inventory_list_sources``), ``_id`` a UUID.
+    """System lists Hecate fetches itself (``inventory_list_sources``), ``_id`` a UUID.
 
     ``source_key`` is unique: the name is what the systems carry in
     ``list_sources``, so two sources with one name would retire each other's

@@ -124,7 +124,7 @@ class InventorySystemResponse(BaseModel):
     )
     list_sources: list[str] = Field(
         default_factory=list, alias="listSources", serialization_alias="listSources",
-        description="The server lists that name this system (import source names)",
+        description="The system lists that name this system (import source names)",
     )
     retired_at: UtcDatetime | None = Field(
         default=None, alias="retiredAt", serialization_alias="retiredAt",
@@ -145,7 +145,7 @@ class InventorySystemListResponse(BaseModel):
 
 
 class InventorySystemImportRequest(BaseModel):
-    """A server list to apply (``POST /inventory/systems/import``)."""
+    """A system list to apply (``POST /inventory/systems/import``)."""
 
     content: str = Field(min_length=1, max_length=5 * 1024 * 1024, description="The list as text")
     format: ListFormat | None = Field(default=None, description="Detected when omitted")
@@ -191,7 +191,7 @@ class InventorySystemImportResponse(BaseModel):
 
 
 # ---------------------------------------------------------------- list sources
-# Server lists Hecate fetches itself on a schedule (System -> Data); see
+# System lists Hecate fetches itself on a schedule (System -> Data); see
 # app/services/inventory_list_source_service.py.
 
 ListSourceStatus = Literal["ok", "error"]

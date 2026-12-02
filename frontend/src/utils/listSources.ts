@@ -1,6 +1,6 @@
 import type { InventoryListSource, InventoryListSourceInput, InventorySystemListFormat } from "../types";
 
-/** Intervals offered for a fetched server list, in minutes (the backend takes 15 to 10080). */
+/** Intervals offered for a fetched system list, in minutes (the backend takes 15 to 10080). */
 export const INTERVAL_CHOICES = [15, 30, 60, 360, 720, 1440, 10080] as const;
 
 export type IntervalUnit = "minutes" | "hours" | "days" | "weeks";

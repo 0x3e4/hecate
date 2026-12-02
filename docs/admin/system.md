@@ -29,7 +29,7 @@ linked in the last column.
 | **General** | Cap the AI batch size, check service health, send a test notification, and back up / restore data. Language and timezone are personal, under **Preferences** in the sidebar. | this page |
 | **Access Control** | Create and revoke API tokens, and set or clear a per-target write password for each scan target. | [Security & Access Control](../security-access-control.md) |
 | **Notifications** | Manage Apprise channels, notification rules, and message templates. | [Notifications](../integrations/notifications.md) |
-| **Data** | Watch the sync status of every source, trigger syncs by hand, manage advisory feeds and the server lists Hecate fetches, re-sync or delete specific vulnerabilities, and manage saved searches. | this page, [Fetched lists](../guide/inventory.md#fetched-lists) |
+| **Data** | Watch the sync status of every source, trigger syncs by hand, manage advisory feeds and the system lists Hecate fetches, re-sync or delete specific vulnerabilities, and manage saved searches. | this page, [Fetched lists](../guide/inventory.md#fetched-lists) |
 | **Policies** | Define SPDX license policies that are evaluated after every scan, and automatic VEX rules. | [License Compliance](../sca/licenses.md), [VEX rules](#vex-rules) |
 
 ## General
@@ -105,14 +105,14 @@ records when something looks wrong.
 
 ![System page — Data tab](../img/hecate-system-data.png)
 
-**Advisory feeds** and **Server lists** sit on this tab too. Advisory feeds are the CERT, vendor and
+**Advisory feeds** and **System lists** sit on this tab too. Advisory feeds are the CERT, vendor and
 community feeds behind the [Advisories](../guide/cert.md) page (adding one is described in the
-[dashboard guide](../guide/dashboard.md)). Server lists are the lists of servers Hecate fetches on a
+[dashboard guide](../guide/dashboard.md)). System lists are the lists of systems Hecate fetches on a
 schedule for the inventory's systems: a URL, a format, *Keep* or *Retire*, an interval and an optional
 credential, with **Preview** and **Fetch now**. Both are admin-only; see
 [Fetched lists](../guide/inventory.md#fetched-lists).
 
-![System → Data: advisory feeds and server lists](../img/hecate-system-lists.png)
+![System → Data: advisory feeds and system lists](../img/hecate-system-lists.png)
 
 ### Sync status
 

@@ -705,7 +705,7 @@ const SystemSettings = () => {
     },
     system_retired: {
       title: "{icon} Hecate — {count} {noun} retired by {source}",
-      body: "The server list {source} no longer names:\n{#each systems_list}\n{name} (last report: {last_report})\n{/each}\nTime: {time}",
+      body: "The system list {source} no longer names:\n{#each systems_list}\n{name} (last report: {last_report})\n{/each}\nTime: {time}",
     },
   };
 

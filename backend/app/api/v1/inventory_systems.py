@@ -28,7 +28,7 @@ from app.services.inventory_system_service import ListTooDestructive, get_invent
 log = structlog.get_logger()
 
 router = APIRouter()
-# Server lists: an editor in the UI, or a script with an inventory:sync token.
+# System lists: an editor in the UI, or a script with an inventory:sync token.
 # Mounted without the router-level editor gate; each route takes require_inventory_sync.
 sync_router = APIRouter()
 
@@ -105,7 +105,7 @@ async def import_system_list(
     payload: InventorySystemImportRequest,
     token: str | None = Depends(require_inventory_sync),
 ) -> InventorySystemImportResponse:
-    """Apply a server list (CSV, text, Ansible INI / YAML / ``ansible-inventory --list`` JSON, Hecate JSON).
+    """Apply a system list (CSV, text, Ansible INI / YAML / ``ansible-inventory --list`` JSON, Hecate JSON).
 
     ``merge`` adds and updates systems; ``replace`` also retires the systems
     this ``source`` named before and no longer does. ``dryRun`` reports

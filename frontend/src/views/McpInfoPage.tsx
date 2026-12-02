@@ -294,7 +294,7 @@ claude mcp get hecate`} />
               <tr><td><code>create_inventory_system</code></td><td>{t("Add a system (write scope)", "System anlegen (Schreib-Scope)")}</td></tr>
               <tr><td><code>update_inventory_system</code></td><td>{t("Change a system (write scope)", "System ändern (Schreib-Scope)")}</td></tr>
               <tr><td><code>delete_inventory_system</code></td><td>{t("Remove a system; its scan history stays (write scope)", "System entfernen; der Scan-Verlauf bleibt (Schreib-Scope)")}</td></tr>
-              <tr><td><code>import_inventory_system_list</code></td><td>{t("Apply a server list; previews unless told to apply (write scope)", "Serverliste anwenden; zeigt erst die Vorschau (Schreib-Scope)")}</td></tr>
+              <tr><td><code>import_inventory_system_list</code></td><td>{t("Apply a system list; previews unless told to apply (write scope)", "Systemliste anwenden; zeigt erst die Vorschau (Schreib-Scope)")}</td></tr>
               <tr><td><code>set_finding_vex</code></td><td>{t("Set or clear the VEX status of findings, by finding ids or target + vulnerability, with an optional re-review date (write scope)", "VEX-Status von Ergebnissen setzen oder entfernen, per Ergebnis-IDs oder Target + Schwachstelle, optional mit Wiedervorlage-Datum (Schreib-Scope)")}</td></tr>
               <tr><td><code>import_vex</code></td><td>{t("Import a CycloneDX VEX or OpenVEX document into a target (write scope)", "CycloneDX-VEX- oder OpenVEX-Dokument in ein Target importieren (Schreib-Scope)")}</td></tr>
               <tr><td><code>get_target_vex_sources</code></td><td>{t("A target's VEX source URLs and the result of their last fetch", "VEX-Quellen eines Targets und das Ergebnis ihres letzten Abrufs")}</td></tr>

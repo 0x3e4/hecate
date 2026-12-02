@@ -73,7 +73,7 @@ describe("systemRuleDescription", () => {
       eventTypes: ["system_stale", "system_retired"], systemGroups: ["edge"], systemExposure: "internet", scanSeverityThreshold: "high",
     });
     expect(systemRuleDescription(r, systems, t)).toBe(
-      "Stopped reporting, Retired by a server list; groups: edge, internet-facing",
+      "Stopped reporting, Retired by a system list; groups: edge, internet-facing",
     );
   });
 });

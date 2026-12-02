@@ -30,10 +30,10 @@ const JOB_LABELS: Record<string, string> = {
   advisory_feed_added: "Advisory feed added",
   advisory_feed_updated: "Advisory feed updated",
   advisory_feed_removed: "Advisory feed removed",
-  inventory_list_pulled: "Server list fetched",
-  inventory_list_source_added: "Server list added",
-  inventory_list_source_updated: "Server list updated",
-  inventory_list_source_removed: "Server list removed",
+  inventory_list_pulled: "System list fetched",
+  inventory_list_source_added: "System list added",
+  inventory_list_source_updated: "System list updated",
+  inventory_list_source_removed: "System list removed",
   inventory_history_edited: "Inventory history note edited",
   inventory_history_deleted: "Inventory history entry removed",
   ghsa_sync: "GHSA Sync",
@@ -110,13 +110,13 @@ const AuditLog = () => {
       case "advisory_feed_removed":
         return t("Advisory feed removed", "Meldungs-Feed entfernt");
       case "inventory_list_pulled":
-        return t("Server list fetched", "Serverliste abgerufen");
+        return t("System list fetched", "Systemliste abgerufen");
       case "inventory_list_source_added":
-        return t("Server list added", "Serverliste hinzugefügt");
+        return t("System list added", "Systemliste hinzugefügt");
       case "inventory_list_source_updated":
-        return t("Server list updated", "Serverliste geändert");
+        return t("System list updated", "Systemliste geändert");
       case "inventory_list_source_removed":
-        return t("Server list removed", "Serverliste entfernt");
+        return t("System list removed", "Systemliste entfernt");
       case "inventory_history_edited":
         return t("Inventory history note edited", "Inventar-Verlaufsnotiz bearbeitet");
       case "inventory_history_deleted":
@@ -404,10 +404,10 @@ const AuditLog = () => {
             <option value="advisory_feed_added">{t("Advisory feed added", "Meldungs-Feed hinzugefügt")}</option>
             <option value="advisory_feed_updated">{t("Advisory feed updated", "Meldungs-Feed geändert")}</option>
             <option value="advisory_feed_removed">{t("Advisory feed removed", "Meldungs-Feed entfernt")}</option>
-            <option value="inventory_list_pulled">{t("Server list fetched", "Serverliste abgerufen")}</option>
-            <option value="inventory_list_source_added">{t("Server list added", "Serverliste hinzugefügt")}</option>
-            <option value="inventory_list_source_updated">{t("Server list updated", "Serverliste geändert")}</option>
-            <option value="inventory_list_source_removed">{t("Server list removed", "Serverliste entfernt")}</option>
+            <option value="inventory_list_pulled">{t("System list fetched", "Systemliste abgerufen")}</option>
+            <option value="inventory_list_source_added">{t("System list added", "Systemliste hinzugefügt")}</option>
+            <option value="inventory_list_source_updated">{t("System list updated", "Systemliste geändert")}</option>
+            <option value="inventory_list_source_removed">{t("System list removed", "Systemliste entfernt")}</option>
             <option value="inventory_history_edited">{t("Inventory history note edited", "Inventar-Verlaufsnotiz bearbeitet")}</option>
             <option value="inventory_history_deleted">{t("Inventory history entry removed", "Inventar-Verlaufseintrag entfernt")}</option>
             <option value="ai_investigation">{t("AI analysis", "AI-Analyse")}</option>

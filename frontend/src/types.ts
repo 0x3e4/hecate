@@ -625,7 +625,7 @@ export interface InventorySystem {
   notes?: string | null;
   groups: string[];
   source: "manual" | "sbom-import" | "list";
-  /** Server lists (import source names) that name it. */
+  /** System lists (import source names) that name it. */
   listSources?: string[];
   /** Set when the last list naming it dropped it; cleared when a list or a push names it again. */
   retiredAt?: string | null;
@@ -660,7 +660,7 @@ export interface InventorySystemImportResult {
   skipped: { where: string; reason: string }[];
 }
 
-/** A server list Hecate fetches itself (System → Data; docs/guide/inventory.md#fetched-lists). */
+/** A system list Hecate fetches itself (System → Data; docs/guide/inventory.md#fetched-lists). */
 export interface InventoryListSource {
   id: string;
   source: string;
@@ -1409,7 +1409,7 @@ export interface NotificationTestResponse {
 
 export type NotificationRuleType = "event" | "saved_search" | "vendor" | "product" | "dql" | "scan" | "inventory" | "sca_malware_alert" | "system";
 
-/** What a `system` rule watches: a system that stopped reporting, new findings in a report, systems a server list retired. */
+/** What a `system` rule watches: a system that stopped reporting, new findings in a report, systems a system list retired. */
 export type SystemRuleEvent = "system_stale" | "system_findings" | "system_retired";
 
 export interface NotificationRule {

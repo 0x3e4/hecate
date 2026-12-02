@@ -79,7 +79,7 @@ vulnerability index, your scans or your inventory's systems.
 | **SCA Scan** | An SCA scan completes with findings, optionally only at or above a severity threshold and/or for a chosen target. |
 | **Inventory** | A newly published CVE touches an entry in your [environment inventory](../guide/inventory.md), optionally scoped to specific items. |
 | **SCA Malware Alert** | The [continuous MAL-\* watcher](../sca/malware.md) retroactively flags a package in a previously completed scan as malicious. |
-| **Inventory system** | A [system](../guide/inventory.md#systems) stops reporting, a report brings new findings, or a server list retires systems. |
+| **Inventory system** | A [system](../guide/inventory.md#systems) stops reporting, a report brings new findings, or a system list retires systems. |
 
 ### System-event rules
 
@@ -136,8 +136,8 @@ Tick what it reports:
   default, `INVENTORY_SYSTEM_STALE_DAYS`). Hecate checks every hour
   (`SCHEDULER_INVENTORY_SYSTEM_WATCH_MINUTES`) and sends one message with every system that fell silent
   since the last check; a system is reported again only after it reported and fell silent anew. Systems
-  that never reported are left out, since a server list usually names hosts that do not push SBOMs.
-- **Retired by a server list**: a list applied in *Retire* mode, imported, pushed or fetched, retired
+  that never reported are left out, since a system list usually names hosts that do not push SBOMs.
+- **Retired by a system list**: a list applied in *Retire* mode, imported, pushed or fetched, retired
   systems. One message per list run.
 
 **Exposure**, **Groups** (any of them) and **Systems** narrow which systems the rule covers; leave them

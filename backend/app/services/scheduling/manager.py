@@ -200,7 +200,7 @@ class SchedulerManager:
                 replace_existing=True,
             )
 
-        # Server lists Hecate fetches itself: each source has its own interval, this only looks for due ones.
+        # System lists Hecate fetches itself: each source has its own interval, this only looks for due ones.
         self.scheduler.add_job(
             _scheduled_inventory_list_pull,
             trigger=IntervalTrigger(minutes=settings.scheduler_inventory_list_sources_check_minutes),
@@ -784,7 +784,7 @@ async def _scheduled_vulncheck_kev_sync() -> None:
 
 
 async def _scheduled_inventory_list_pull() -> None:
-    """Fetch the server lists whose interval has passed. Each failure stays on its source."""
+    """Fetch the system lists whose interval has passed. Each failure stays on its source."""
     from app.services.inventory_list_source_service import get_inventory_list_source_service
 
     try:

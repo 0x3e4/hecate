@@ -1,4 +1,4 @@
-"""Server lists Hecate fetches itself: a URL, read on a schedule and applied like a pushed list.
+"""System lists Hecate fetches itself: a URL, read on a schedule and applied like a pushed list.
 
 The list behind the URL (a CMDB export, NetBox, an AWX inventory, a file on a
 web server) goes through the same parser and ``apply_list`` as an upload or a
@@ -426,7 +426,7 @@ class InventoryListSourceService:
             await audit.record_event(
                 "inventory_list_pulled",
                 status="failed" if error else "completed",
-                metadata={"label": "Server list fetched", "source": doc["source"], "scheduled": scheduled,
+                metadata={"label": "System list fetched", "source": doc["source"], "scheduled": scheduled,
                           "url": redact_feed_url(doc["url"])},
                 result=_result(result) if result else None,
                 error=error,

@@ -332,7 +332,7 @@ overdue without aborting them.
 | `exploit_signals` | Nuclei templates and VulnCheck KEV entries per CVE |
 | `user_preferences` | Personal preferences of signed-in users (language, timezone, dashboard view), keyed by issuer and subject |
 | `environment_inventory_history` | Append-only change log of inventory items, kept after an item is deleted. |
-| `inventory_list_sources` | Server lists Hecate fetches for the inventory: URL, format, mode, interval, an optional credential header, and the last fetch's state. |
+| `inventory_list_sources` | System lists Hecate fetches for the inventory: URL, format, mode, interval, an optional credential header, and the last fetch's state. |
 | `inventory_systems` | Systems of the inventory (servers, VMs, nodes): name (unique, case-insensitive), kind, exposure, groups, and the SBOM-import target their pushes land on. |
 | `environment_inventory` | User-declared product / version inventory with deployment / environment / instance count |
 | `malware_intel` | Dynamic malware-intel entries (reserved for future threat-intel pipelines) |
@@ -509,7 +509,7 @@ flavours: event rules (`scan_completed`, `scan_failed`, `sync_failed`, `new_vuln
 rules (`saved_search`, `vendor`, `product`, `dql`, `inventory`), scan rules (with an optional severity
 threshold and target filter), `sca_malware_alert` for the retroactive `MAL-*` hits injected by the
 continuous watcher, and `system` rules on the inventory's systems (stopped reporting, checked hourly by the
-`inventory_system_watch` job; new findings in a pushed report; systems retired by a server list). **Message templates** customise the title and body per event type with
+`inventory_system_watch` job; new findings in a pushed report; systems retired by a system list). **Message templates** customise the title and body per event type with
 `{placeholder}` variables and `{#each}…{/each}` loops, resolving by exact tag match, then an `all`
 fallback, then a hard-coded default.
 

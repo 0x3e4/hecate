@@ -91,7 +91,7 @@ api_router.include_router(vex_rules.router, prefix="/vex-rules", tags=["vex-rule
 api_router.include_router(inventory.report_router, prefix="/inventory", tags=["inventory"])
 # Before the inventory router: its /{item_id} would take "systems" for an item id.
 api_router.include_router(inventory_systems.sync_router, prefix="/inventory/systems", tags=["inventory"])
-# Server lists Hecate fetches itself: a credential and backend requests, so admins only.
+# System lists Hecate fetches itself: a credential and backend requests, so admins only.
 # Before the systems router: its /{system_id} would take "sources" for a system id.
 api_router.include_router(
     inventory_list_sources.router, prefix="/inventory/systems/sources", tags=["inventory"], dependencies=_admin_all

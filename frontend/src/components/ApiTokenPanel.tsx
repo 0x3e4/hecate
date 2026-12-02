@@ -68,7 +68,7 @@ export const ApiTokenPanel = () => {
     { value: "scan:submit", label: t("Submit scans", "Scans einreichen") },
     { value: "sbom:import", label: t("Import SBOMs (hosts, nodes)", "SBOMs importieren (Hosts, Nodes)") },
     { value: "inventory:report", label: t("Report deployed versions", "Ausgerollte Versionen melden") },
-    { value: "inventory:sync", label: t("Sync server lists", "Serverlisten abgleichen") },
+    { value: "inventory:sync", label: t("Sync system lists", "Systemlisten abgleichen") },
   ];
 
   const toggleScope = (scope: ApiTokenScope) => {

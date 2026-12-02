@@ -1,4 +1,4 @@
-"""Server lists for inventory systems: the formats, applying them, and the push gate."""
+"""System lists: the formats, applying them, and the push gate."""
 from __future__ import annotations
 
 import json

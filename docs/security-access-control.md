@@ -9,7 +9,7 @@ in the audit log. The passwords described here keep working alongside it.
 !!! info "Reads are open unless sign-in requires otherwise"
     Browsing, searching, viewing scans, findings, SBOMs and reports needs no password. The exceptions
     are the admin reads: the audit log, the System page's settings (notifications, backups, sync
-    states, advisory feeds, server lists) and API tokens need the system password or an admin session, and the AI
+    states, advisory feeds, system lists) and API tokens need the system password or an admin session, and the AI
     analysis history needs the AI password when one is set. With OIDC and `AUTH_REQUIRE_LOGIN=true`
     (its default), every read needs a session, an API key or the system password.
 
@@ -117,7 +117,7 @@ the advisory feeds; `SCA_VEX_SOURCES_ALLOW_PRIVATE_HOSTS=true` lifts it for an i
 redirects, at most `SCA_VEX_SOURCE_MAX_BYTES`, and a failure is reported only as a short category,
 since targets are public.
 
-**Server lists** Hecate fetches for the inventory (`/api/v1/inventory/systems/sources`) are admin-only,
+**System lists** Hecate fetches for the inventory (`/api/v1/inventory/systems/sources`) are admin-only,
 reads included: a list holds a credential and makes the backend send requests. Their URLs take the
 advisory feeds' host check (`INVENTORY_LIST_SOURCES_ALLOW_PRIVATE_HOSTS=true` lifts it), no
 credentials in the URL (a header instead, sent over https only, never returned), no redirects and a
@@ -160,7 +160,7 @@ touching the others. Create them on **System → Access Control**.
 | `scan:submit` | `POST /api/v1/scans` |
 | `inventory:report` | `POST /api/v1/inventory/report` |
 | `sbom:import` | `POST /api/v1/scans/import-sbom` and `/import-sbom/upload`, for new targets and SBOM-import targets only ([hosts, nodes and other systems](sca/hosts.md)) |
-| `inventory:sync` | `POST /api/v1/inventory/systems/import` and `/import/upload`: server lists for the inventory's systems, a replace can retire systems ([server lists](guide/inventory.md#server-lists)) |
+| `inventory:sync` | `POST /api/v1/inventory/systems/import` and `/import/upload`: lists of the inventory's systems, a replace can retire systems ([system lists](guide/inventory.md#system-lists)) |
 
 - **The token is shown once.** Hecate stores a SHA-256 hash and the first characters for telling
   tokens apart. A lost token is revoked and replaced.

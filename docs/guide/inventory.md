@@ -28,8 +28,8 @@ Systems get onto the list in three ways:
 - **By its first push**: an SBOM or report sent with `kind` `host`, `kubernetes-node` or `other` creates
   the system. A push without `kind` (an application's SBOM, a vendor's product) or with `kind=container`
   stays an SCA target instead; a system you added by hand under the same name still picks it up.
-- **From a server list**: an Ansible inventory, a CSV or a plain list of names, imported on the tab, sent
-  by a script ([Server lists](#server-lists)) or fetched by Hecate on a schedule ([Fetched lists](#fetched-lists)).
+- **From a system list**: an Ansible inventory, a CSV or a plain list of names, imported on the tab, sent
+  by a script ([System lists](#system-lists)) or fetched by Hecate on a schedule ([Fetched lists](#fetched-lists)).
 
 Names are unique regardless of case, so `WEB-01` and `web-01` are one system.
 
@@ -44,7 +44,7 @@ Each row shows when the last report arrived and what it found:
 The list starts with the gaps (no recent report, then never reported), then internet-facing systems, then
 the ones with the most critical and high findings. The figures above it count the systems in each state.
 An [Inventory system notification rule](../integrations/notifications.md#inventory-system-rules) tells you
-when a system stops reporting, when a report brings new findings, or when a server list retires systems.
+when a system stops reporting, when a report brings new findings, or when a system list retires systems.
 The name opens the system's findings, SBOM and history; the number of findings opens its latest report.
 
 Once systems have groups, the list is a tree of them, like the targets on **SCA → Targets**: a `/` nests
@@ -62,7 +62,9 @@ Removing a system takes it off the list. Its findings and history stay and appea
 again; remove them there if they should go too. The SCA target list leaves systems out, with a pointer to
 this tab.
 
-### Server lists
+<a id="server-lists"></a>
+
+### System lists
 
 Most fleets already have a list somewhere: an Ansible inventory, a CMDB export, a spreadsheet. **Import
 list** on the Systems tab reads it, shows what would change, and applies it. A script can send the same
@@ -120,7 +122,7 @@ A list naming a system that already pushed an SBOM links the two right away.
 
 #### Sending a list from a script
 
-Create an API token with the scope **Sync server lists** (`inventory:sync`) on **System → Access
+Create an API token with the scope **Sync system lists** (`inventory:sync`) on **System → Access
 Control**. It opens these two endpoints and nothing else:
 
 ```bash
@@ -143,7 +145,7 @@ With Ansible, one play can keep both sides current: the list from the control no
 SBOM ([Hosts, Nodes & Other Systems](../sca/hosts.md)) named after `inventory_hostname`, so the two meet:
 
 ```yaml
-- name: Server list to Hecate
+- name: System list to Hecate
   hosts: localhost
   gather_facts: false
   tasks:
@@ -179,10 +181,10 @@ Hecate never runs a script itself: the list is produced where the inventory and 
 
 ### Fetched lists
 
-![System → Data: advisory feeds and the server lists Hecate fetches](../img/hecate-system-lists.png)
+![System → Data: advisory feeds and the system lists Hecate fetches](../img/hecate-system-lists.png)
 
 When the list is already published somewhere (a CMDB export, NetBox, an AWX inventory, a file on an
-internal web server), Hecate can fetch it itself. **System → Data → Server lists** takes a list name,
+internal web server), Hecate can fetch it itself. **System → Data → System lists** takes a list name,
 a URL, the format (or *Detect*), what happens to systems the list no longer names (*Keep them* or
 *Retire them*, as above) and how often to fetch it: every 15 minutes up to weekly. A new list is
 fetched within a few minutes.
@@ -204,7 +206,7 @@ answers HTTP 401 or 403 says so: the credential is missing, wrong, or its accoun
 
 #### NetBox
 
-Hecate reads NetBox's REST API directly; no export template or script is needed. Add one server list
+Hecate reads NetBox's REST API directly; no export template or script is needed. Add one system list
 per object type, with an API token of a user who may view them:
 
 | List | URL |
@@ -231,9 +233,9 @@ per object type, with an API token of a user who may view them:
   the push have to agree (both the FQDN, or both the short name).
 
 A NetBox answer pasted into **Import list** reads that one page and says so; fetch the URL as a
-server list to get all of them.
+system list to get all of them.
 
-The backend makes these requests, so only admins manage server lists, and the URL is held to the same
+The backend makes these requests, so only admins manage system lists, and the URL is held to the same
 rules as advisory feeds:
 
 - http or https, no `user:password@` in the URL (use the credential field), no control characters, no redirects (give the
@@ -243,7 +245,7 @@ rules as advisory feeds:
   `INVENTORY_LIST_SOURCES_ALLOW_PRIVATE_HOSTS=true` on the backend.
 
 Only the systems parsed from the answer reach the inventory; the answer itself is never shown.
-Removing a server list stops fetching it and retires nothing. Server lists are not part of the
+Removing a system list stops fetching it and retires nothing. System lists are not part of the
 inventory backup.
 
 | Variable | Default | |
@@ -262,8 +264,8 @@ CVEs come from its own version, a system's findings from its own report.
 
 The MCP server lists, adds, changes and removes systems, addressed by id or by name, so an assistant can
 answer "which internet-facing hosts stopped reporting?" or "add db-02 to the vienna group". It can also
-apply a server list pasted into the chat: that tool shows what would change first and applies only when
-asked again. Server lists Hecate fetches itself are managed in the web UI only. The tools are listed in
+apply a system list pasted into the chat: that tool shows what would change first and applies only when
+asked again. System lists Hecate fetches itself are managed in the web UI only. The tools are listed in
 [MCP Server](../integrations/mcp.md#read-tools-vs-write-tools).
 
 ## Finding the right product

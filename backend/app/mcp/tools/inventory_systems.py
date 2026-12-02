@@ -4,10 +4,10 @@ A system is listed once by name; its package list, findings and history come
 from the SBOMs or scanner reports it pushes (its SBOM-import target), and
 inventory products can be linked to it. Read tools list and fetch systems with
 their report status and latest findings; write tools (create / update / delete
-and applying a server list) need the write scope, like ``trigger_scan``.
+and applying a system list) need the write scope, like ``trigger_scan``.
 
 Systems are addressed by id or by name (case-insensitive), so an assistant can
-say ``web-01.example.com`` without looking the id up first. Server lists that
+say ``web-01.example.com`` without looking the id up first. System lists that
 Hecate fetches itself are not offered here: they hold a credential and make the
 backend send requests, which stays with admins in the web UI.
 """
@@ -312,7 +312,7 @@ def register(mcp: FastMCP) -> None:
         dry_run: bool = True,
         force: bool = False,
     ) -> dict[str, Any]:
-        """Apply a server list to the systems. Requires write scope. Previews by default.
+        """Apply a system list to the systems. Requires write scope. Previews by default.
 
         `content` is the list as text: CSV (name, kind, exposure, environment,
         owner, groups, notes), one name per line, an Ansible inventory (INI, YAML or
@@ -355,7 +355,7 @@ def register(mcp: FastMCP) -> None:
                     parsed, source=request.source, mode=request.mode, dry_run=request.dry_run, force=request.force,
                 )
             except ListError as exc:
-                return await _fail(tool, inputs, started_at, f"Not a server list: {exc}")
+                return await _fail(tool, inputs, started_at, f"Not a system list: {exc}")
             except ListTooDestructive as exc:
                 return await _fail(tool, inputs, started_at, str(exc))
             if not request.dry_run:

@@ -20,8 +20,8 @@ install.
   node), and every push is a new scan in its history. A `container` push stays an SCA target: containers
   are workloads on a system and come and go by the hundred (see
   [Kubernetes nodes and running containers](#kubernetes-nodes-and-running-containers)). The list shows which systems stopped
-  reporting. A system entered there by hand, or named by a server list such as an Ansible inventory
-  ([Server lists](../guide/inventory.md#server-lists)), picks up its first push by name.
+  reporting. A system entered there by hand, or named by a system list such as an Ansible inventory
+  ([System lists](../guide/inventory.md#system-lists)), picks up its first push by name.
 - **Distribution-aware matching.** A Debian, Ubuntu, RHEL or Alpine package carries the distribution's
   own version (`nginx 1.22.1-9+deb12u2`), often with security fixes backported into an old upstream
   number. Hecate hands the SBOM to Grype in the scanner, which knows the distributions' advisories, and

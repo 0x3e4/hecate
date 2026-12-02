@@ -36,9 +36,9 @@ const NameList = ({ names, total }: { names: string[]; total: number }) => {
 };
 
 /**
- * Inventory → Systems → Import list: paste or pick a server list, preview what
+ * Inventory → Systems → Import list: paste or pick a system list, preview what
  * it changes, then apply it. Scripts send the same thing with an
- * inventory:sync token (docs/guide/inventory.md#server-lists).
+ * inventory:sync token (docs/guide/inventory.md#system-lists).
  */
 export const InventorySystemListImport = ({
   onClose,
@@ -116,13 +116,13 @@ export const InventorySystemListImport = ({
       >
         <div className="dialog-head">
           <div className="inventory-dialog-title">
-            <h3 id="inventory-list-title">{t("Import a server list", "Serverliste importieren")}</h3>
+            <h3 id="inventory-list-title">{t("Import a system list", "Systemliste importieren")}</h3>
             <p className="inventory-dialog-hint">
               {t(
                 "CSV, one name per line, an Ansible inventory or its --list output. ",
                 "CSV, ein Name pro Zeile, ein Ansible-Inventar oder dessen --list-Ausgabe. ",
               )}
-              <DocsLink path="guide/inventory/#server-lists">{t("Formats and push", "Formate und Push")}</DocsLink>
+              <DocsLink path="guide/inventory/#system-lists">{t("Formats and push", "Formate und Push")}</DocsLink>
               {". "}
               <DocsLink path="guide/inventory/#fetched-lists">{t("Fetch it on a schedule", "Regelmäßig abrufen")}</DocsLink>
             </p>

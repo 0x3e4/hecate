@@ -1,4 +1,4 @@
-"""Server lists for the inventory's systems: CSV, text, Ansible, NetBox and Hecate JSON.
+"""System lists, the inventory's systems from a file or an API: CSV, text, Ansible, NetBox and Hecate JSON.
 
 A list names systems and, optionally, what they are. It comes from a file
 someone keeps (static) or from a script on their side that pushes it on a
