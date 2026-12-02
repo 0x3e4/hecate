@@ -165,14 +165,17 @@ input:disabled, textarea:disabled, select:disabled { opacity: 0.55; cursor: not-
 input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent); }
 
 .btn, .btn-primary, .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: var(--control-height); padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-rule-strong); border-radius: var(--radius-control); background: transparent; color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; text-decoration: none; cursor: pointer; transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
-.btn:hover, .btn-secondary:hover { background: var(--overlay-2); color: var(--color-ink); }
+/* Hover and pressed never touch a disabled button. The condition sits in :where() so these rules keep
+   the specificity of a bare .btn:hover: screen rules such as .scans-btn-danger:hover win by coming
+   later, and a plain :not(:disabled) would outrank them and turn the red delete buttons white. */
+.btn:hover:where(:not(:disabled)), .btn-secondary:hover:where(:not(:disabled)) { background: var(--overlay-2); color: var(--color-ink); }
 .btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-.btn-primary:hover { background: var(--color-focus); border-color: var(--color-focus); color: var(--color-accent-ink); }
-/* Pressed: one step past hover and a 1px settle (transform only, no transition), never on a disabled
-   button. The primary falls back from the lighter hover gold to its own; same specificity, so it wins
-   over the .btn rule for "btn btn-primary" by coming later. */
-.btn:active:not(:disabled), .btn-secondary:active:not(:disabled) { background: var(--overlay-3); transform: translateY(1px); }
-.btn-primary:active:not(:disabled) { background: var(--color-accent); border-color: var(--color-accent); transform: translateY(1px); }
+.btn-primary:hover:where(:not(:disabled)) { background: var(--color-focus); border-color: var(--color-focus); color: var(--color-accent-ink); }
+/* Pressed: one step past hover and a 1px settle (transform only, no transition). The primary falls
+   back from the lighter hover gold to its own; it wins over the .btn rule for "btn btn-primary" by
+   coming later. */
+.btn:active:where(:not(:disabled)), .btn-secondary:active:where(:not(:disabled)) { background: var(--overlay-3); transform: translateY(1px); }
+.btn-primary:active:where(:not(:disabled)) { background: var(--color-accent); border-color: var(--color-accent); transform: translateY(1px); }
 .btn:disabled, .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); color: var(--color-ink-2); font-size: var(--text-xs); line-height: 1; }

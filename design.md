@@ -46,7 +46,8 @@ The spacing scale, the type scale, the easings and the durations are the scaffol
 ## Controls
 - Primary: gold fill, `--color-accent-ink` text, 36px, one per screen.
 - Secondary: outline in `--color-rule-strong`, same radius and height.
-- Pressed (`:active`, never on a disabled button): a secondary one step past hover (`--overlay-3`), the primary back from the hover gold to its own; both settle 1px through `transform`, without a transition.
+- A disabled button (`.btn`, `.icon-button`) neither lights up on hover nor presses; the condition sits in `:where(:not(:disabled))` so screen rules such as `.scans-btn-danger:hover` still win.
+- Pressed (`:active`): a secondary one step past hover (`--overlay-3`), the primary back from the hover gold to its own; both settle 1px through `transform`, without a transition.
 - Fields: `--color-field-edge`, focus ring as an `outline`, never a border change.
 - Multi-line fields grow with what is typed or pasted (`field-sizing: content`, `utils/autoGrow.ts` where it is missing), `rows` is the minimum, 70 % of the window the maximum before the field scrolls. A field that sizes itself carries `data-own-height`.
 - Tabs: underline in gold on the current tab, the count as a muted tabular figure.
