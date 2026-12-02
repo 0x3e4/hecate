@@ -127,6 +127,14 @@ elsewhere. It sits behind a compose profile:
 docker compose --profile docs up -d docs
 ```
 
+A plain `docker compose pull` or `up -d` leaves a profile service alone, so the docs would stay at the
+version you started them with. Name the profile once in `.env`, and every compose command, the update
+below included, takes the `docs` service along:
+
+```bash
+COMPOSE_PROFILES=docs
+```
+
 It listens on `127.0.0.1:8001`; publish it through your reverse proxy like the frontend. Point
 `DOCS_URL` in `.env` at its public address, so the web app's *Documentation* link and the help links
 open your copy. When you serve it under another address than `https://docs.hecate.pw/`, build the image
@@ -141,6 +149,9 @@ docker build -f docs/Dockerfile --build-arg DOCS_SITE_URL=https://docs.example.c
 ```bash
 docker compose pull && docker compose up -d
 ```
+
+If you host the documentation, set `COMPOSE_PROFILES=docs` in `.env` ([above](#hosting-the-documentation))
+or add `--profile docs` to both commands; without it the `docs` service is neither pulled nor restarted.
 
 Read the [changelog](changelog.md) before you update. A release that changes ports, routing or
 required settings says so at the top of its entry.

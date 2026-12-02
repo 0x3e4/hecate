@@ -15,11 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Inventory tabs stay out of the address**, like the SCA tabs: `/inventory` opens Products, links from SCA and the target page still open Systems, and an old `/inventory?tab=systems` link still works once.
 - **Buttons show that they are pressed**: every `.btn` darkens one step past hover and settles by a pixel while held (the primary falls back from the lighter hover gold to its own); a disabled button doesn't react.
 - **API tokens** on System → Access Control: the list comes first and **New token** opens the form above it, like the other System lists; each scope shows its id (`scan:submit`) as in the list, and the list shows the token prefix under the name.
 
 ### Fixed
 
+- **Docs stayed at an old version after an update** when served from the `docs` compose service: it sits behind a profile, which `docker compose pull && docker compose up -d` skips. The deployment guide now sets `COMPOSE_PROFILES=docs` in `.env`.
 - **Disabled buttons no longer light up on hover**: a disabled "Create token" turned the brighter gold under the pointer as if it could be clicked; icon buttons took the hover and pressed backgrounds too.
 
 ## [2.5.0] - 2026-12-01

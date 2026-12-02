@@ -37,7 +37,8 @@ import { TargetRenameDialog } from "../components/TargetRenameDialog";
 import { DocsLink } from "../components/DocsLink";
 import { TargetClassChips } from "../components/TargetClassChips";
 import { TabPill } from "../ui/TabPill";
-import { formatDateTime } from "../utils/dateFormat";
+import { formatDateTime } from "../utils/dateFormat";
+
 import { buildGroupTree, flattenGroupTree } from "../utils/groupTree";
 import { safeHref } from "../utils/safeHref";
 import {
@@ -769,7 +770,7 @@ export const ScansPage = () => {
                 `${systemTargetCount} ${systemTargetCount === 1 ? "system sends its SBOM" : "systems send their SBOMs"} to the inventory: `,
                 `${systemTargetCount} ${systemTargetCount === 1 ? "System sendet sein SBOM" : "Systeme senden ihre SBOMs"} ans Inventar: `,
               )}
-              <Link to="/inventory?tab=systems">{t("Inventory → Systems", "Inventar → Systeme")}</Link>
+              <Link to="/inventory" state={{ tab: "systems" }}>{t("Inventory → Systems", "Inventar → Systeme")}</Link>
             </p>
           )}
           {!loading && scanTargets.length === 0 && (

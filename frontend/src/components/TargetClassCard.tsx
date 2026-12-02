@@ -50,7 +50,7 @@ export const TargetClassCard = ({
       {target.systemId && (
         <p className="scan-target-muted">
           {t("This target is a system of the inventory, with its other systems in ", "Dieses Ziel ist ein System des Inventars, mit den anderen Systemen unter ")}
-          <Link to="/inventory?tab=systems">{t("Inventory → Systems", "Inventar → Systeme")}</Link>.
+          <Link to="/inventory" state={{ tab: "systems" }}>{t("Inventory → Systems", "Inventar → Systeme")}</Link>.
         </p>
       )}
       <div className="scan-target-class-fields">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import Select from "react-select";
 import AsyncSelect from "react-select/async";
 import { LuArrowRight, LuChevronRight, LuCopy, LuPencil, LuPlus, LuTrash2, LuX } from "react-icons/lu";
@@ -865,14 +865,24 @@ export const InventoryPage = () => {
   const [eolTouched, setEolTouched] = useState(false);
 
   // Systems tab: servers and nodes (InventorySystemsPanel); products link to them.
+  // The tab stays out of the URL, like SCA's tabs. A link opens Systems through router
+  // state (<Link state={{ tab: "systems" }}>); an old ?tab=systems link still works once.
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get("tab") === "systems" ? "systems" : "products";
-  const showTab = (next: "systems" | "products") => {
-    const params = new URLSearchParams(searchParams);
-    if (next === "products") params.delete("tab");
-    else params.set("tab", next);
-    setSearchParams(params, { replace: true });
-  };
+  const [tab, setTab] = useState<"systems" | "products">(() =>
+    ((location.state as { tab?: string } | null)?.tab ?? searchParams.get("tab")) === "systems" ? "systems" : "products"
+  );
+  const showTab = setTab;
+  useEffect(() => {
+    // Drop what opened the tab, so the address stays /inventory and a reload doesn't force it.
+    if (searchParams.has("tab")) {
+      const params = new URLSearchParams(searchParams);
+      params.delete("tab");
+      setSearchParams(params, { replace: true, state: null });
+    } else if ((location.state as { tab?: string } | null)?.tab) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [searchParams, setSearchParams, location.state, location.pathname, navigate]);
   const [systems, setSystems] = useState<InventorySystem[]>([]);
   const [systemsStaleDays, setSystemsStaleDays] = useState(3);
   const [systemsLoaded, setSystemsLoaded] = useState(false);
