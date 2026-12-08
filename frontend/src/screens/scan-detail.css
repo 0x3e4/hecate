@@ -12,6 +12,7 @@
 
 /* Shared inline bits */
 .scan-detail-inline { display: inline-flex; align-items: center; gap: var(--space-2xs); min-width: 0; }
+.scan-detail-inline--wrap { flex-wrap: wrap; }
 .scan-detail-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); }
 .scan-detail-gap-chip { gap: var(--space-2xs); }
 .scan-detail .chip.mono, .scan-detail .chip .mono { font-size: var(--text-xs); }
@@ -78,7 +79,7 @@
 .scan-detail-vex-origin, .scan-detail-review-chip { display: flex; width: fit-content; max-width: 100%; margin-top: var(--space-2xs); white-space: normal; overflow-wrap: anywhere; }
 .scan-detail-vex-origin { text-decoration: none; }
 .scan-detail-vex-origin:hover { background: var(--overlay-2); color: var(--color-ink); }
-.scan-detail-review-chip { border-color: var(--color-info); color: var(--color-info); }
+.scan-detail-review-chip { flex-wrap: wrap; border-color: var(--color-info); color: var(--color-info); }
 .scan-detail-vex-evidence { grid-column: 1 / -1; margin: 0; font-size: var(--text-xs); }
 
 /* Bulk toolbar: stays above the table while selecting, opaque so rows do not show through */
@@ -95,14 +96,20 @@
 .scan-detail-table th.scan-detail-num { text-align: right; }
 .scan-detail-cell-check { width: var(--space-xl); }
 .scan-detail-cell-check input { display: block; margin: var(--space-2xs) 0 0; }
-.scan-detail-cell-sev, .scan-detail-cell-id .scan-detail-link, .scan-detail-cell-name .scan-detail-link-button { white-space: nowrap; }
+.scan-detail-cell-sev, .scan-detail-cell-id .scan-detail-link { white-space: nowrap; }
+/* Package names, versions and fixes can be one long word: they wrap inside their column */
+.scan-detail-table td.scan-detail-cell-name { min-width: 10rem; }
+.scan-detail-table td.scan-detail-cell-fix { min-width: 7rem; max-width: 16rem; }
+.scan-detail-table td.scan-detail-cell-full { min-width: 12rem; overflow-wrap: anywhere; }
 .scan-detail-cell-version { max-width: 12rem; overflow-wrap: anywhere; }
 .scan-detail-table td.scan-detail-cell-name, .scan-detail-table td.scan-detail-cell-vex { padding-block: var(--space-2xs); }
 .scan-detail-bundled-in { color: var(--color-muted); font-size: var(--text-sm); font-weight: 400; overflow-wrap: anywhere; }
 .scan-detail-cell-scanner { color: var(--color-muted); font-size: var(--text-xs); }
 .scan-detail-finding--selected { background: var(--overlay-2); }
 .scan-detail-finding--dismissed { opacity: 0.45; }
-.scan-detail-fix { display: flex; align-items: center; gap: var(--space-xs); white-space: nowrap; }
+.scan-detail-fix { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-xs); }
+.scan-detail-fix > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.scan-detail-fix > .chip { flex-wrap: wrap; }
 .scan-detail-sortbar { display: none; }
 .scan-detail-vex-toggle { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: calc(var(--control-height) - var(--space-2xs)); padding: 0; border: 0; background: none; color: var(--color-muted); cursor: pointer; transition: color var(--dur-micro) var(--ease-out); }
 .scan-detail-vex-toggle:hover { color: var(--color-ink); }
@@ -219,7 +226,9 @@
 .scan-detail-stage { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: var(--control-height); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); background: none; color: var(--color-ink-2); font-size: var(--text-sm); cursor: pointer; transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
 .scan-detail-stage:hover { background: var(--overlay-2); color: var(--color-ink); }
 .scan-detail-stage[aria-pressed="true"] { border-color: var(--color-rule-strong); background: var(--overlay-3); color: var(--color-ink); font-weight: 600; }
-.scan-detail-stage-count { color: var(--color-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.scan-detail-stage { max-width: 100%; text-align: left; }
+.scan-detail-stage > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.scan-detail-stage-count { flex: none; color: var(--color-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 
 /* Skeletons */
 .scan-detail-skeleton { display: flex; flex-direction: column; gap: var(--space-xs); margin-bottom: var(--space-lg); }
@@ -284,7 +293,8 @@
 
 /* Release marker + evidence bundle in the header (components/ScanReleaseActions.tsx) */
 .scan-detail-release { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
-.scan-detail-release-tag { gap: var(--space-2xs); color: var(--color-ink); }
+.scan-detail-release-tag { flex-wrap: wrap; max-width: 100%; gap: var(--space-2xs); color: var(--color-ink); }
+.scan-detail-release-tag .mono { min-width: 0; overflow-wrap: anywhere; }
 .scan-detail-release .btn svg { vertical-align: -0.125em; }
 .scan-detail-release-note { box-sizing: border-box; width: 100%; margin-bottom: var(--space-md); }
 .dialog label[for^="scan-release-"] { display: block; margin-bottom: var(--space-2xs); color: var(--color-ink-2); font-size: var(--text-sm); }

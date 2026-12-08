@@ -88,7 +88,7 @@ export const SupplyChainSummaryLine = ({
   const shown = parts.filter(([, n]) => n > 0);
   if (shown.length === 0) return <span>{t("No signals", "Keine Auffälligkeiten")}</span>;
   return (
-    <span className="scan-detail-inline">
+    <span className="scan-detail-inline scan-detail-inline--wrap">
       {shown.map(([signal, n], i) => (
         <span key={signal}>
           {i > 0 ? " · " : ""}

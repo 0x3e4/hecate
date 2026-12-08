@@ -2619,7 +2619,8 @@ const BubbleChart = ({ findings }: { findings: MergedFinding[] }) => {
 
   const height = 200;
   const padding = { top: 16, right: 20, bottom: 32, left: 44 };
-  const chartW = width - padding.left - padding.right;
+  // The container measures 0 before it is laid out; a negative plot width is an SVG error.
+  const chartW = Math.max(1, width - padding.left - padding.right);
   const chartH = height - padding.top - padding.bottom;
 
   // Add +1 headroom so count=maxCount doesn't sit at the very top edge
@@ -3138,7 +3139,8 @@ const HistoryChart = ({ history }: { history: ScanHistoryEntry[] }) => {
 
   const height = 220;
   const padding = { top: 20, right: 20, bottom: 40, left: 50 };
-  const chartW = width - padding.left - padding.right;
+  // The container measures 0 before it is laid out; a negative plot width is an SVG error.
+  const chartW = Math.max(1, width - padding.left - padding.right);
   const chartH = height - padding.top - padding.bottom;
 
   const maxTotal = Math.max(...history.map(h => h.summary.total), 1);
