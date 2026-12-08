@@ -346,7 +346,7 @@ export const InventorySystemsPanel = ({
             }}
           >
             <LuChevronDown className={`inventory-group-chevron${isCollapsed ? " is-collapsed" : ""}`} aria-hidden="true" />
-            {node ? node.label : t("Ungrouped", "Ohne Gruppe")}
+            <span className="inventory-group-label">{node ? node.label : t("Ungrouped", "Ohne Gruppe")}</span>
             <span className="inventory-group-count">{rollup.count}</span>
           </button>
         </th>

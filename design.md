@@ -37,6 +37,7 @@ The spacing scale, the type scale, the easings and the durations are the scaffol
 - IBM Plex Mono 400 only for what is code or an identifier: CVE and GHSA IDs, versions, hashes, paths, commands.
 - Labels, table heads, chips and nav links: the body face a step smaller, sentence case, untracked. Figures that compare use tabular numerals.
 - Text takes the width of its section on desktop, like the tables beside it. No `ch` limit on paragraphs, intros, hints, headings or reports: a line that stops at half the section reads as cut off. Width limits stay for inputs, dialogs and table cells.
+- Names, versions, groups, URLs and notes come from outside and can be one long word. `body` breaks such a word only where it would stick out (`overflow-wrap: break-word`); a flex item or table cell holding one needs `overflow-wrap: anywhere` plus `min-width: 0`, since `break-word` leaves its minimum width unchanged and the row or table grows past the screen instead. Watch `white-space: nowrap` (table heads have it): it wins over both. Give short columns next to such a cell a `min-width` so they don't break mid-word.
 
 ## Surfaces
 - Ladder: whitespace, then a hairline, then a tinted well, then a card. Never a card in a card.

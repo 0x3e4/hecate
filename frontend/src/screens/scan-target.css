@@ -110,7 +110,7 @@
   .scan-target-access-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .scan-target-access-table tr { padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
   .scan-target-access-table tr:last-child { border-bottom: 0; }
-  .scan-target-access-table td { padding: 0 0 var(--space-2xs); border-bottom: 0; }
+  .scan-target-access-table td { padding: 0 0 var(--space-2xs); border-bottom: 0; white-space: normal; }
   .scan-target-access-table td:empty { display: none; }
   .scan-target-access-actions { justify-content: flex-start; margin-top: var(--space-xs); }
   .scan-target-access-input { flex-basis: 100%; max-width: none; }

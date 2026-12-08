@@ -31,6 +31,7 @@ generated from it on every semver tag. The format follows
 
 ### Fixed
 
+- **Long names no longer push pages sideways**: a long product, system, target, group, token or rule name, a long version (Go pseudo-versions) or a long URL wraps inside its cell now. Before, it stuck out of the screen on phones (SCA → Targets, Inventory → Systems, System → Access Control) or pushed a table's actions out of view on the desktop (notification rules, inventory products). On phones, a system group's header puts its name on one line and its figures on the next, under the name.
 - **Inventory → Products on a phone**: each product reads top to bottom again: the name on its own line, then version, worst severity and CVE count, the end-of-life status and the environment, with **DQL**, edit, duplicate and delete at the end. Before, the actions squeezed in beside the name and pushed the version and severity next to them. A product with one CVE says *1 CVE*.
 - **A product's notes and owner can be removed again**: emptying **Notes** or **Owner** in the product dialog and saving kept the old text, because an empty field arrived as "no change". An empty field now clears it; a request that leaves the field out still keeps it.
 
