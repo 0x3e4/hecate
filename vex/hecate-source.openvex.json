@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-source.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-02T10:25:03Z",
-  "version": 5,
+  "timestamp": "2026-12-08T13:57:21Z",
+  "version": 7,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -51,6 +51,48 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-137197",
+        "aliases": [
+          "GHSA-w3gc-668g-rf8f"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:github/0x3e4/hecate",
+          "subcomponents": [
+            {
+              "@id": "pkg:npm/cross-spawn@7.0.6"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. All three flaws need Windows, a command routed through cmd.exe and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.1 is taken in once it passes the frontend's 14-day minimumReleaseAge."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137198",
+        "aliases": [
+          "GHSA-m6qr-m48x-3xhh"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:github/0x3e4/hecate",
+          "subcomponents": [
+            {
+              "@id": "pkg:npm/cross-spawn@7.0.6"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. All three flaws need Windows, a command routed through cmd.exe and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.1 is taken in once it passes the frontend's 14-day minimumReleaseAge."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-137199",
         "aliases": [
           "GHSA-ghv9-86vm-4v8m"
@@ -68,7 +110,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. The flaw needs Windows, cmd.exe routing and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.0 (2026-11-28) is taken in once it passes the frontend's 14-day minimumReleaseAge (2026-12-12)."
+      "impact_statement": "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. All three flaws need Windows, a command routed through cmd.exe and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.1 is taken in once it passes the frontend's 14-day minimumReleaseAge."
     },
     {
       "vulnerability": {
@@ -90,6 +132,48 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "minimatch 10 is only a dependency of the ESLint toolchain (frontend devDependencies). It runs on the maintainers' and CI's own lint configuration and never ships: the frontend image contains only the built static files."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140391",
+        "aliases": [
+          "GHSA-qm7q-q8h9-jg8q"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:github/0x3e4/hecate",
+          "subcomponents": [
+            {
+              "@id": "pkg:npm/dompurify@3.4.17"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "DOMPurify comes in only through mermaid 11 (the lazily loaded diagram chunk of AttackPathGraph). Both flaws are bypasses of the SAFE_FOR_TEMPLATES option, and only matter when a template engine (Vue, AngularJS) compiles the sanitized output again. Mermaid sanitizes without that option and the frontend passes no dompurifyConfig; the page is rendered by React, which compiles no templates from the DOM. 3.5.0 is taken in once it passes the frontend's 14-day minimumReleaseAge."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144292",
+        "aliases": [
+          "GHSA-hrxw-jjj6-2g2j"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:github/0x3e4/hecate",
+          "subcomponents": [
+            {
+              "@id": "pkg:npm/dompurify@3.4.17"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "DOMPurify comes in only through mermaid 11 (the lazily loaded diagram chunk of AttackPathGraph). Both flaws are bypasses of the SAFE_FOR_TEMPLATES option, and only matter when a template engine (Vue, AngularJS) compiles the sanitized output again. Mermaid sanitizes without that option and the frontend passes no dompurifyConfig; the page is rendered by React, which compiles no templates from the DOM. 3.5.0 is taken in once it passes the frontend's 14-day minimumReleaseAge."
     }
   ]
 }

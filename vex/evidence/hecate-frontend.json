@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/0x3e4/hecate-frontend@sha256:5dde2820d446b5ea1ef747e8f69860e15ff2747b7dc288db97b92ae220c4135d",
+  "image": "ghcr.io/0x3e4/hecate-frontend@sha256:381dba71278d16e3078cae34406e422205b8192d5e5439ec4c504f4d83921f2e",
   "collectedWith": "vex/tools/collect.sh",
   "loadedPackages": [
     "busybox",

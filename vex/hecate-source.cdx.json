@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:ec26fb63-cbf6-526d-a544-548368eddaa6",
-  "version": 5,
+  "serialNumber": "urn:uuid:4c51590f-cae0-5c85-85e4-e866273f8448",
+  "version": 7,
   "metadata": {
-    "timestamp": "2026-12-02T10:25:03Z",
+    "timestamp": "2026-12-08T13:57:21Z",
     "tools": {
       "components": [
         {
@@ -33,6 +33,13 @@
       "name": "cross-spawn",
       "version": "7.0.6",
       "purl": "pkg:npm/cross-spawn@7.0.6"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/dompurify@3.4.17",
+      "name": "dompurify",
+      "version": "3.4.17",
+      "purl": "pkg:npm/dompurify@3.4.17"
     },
     {
       "type": "library",
@@ -93,11 +100,53 @@
       ]
     },
     {
+      "id": "CVE-2026-137197",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. All three flaws need Windows, a command routed through cmd.exe and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.1 is taken in once it passes the frontend's 14-day minimumReleaseAge."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/cross-spawn@7.0.6"
+        }
+      ],
+      "references": [
+        {
+          "id": "GHSA-w3gc-668g-rf8f",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137198",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. All three flaws need Windows, a command routed through cmd.exe and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.1 is taken in once it passes the frontend's 14-day minimumReleaseAge."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/cross-spawn@7.0.6"
+        }
+      ],
+      "references": [
+        {
+          "id": "GHSA-m6qr-m48x-3xhh",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-137199",
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
-        "detail": "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. The flaw needs Windows, cmd.exe routing and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.0 (2026-11-28) is taken in once it passes the frontend's 14-day minimumReleaseAge (2026-12-12)."
+        "detail": "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. All three flaws need Windows, a command routed through cmd.exe and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.1 is taken in once it passes the frontend's 14-day minimumReleaseAge."
       },
       "affects": [
         {
@@ -128,6 +177,48 @@
       "references": [
         {
           "id": "GHSA-c859-jr93-m5j4",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140391",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "DOMPurify comes in only through mermaid 11 (the lazily loaded diagram chunk of AttackPathGraph). Both flaws are bypasses of the SAFE_FOR_TEMPLATES option, and only matter when a template engine (Vue, AngularJS) compiles the sanitized output again. Mermaid sanitizes without that option and the frontend passes no dompurifyConfig; the page is rendered by React, which compiles no templates from the DOM. 3.5.0 is taken in once it passes the frontend's 14-day minimumReleaseAge."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/dompurify@3.4.17"
+        }
+      ],
+      "references": [
+        {
+          "id": "GHSA-qm7q-q8h9-jg8q",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144292",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "DOMPurify comes in only through mermaid 11 (the lazily loaded diagram chunk of AttackPathGraph). Both flaws are bypasses of the SAFE_FOR_TEMPLATES option, and only matter when a template engine (Vue, AngularJS) compiles the sanitized output again. Mermaid sanitizes without that option and the frontend passes no dompurifyConfig; the page is rendered by React, which compiles no templates from the DOM. 3.5.0 is taken in once it passes the frontend's 14-day minimumReleaseAge."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/dompurify@3.4.17"
+        }
+      ],
+      "references": [
+        {
+          "id": "GHSA-hrxw-jjj6-2g2j",
           "source": {
             "name": "alias"
           }

@@ -357,11 +357,20 @@ reviewed = 2026-12-01
 [[statement]]
 images = ["source"]
 packages = ["cross-spawn"]
-vulnerabilities = ["CVE-2026-137199"]
+vulnerabilities = ["CVE-2026-137197", "CVE-2026-137198", "CVE-2026-137199"]
 status = "not_affected"
 justification = "vulnerable_code_not_in_execute_path"
-impact = "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. The flaw needs Windows, cmd.exe routing and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.0 (2026-11-28) is taken in once it passes the frontend's 14-day minimumReleaseAge (2026-12-12)."
-reviewed = 2026-12-02
+impact = "cross-spawn comes in only through ESLint (pnpm why: eslint 10.9.0, a devDependency of frontend/package.json), which runs on developer machines and in CI's lint step, never in an image: the frontend ships its Vite build served by nginx. All three flaws need Windows, a command routed through cmd.exe and untrusted arguments; ESLint spawns nothing from untrusted input. 7.1.1 is taken in once it passes the frontend's 14-day minimumReleaseAge."
+reviewed = 2026-12-08
+
+[[statement]]
+images = ["source"]
+packages = ["dompurify"]
+vulnerabilities = ["CVE-2026-140391", "CVE-2026-144292"]
+status = "not_affected"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "DOMPurify comes in only through mermaid 11 (the lazily loaded diagram chunk of AttackPathGraph). Both flaws are bypasses of the SAFE_FOR_TEMPLATES option, and only matter when a template engine (Vue, AngularJS) compiles the sanitized output again. Mermaid sanitizes without that option and the frontend passes no dompurifyConfig; the page is rendered by React, which compiles no templates from the DOM. 3.5.0 is taken in once it passes the frontend's 14-day minimumReleaseAge."
+reviewed = 2026-12-08
 
 [[statement]]
 images = ["source"]
@@ -407,6 +416,15 @@ status = "not_affected"
 justification = "vulnerable_code_not_in_execute_path"
 impact = "govulncheck finds the vulnerable functions in dive, dockle and grype, but they are methods of the Docker daemon's own `daemon.Daemon` (docker cp, plugin privileges, container filesystem), which only dockerd creates. The three tools use Docker's client and image types; the sidecar runs no Docker daemon and has no Docker socket."
 reviewed = 2026-11-05
+
+[[statement]]
+images = ["scanner"]
+packages = ["github.com/docker/docker"]
+vulnerabilities = ["CVE-2026-92542"]
+status = "not_affected"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The flaw is in the encrypted overlay network driver of Docker Swarm: a local user can inject frames into an encrypted overlay network. That driver runs inside dockerd. Dive and dockle only use Docker's client and image types to read images; the sidecar runs no Docker daemon, no Swarm and no overlay network."
+reviewed = 2026-12-08
 
 [[statement]]
 images = ["scanner"]

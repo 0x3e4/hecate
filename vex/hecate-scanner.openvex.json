@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-scanner.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-02T10:06:14Z",
-  "version": 14,
+  "timestamp": "2026-12-08T13:57:21Z",
+  "version": 16,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -1269,75 +1269,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-107493"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-107494"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-107496"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-107708"
       },
       "products": [
@@ -2153,29 +2084,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-120666"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-121481"
       },
       "products": [
@@ -2183,36 +2091,13 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
             },
             {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
             },
             {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-121482"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
             }
           ]
         }
@@ -2315,29 +2200,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "libexpat1 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-124709"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -2754,6 +2616,76 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-141595"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libexpat1@2.9.0-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libexpat1 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-141596"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libexpat1@2.9.0-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libexpat1 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145576"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145577"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-15059"
       },
       "products": [
@@ -3127,29 +3059,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "govulncheck finds the vulnerable functions in dive, dockle and grype, but they are methods of the Docker daemon's own `daemon.Daemon` (docker cp, plugin privileges, container filesystem), which only dockerd creates. The three tools use Docker's client and image types; the sidecar runs no Docker daemon and has no Docker socket."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-35190"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -3965,52 +3874,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-84785"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-84786"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-85747",
         "aliases": [
           "GHSA-685w-q87j-wqw3"
@@ -4206,52 +4069,6 @@
       ],
       "status": "under_investigation",
       "status_notes": "gnutls28 is in use: the scanner sidecar and the scanners it runs loads or runs libgnutls30t64 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-88822"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-88823"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -4453,6 +4270,30 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-92542",
+        "aliases": [
+          "GHSA-6m9p-4h64-m6vh"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/github.com/docker/docker@v27.3.1+incompatible"
+            },
+            {
+              "@id": "pkg:golang/github.com/docker/docker@v28.5.2+incompatible"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the encrypted overlay network driver of Docker Swarm: a local user can inject frames into an encrypted overlay network. That driver runs inside dockerd. Dive and dockle only use Docker's client and image types to read images; the sidecar runs no Docker daemon, no Swarm and no overlay network."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-94266"
       },
       "products": [
@@ -4643,59 +4484,13 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
             },
             {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
             },
             {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-95691"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-95692"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
             }
           ]
         }
@@ -4780,6 +4575,23 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0000000-071C74"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/liblzma5@5.8.1-1+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "xz-utils is in use: the scanner sidecar and the scanners it runs loads or runs liblzma5 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0000000-402D17"
       },
       "products": [
@@ -4834,6 +4646,23 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0000000-6EAC3E"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/liblzma5@5.8.1-1+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "xz-utils is in use: the scanner sidecar and the scanners it runs loads or runs liblzma5 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0000000-AE2C66"
       },
       "products": [
@@ -4849,6 +4678,23 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "libseccomp2 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-BA0480"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/liblzma5@5.8.1-1+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "xz-utils is in use: the scanner sidecar and the scanners it runs loads or runs liblzma5 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {

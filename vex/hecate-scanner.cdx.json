@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:49b7b567-a3bf-53ce-a305-7df4442bb544",
-  "version": 14,
+  "serialNumber": "urn:uuid:1ff90084-bed8-5530-ba71-2aa5e2dedf14",
+  "version": 16,
   "metadata": {
-    "timestamp": "2026-12-02T10:06:14Z",
+    "timestamp": "2026-12-08T13:57:21Z",
     "tools": {
       "components": [
         {
@@ -217,6 +217,13 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/liblzma5@5.8.1-1+deb13u2",
+      "name": "liblzma5",
+      "version": "5.8.1-1+deb13u2",
+      "purl": "pkg:deb/debian/liblzma5@5.8.1-1+deb13u2"
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libmount1@2.41.5-0+deb13u1",
       "name": "libmount1",
       "version": "2.41.5-0+deb13u1",
@@ -308,10 +315,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1",
+      "bom-ref": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1",
       "name": "libssl3t64",
-      "version": "3.5.9-1~deb13u1",
-      "purl": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+      "version": "3.5.10-1~deb13u1",
+      "purl": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
     },
     {
       "type": "library",
@@ -385,17 +392,17 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1",
+      "bom-ref": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1",
       "name": "openssl-provider-legacy",
-      "version": "3.5.9-1~deb13u1",
-      "purl": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
+      "version": "3.5.10-1~deb13u1",
+      "purl": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1",
+      "bom-ref": "pkg:deb/debian/openssl@3.5.10-1~deb13u1",
       "name": "openssl",
-      "version": "3.5.9-1~deb13u1",
-      "purl": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
+      "version": "3.5.10-1~deb13u1",
+      "purl": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
     },
     {
       "type": "library",
@@ -1390,60 +1397,6 @@
       ]
     },
     {
-      "id": "CVE-2026-107493",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-107494",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-107496",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-107708",
       "analysis": {
         "state": "in_triage",
@@ -1800,7 +1753,7 @@
         "response": [
           "update"
         ],
-        "detail": "github.com/klauspost/compress v1.18.7 in /usr/local/bin/dockle: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it. github.com/klauspost/compress v1.18.7 in /usr/local/bin/dive: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it. github.com/klauspost/compress v1.20.1 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it."
+        "detail": "github.com/klauspost/compress v1.18.7 in /usr/local/bin/dive: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it. github.com/klauspost/compress v1.18.7 in /usr/local/bin/dockle: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it. github.com/klauspost/compress v1.20.1 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it."
       },
       "affects": [
         {
@@ -2077,24 +2030,6 @@
       ]
     },
     {
-      "id": "CVE-2026-120666",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-121481",
       "analysis": {
         "state": "in_triage",
@@ -2102,31 +2037,13 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+          "ref": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
         },
         {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
+          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
         },
         {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-121482",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
+          "ref": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
         }
       ]
     },
@@ -2198,24 +2115,6 @@
       "affects": [
         {
           "ref": "pkg:deb/debian/libexpat1@2.9.0-1~deb13u1"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-124709",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
         }
       ]
     },
@@ -2532,6 +2431,56 @@
       ]
     },
     {
+      "id": "CVE-2026-141595",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libexpat1 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libexpat1@2.9.0-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-141596",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libexpat1 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libexpat1@2.9.0-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145576",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145577",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-15059",
       "analysis": {
         "state": "not_affected",
@@ -2774,24 +2723,6 @@
           "source": {
             "name": "alias"
           }
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-35190",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
         }
       ]
     },
@@ -3351,42 +3282,6 @@
       ]
     },
     {
-      "id": "CVE-2026-84785",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-84786",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-85747",
       "analysis": {
         "state": "exploitable",
@@ -3541,42 +3436,6 @@
       ]
     },
     {
-      "id": "CVE-2026-88822",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-88823",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-8926",
       "analysis": {
         "state": "not_affected",
@@ -3720,6 +3579,30 @@
       ]
     },
     {
+      "id": "CVE-2026-92542",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "The flaw is in the encrypted overlay network driver of Docker Swarm: a local user can inject frames into an encrypted overlay network. That driver runs inside dockerd. Dive and dockle only use Docker's client and image types to read images; the sidecar runs no Docker daemon, no Swarm and no overlay network."
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/github.com/docker/docker@v27.3.1+incompatible"
+        },
+        {
+          "ref": "pkg:golang/github.com/docker/docker@v28.5.2+incompatible"
+        }
+      ],
+      "references": [
+        {
+          "id": "GHSA-6m9p-4h64-m6vh",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-94266",
       "analysis": {
         "state": "not_affected",
@@ -3830,49 +3713,13 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+          "ref": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
         },
         {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
+          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
         },
         {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-95691",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-95692",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "openssl is in use: the scanner sidecar and the scanners it runs loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-        },
-        {
-          "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
+          "ref": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
         }
       ]
     },
@@ -3973,6 +3820,18 @@
       ]
     },
     {
+      "id": "TEMP-0000000-071C74",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "xz-utils is in use: the scanner sidecar and the scanners it runs loads or runs liblzma5 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/liblzma5@5.8.1-1+deb13u2"
+        }
+      ]
+    },
+    {
       "id": "TEMP-0000000-402D17",
       "analysis": {
         "state": "not_affected",
@@ -4012,6 +3871,18 @@
       ]
     },
     {
+      "id": "TEMP-0000000-6EAC3E",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "xz-utils is in use: the scanner sidecar and the scanners it runs loads or runs liblzma5 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/liblzma5@5.8.1-1+deb13u2"
+        }
+      ]
+    },
+    {
       "id": "TEMP-0000000-AE2C66",
       "analysis": {
         "state": "not_affected",
@@ -4021,6 +3892,18 @@
       "affects": [
         {
           "ref": "pkg:deb/debian/libseccomp2@2.6.0-2"
+        }
+      ]
+    },
+    {
+      "id": "TEMP-0000000-BA0480",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "xz-utils is in use: the scanner sidecar and the scanners it runs loads or runs liblzma5 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/liblzma5@5.8.1-1+deb13u2"
         }
       ]
     },

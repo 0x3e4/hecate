@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-backend.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-02T10:06:14Z",
-  "version": 9,
+  "timestamp": "2026-12-08T13:56:00Z",
+  "version": 10,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -805,75 +805,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-107493"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-107494"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-107496"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-107784"
       },
       "products": [
@@ -1256,29 +1187,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-120666"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-121481"
       },
       "products": [
@@ -1286,36 +1194,13 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
             },
             {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
             },
             {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-121482"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
             }
           ]
         }
@@ -1400,29 +1285,6 @@
       "status": "not_affected",
       "justification": "inline_mitigations_already_exist",
       "impact_statement": "A server can delete cookies of other domains from a shared http.cookiejar. The services' httpx clients keep such a jar, but nothing in it carries authority: every outbound request authenticates with headers (API keys, bearer tokens, http.extraHeader for git), never with cookies, so a deleted cookie changes nothing."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-124709"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -1538,6 +1400,42 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "libpam0g is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145576"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145577"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
     },
     {
       "vulnerability": {
@@ -1741,29 +1639,6 @@
       ],
       "status": "under_investigation",
       "status_notes": "util-linux is in use: the backend (uvicorn) process loads or runs libuuid1 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-35190"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -2236,98 +2111,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-84785"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-84786"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-88822"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-88823"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-91094"
       },
       "products": [
@@ -2394,13 +2177,13 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
             },
             {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
             },
             {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
             }
           ]
         }
@@ -2410,49 +2193,20 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-95691"
+        "name": "TEMP-0000000-071C74"
       },
       "products": [
         {
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
+              "@id": "pkg:deb/debian/liblzma5@5.8.1-1+deb13u2"
             }
           ]
         }
       ],
       "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-95692"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1"
-            },
-            {
-              "@id": "pkg:deb/debian/openssl@3.5.9-1~deb13u1"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      "status_notes": "xz-utils is in use: the backend (uvicorn) process loads or runs liblzma5 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -2510,6 +2264,23 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0000000-6EAC3E"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/liblzma5@5.8.1-1+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "xz-utils is in use: the backend (uvicorn) process loads or runs liblzma5 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0000000-AE2C66"
       },
       "products": [
@@ -2525,6 +2296,23 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "libseccomp2 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-BA0480"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/liblzma5@5.8.1-1+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "xz-utils is in use: the backend (uvicorn) process loads or runs liblzma5 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
