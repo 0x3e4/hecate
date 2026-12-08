@@ -1825,7 +1825,7 @@ export const InventoryPage = () => {
                                 aria-busy={affectedStale || undefined}
                               >
                                 {isError ? "!" : vulns.length}
-                                <span className="inventory-unit"> {t("CVEs", "CVEs")}</span>
+                                <span className="inventory-unit"> {vulns.length === 1 && !isError ? "CVE" : "CVEs"}</span>
                               </span>
                             )}
                             {signals.lastActivity !== null && (

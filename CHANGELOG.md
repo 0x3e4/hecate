@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Inventory → Products on a phone**: each product reads top to bottom again: the name on its own line, then version, worst severity and CVE count, the end-of-life status and the environment, with **DQL**, edit, duplicate and delete at the end. Before, the actions squeezed in beside the name and pushed the version and severity next to them. A product with one CVE says *1 CVE*.
 - **A product's notes and owner can be removed again**: emptying **Notes** or **Owner** in the product dialog and saving kept the old text, because an empty field arrived as "no change". An empty field now clears it; a request that leaves the field out still keeps it.
 
 ## [2.6.0-beta.1] - 2026-12-02

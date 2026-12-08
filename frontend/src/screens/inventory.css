@@ -140,6 +140,19 @@ textarea.inventory-input { resize: vertical; }
   .inventory-table .inventory-cell-severity:empty, .inventory-table .inventory-cell-eol:empty { display: none; }
   .inventory-table .inventory-cell-eol { flex-basis: 100%; }
   .inventory-unit { display: inline; }
+  /* Everything under the name lines up with the name's text, not with its chevron. */
+  .inventory-table .inventory-item-row { padding-inline-start: var(--inventory-indent); }
+  .inventory-item-row > .inventory-cell-name { margin-inline-start: calc(-1 * var(--inventory-indent)); }
+  .inventory-item-row > .inventory-cell-cves { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs) var(--space-sm); }
+}
+.inventory-table { --inventory-indent: calc(1rem + var(--space-2xs)); }
+
+/* Phone: the name takes its own line and the actions move to the end of the item, after the facts. */
+@container (max-width: 36rem) {
+  .inventory-item-row > .inventory-cell-name { flex-basis: calc(100% + var(--inventory-indent)); }
+  .inventory-item-row > .inventory-cell-actions { order: 1; flex-basis: 100%; margin-top: var(--space-2xs); }
+  .inventory-item-row .inventory-actions { justify-content: flex-start; }
+  .inventory-eol-row dt { flex-basis: 8.5rem; }
 }
 
 @media (max-width: 40rem) {
