@@ -337,6 +337,22 @@ def resolve_sbom_import_target(
     return target_name, target_id or sbom_import_target_id(target_name)
 
 
+
+def scans_past_history(scans: list[dict[str, Any]], keep: int) -> list[str]:
+    """Ids of one target's finished scans (newest first) that come after its newest ``keep`` completed ones.
+
+    Failed or cancelled scans newer than those stay too, and so does every scan marked as a release.
+    """
+    completed = 0
+    old: list[str] = []
+    for scan in scans:
+        if completed >= keep and not scan.get("release"):
+            old.append(str(scan["_id"]))
+        if scan.get("status") == "completed":
+            completed += 1
+    return old
+
+
 class ScanService:
     def __init__(
         self,
@@ -2057,6 +2073,28 @@ class ScanService:
                     deleted += 1
             except Exception:
                 log.warning("scan_service.check_purge_failed", scan_id=scan_id, exc_info=True)
+        return deleted
+
+    async def purge_scan_history(self, keep: int | None = None, limit: int = 1000) -> int:
+        """Delete the scans past the newest ``keep`` completed ones of each target (at most ``limit``).
+
+        ``keep`` defaults to SCA_SCAN_HISTORY_KEEP; 0 keeps every scan. Release scans stay.
+        """
+        keep = settings.sca_scan_history_keep if keep is None else keep
+        if keep <= 0:
+            return 0
+        scan_ids: list[str] = []
+        for target in await self.scan_repo.list_scan_history(keep):
+            scan_ids.extend(scans_past_history(target["scans"], keep))
+            if len(scan_ids) >= limit:
+                break
+        deleted = 0
+        for scan_id in scan_ids[:limit]:
+            try:
+                if await self.delete_scan(scan_id):
+                    deleted += 1
+            except Exception:
+                log.warning("scan_service.history_purge_failed", scan_id=scan_id, exc_info=True)
         return deleted
 
     async def delete_scan(self, scan_id: str) -> bool:

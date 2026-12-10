@@ -15,6 +15,8 @@ generated from it on every semver tag. The format follows
 
 ### Added
 
+- `SCA_SCAN_HISTORY_KEEP`: keep only the newest N completed scans per target. Older scans are deleted hourly with their findings and SBOM; release scans stay. Off by default.
+
 ### Changed
 
 ### Fixed

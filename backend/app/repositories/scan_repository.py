@@ -162,6 +162,24 @@ class ScanRepository:
             log.warning("scan_repository.get_latest_completed_scan_ids_failed", error=str(exc))
             return []
 
+    async def list_scan_history(self, keep: int) -> list[dict[str, Any]]:
+        """Targets with more than ``keep`` finished scans, each with its finished scans newest first.
+
+        A scan carries ``_id``, ``status`` and ``release`` (only when marked). Checks and
+        pending or running scans are left out.
+        """
+        pipeline: list[dict[str, Any]] = [
+            {"$match": {"target_id": not_check_target(), "status": {"$nin": ["pending", "running"]}}},
+            {"$sort": {"target_id": 1, "created_at": -1}},
+            {"$group": {"_id": "$target_id", "scans": {"$push": {"_id": "$_id", "status": "$status", "release": "$release"}}}},
+            {"$match": {f"scans.{keep}": {"$exists": True}}},
+        ]
+        try:
+            return [doc async for doc in self.collection.aggregate(pipeline, allowDiskUse=True)]
+        except PyMongoError as exc:
+            log.warning("scan_repository.list_scan_history_failed", error=str(exc))
+            return []
+
     async def get_latest_by_target(self, target_id: str) -> dict[str, Any] | None:
         try:
             cursor = (

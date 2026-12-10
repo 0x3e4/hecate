@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `SCA_SCAN_HISTORY_KEEP`: keep only the newest N completed scans per target. Older scans are deleted hourly with their findings and SBOM; release scans stay. Off by default.
+
 ### Changed
 
 ### Fixed

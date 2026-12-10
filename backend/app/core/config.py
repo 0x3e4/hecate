@@ -303,6 +303,9 @@ class Settings(BaseSettings):
     # Checks (scans without a target, see app/services/scan_checks.py) are
     # deleted this many days after they were submitted. At least 1.
     sca_check_retention_days: int = 7
+    # Scan history per target: keep the newest N completed scans and delete older ones with their
+    # findings and SBOM, hourly. Scans marked as a release are always kept. 0 = keep every scan.
+    sca_scan_history_keep: int = Field(default=0, ge=0, le=10000)
     # VEX sources: URLs a target owner attaches to a scan target, fetched and
     # applied after every scan. Public https hosts only unless allowed here.
     sca_vex_source_timeout_seconds: int = 20

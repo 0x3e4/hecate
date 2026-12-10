@@ -39,6 +39,13 @@ new password or remove the protection with the current one. The first password i
 The **Scans** tab lists every run, newest first, and filters by target and by status (pending,
 running, completed, failed, cancelled), so failed or cancelled runs are one click away.
 
+Hecate keeps every scan of a target unless you limit the history. With `SCA_SCAN_HISTORY_KEEP=N`, an
+hourly job keeps the newest N completed scans of each target and deletes older ones with their
+findings and SBOM (failed or cancelled runs newer than those stay too). A scan marked as a release is
+never deleted. This matters for targets that get a new scan often, such as SBOMs pushed by an agent
+on every change: each scan stores all its findings again, and the history grows without bound. The
+default `0` keeps every scan.
+
 A scan that can no longer finish is cancelled on its own. Scans run inside the backend process, so
 a scan that was queued or running when Hecate restarted is cancelled at startup, and every five
 minutes a watchdog cancels a scan that lost its task or ran past its maximum runtime
