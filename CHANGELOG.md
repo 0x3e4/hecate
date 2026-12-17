@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **EPSS in search results** ([#5](https://github.com/0x3e4/hecate/issues/5)): the vulnerability list, its keyword search and `POST /vulnerabilities/search` showed `EPSS n/a` for every CVE while the detail page had the score. The search read the score under a key the index does not use; nothing has to be reindexed.
+
 ## [2.6.0] - 2026-12-08
 
 ### Added
