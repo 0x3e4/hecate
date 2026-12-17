@@ -166,6 +166,9 @@ export const ScansPage = () => {
     "hecate.scan.groupCollapsed",
     {},
   );
+  // Retired targets (a target sync no longer listed them) stay out unless asked for.
+  const [showRetired, setShowRetired] = usePersistentState<boolean>("hecate.scan.showRetired", false);
+  const [retiredHidden, setRetiredHidden] = useState(0);
   const [scans, setScans] = useState<Scan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -281,7 +284,7 @@ export const ScansPage = () => {
 
   useEffect(() => {
     loadData();
-  }, [tab, scanFilterTargetId, scanFilterStatus, scanOffset]);
+  }, [tab, scanFilterTargetId, scanFilterStatus, scanOffset, showRetired]);
 
   // Load unfiltered badge counts once on mount so tab labels are correct
   // regardless of which tab the user lands on.
@@ -310,11 +313,12 @@ export const ScansPage = () => {
     try {
       if (tab === "targets") {
         const [targetsRes, scansRes, badgeCounts] = await Promise.all([
-          fetchAllScanTargets(),
+          fetchAllScanTargets(showRetired ? { retired: true } : undefined),
           fetchScans({ limit: 1 }),
           fetchBadgeCounts().catch(() => ({ findings: 0, sbom: 0, licenses: 0, alerts: 0 })),
         ]);
         setTargets(targetsRes.items);
+        setRetiredHidden(targetsRes.retiredHidden ?? 0);
         setScanTotal(scansRes.total);
         setFindingsBadgeTotal(badgeCounts.findings);
         setSbomBadgeTotal(badgeCounts.sbom);
@@ -491,7 +495,7 @@ export const ScansPage = () => {
             setScans(res.items);
             setScanTotal(res.total);
           } else if (tab === "targets") {
-            const res = await fetchAllScanTargets();
+            const res = await fetchAllScanTargets(showRetired ? { retired: true } : undefined);
             setTargets(res.items);
           } else if (tab === "scanner") {
             // Refetch targets in parallel so the auto-scan diagnostics table
@@ -690,6 +694,7 @@ export const ScansPage = () => {
   // other tabs keep them (filters, findings), the Targets tab lists what Hecate scans.
   const scanTargets = targets.filter(tgt => !tgt.systemId);
   const systemTargetCount = targets.length - scanTargets.length;
+  const retiredShown = showRetired ? scanTargets.filter(tgt => tgt.retiredAt).length : 0;
   const visibleTargets = targetQuery
     ? scanTargets.filter(tgt =>
         [tgt.name, tgt.id, tgt.repositoryUrl, tgt.registry, tgt.group]
@@ -773,6 +778,13 @@ export const ScansPage = () => {
               )}
               <Link to="/inventory" state={{ tab: "systems" }}>{t("Inventory → Systems", "Inventar → Systeme")}</Link>
             </p>
+          )}
+          {(retiredHidden > 0 || showRetired) && (
+            <label className="scans-retired-toggle">
+              <input type="checkbox" checked={showRetired} onChange={e => setShowRetired(e.target.checked)} />
+              {t("Show retired", "Stillgelegte anzeigen")} ({(showRetired ? retiredShown : retiredHidden).toLocaleString()})
+              <DocsLink path="sca/hosts/#targets-that-are-gone" className="scans-retired-docs">{t("How targets retire", "Wie Ziele stillgelegt werden")}</DocsLink>
+            </label>
           )}
           {!loading && scanTargets.length === 0 && (
             <EmptyState title={t("No scan targets registered yet.", "Noch keine Scan-Ziele registriert.")} />
@@ -2357,7 +2369,10 @@ const TargetRow = ({ target, depth = 0, colSpan, groupSuggestions = [], onDelete
 
   return (
     <>
-      <tr className="scans-target-row" style={depth ? ({ "--tree-depth": depth } as CSSProperties) : undefined}>
+      <tr
+        className={`scans-target-row${target.retiredAt ? " is-retired" : ""}`}
+        style={depth ? ({ "--tree-depth": depth } as CSSProperties) : undefined}
+      >
         <td className="scans-cell-target">
           <div className="scans-target-title">
             <Link to={`/scans/targets/${encodeURIComponent(target.id)}`} className="row-link scans-target-name">
@@ -2374,6 +2389,11 @@ const TargetRow = ({ target, depth = 0, colSpan, groupSuggestions = [], onDelete
               </IconButton>
             )}
             <TargetClassChips kind={target.kind} exposure={target.exposure} />
+            {target.retiredAt && (
+              <span className="chip" title={t(`Retired ${formatDateTime(target.retiredAt)}`, `Stillgelegt ${formatDateTime(target.retiredAt)}`)}>
+                {t("Retired", "Stillgelegt")}
+              </span>
+            )}
             {isRunning && <ScanningBadge status={target.runningScanStatus} />}
           </div>
           <div className="scans-sub scans-target-meta">

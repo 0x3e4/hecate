@@ -73,6 +73,9 @@ class ScanFindingRepository:
         database = await get_database()
         collection = database[settings.mongo_scan_findings_collection]
         await collection.create_index("scan_id")
+        # The alerts, SAST and secret lists of the latest scans, and the coverage
+        # map's non-vulnerability findings, read one package type of many scans.
+        await collection.create_index([("scan_id", 1), ("package_type", 1)])
         await collection.create_index("target_id")
         await collection.create_index("vulnerability_id")
         await collection.create_index("severity")

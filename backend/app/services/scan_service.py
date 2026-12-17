@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import os
 import re
 import time
+from collections import OrderedDict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -13,6 +15,7 @@ from urllib.parse import unquote, urlparse
 import httpx
 import structlog
 from bson import ObjectId
+from pymongo.errors import PyMongoError
 
 from app.core.config import settings
 from app.models.scan import (
@@ -24,6 +27,13 @@ from app.models.scan import (
 )
 from app.repositories.ingestion_log_repository import IngestionLogRepository
 from app.repositories.scan_finding_repository import ScanFindingRepository
+from app.repositories.scan_finding_rollup_repository import (
+    FINDING_PROJECTION,
+    NON_VULN_TYPES,
+    ROLLUP_VERSION,
+    ScanFindingRollupRepository,
+    rollup_rows,
+)
 from app.repositories.scan_layer_repository import ScanLayerRepository
 from app.repositories.scan_repository import ScanRepository
 from app.repositories.scan_sbom_repository import ScanSbomRepository
@@ -162,6 +172,63 @@ class CoverageState:
 _coverage_state: CoverageState | None = None
 _coverage_state_at: float = 0.0
 _coverage_lock = asyncio.Lock()
+
+
+def invalidate_coverage_state() -> None:
+    """Drop the cached coverage maps, e.g. after targets were retired or brought back."""
+    global _coverage_state, _coverage_state_at
+    _coverage_state, _coverage_state_at = None, 0.0
+
+
+# The findings rollup (scan_finding_rollup_repository.py). Its generation counts
+# every change of the "current" findings in this process; the consolidated
+# list and the badge counts cache their answers per (generation, latest scan
+# ids, parameters), so a page that is opened again costs nothing until a scan
+# completes, a target is retired or a scan is deleted.
+CONSOLIDATED_CACHE_SECONDS = 300
+CONSOLIDATED_CACHE_ENTRIES = 64
+# Latest scans without rollup rows that one read fills in before answering;
+# past that a background backfill runs and the read takes the old path.
+ROLLUP_LAZY_LIMIT = 25
+_rollup_generation = 0
+_rollup_locks: dict[str, asyncio.Lock] = {}
+_rollup_backfill_task: asyncio.Task[Any] | None = None
+_consolidated_cache: OrderedDict[tuple[Any, ...], tuple[float, Any]] = OrderedDict()
+
+
+def invalidate_consolidated_cache() -> None:
+    """Findings of a latest scan changed outside a scan run (the MAL-* watcher)."""
+    _bump_rollup_generation()
+
+
+def _bump_rollup_generation() -> None:
+    global _rollup_generation
+    _rollup_generation += 1
+    _consolidated_cache.clear()
+
+
+def _cache_key(scan_ids: list[str], *parts: Any) -> tuple[Any, ...]:
+    digest = hashlib.sha256("\n".join(sorted(scan_ids)).encode()).hexdigest()
+    return (_rollup_generation, digest, *parts)
+
+
+def _cache_get(key: tuple[Any, ...]) -> Any:
+    hit = _consolidated_cache.get(key)
+    if hit is None:
+        return None
+    at, value = hit
+    if time.monotonic() - at > CONSOLIDATED_CACHE_SECONDS:
+        _consolidated_cache.pop(key, None)
+        return None
+    _consolidated_cache.move_to_end(key)
+    return value
+
+
+def _cache_put(key: tuple[Any, ...], value: Any) -> None:
+    _consolidated_cache[key] = (time.monotonic(), value)
+    _consolidated_cache.move_to_end(key)
+    while len(_consolidated_cache) > CONSOLIDATED_CACHE_ENTRIES:
+        _consolidated_cache.popitem(last=False)
 
 
 # Target ids are URLs stored verbatim as the Mongo _id, so a pasted detail-page
@@ -354,6 +421,9 @@ def scans_past_history(scans: list[dict[str, Any]], keep: int) -> list[str]:
 
 
 class ScanService:
+    # Tests that build the service without __init__ get no rollup.
+    rollup_repo: ScanFindingRollupRepository | None = None
+
     def __init__(
         self,
         target_repo: ScanTargetRepository,
@@ -362,8 +432,11 @@ class ScanService:
         sbom_repo: ScanSbomRepository,
         layer_repo: ScanLayerRepository,
         audit_service: AuditService,
+        rollup_repo: ScanFindingRollupRepository | None = None,
     ) -> None:
         self.target_repo = target_repo
+        # None (tests): no rollup, the consolidated reads take the scan_findings path.
+        self.rollup_repo = rollup_repo
         self.scan_repo = scan_repo
         self.finding_repo = finding_repo
         self.sbom_repo = sbom_repo
@@ -1032,6 +1105,7 @@ class ScanService:
                 self._schedule_system_report_notification(system_id, scan_id_val, previous_scan_id)
             if not no_external_lookups:
                 self._schedule_release_info(scan_id_val)
+            await self.refresh_findings_rollup(target_id, scan_id_val)
 
         return {
             "scan_id": scan_id_val,
@@ -1632,6 +1706,8 @@ class ScanService:
                 latest_scan_id=scan_id,
                 has_running_scan=False,
             )
+            if not is_check_target(target_id):
+                await self.refresh_findings_rollup(target_id, scan_id)
         else:
             await self._clear_running_state(target_id, scan_id)
 
@@ -1925,12 +2001,14 @@ class ScanService:
         limit: int = 50,
         offset: int = 0,
         include_systems: bool = True,
+        retired: bool | None = False,
     ) -> tuple[int, list[dict[str, Any]]]:
-        """Targets, newest first. ``include_systems=False`` leaves out the ones an inventory system holds."""
+        """Targets, newest first. ``include_systems=False`` leaves out the ones an inventory system holds;
+        ``retired``: False leaves retired targets out, True lists only them, None both."""
         links = await self._system_links()
         total, items = await self.target_repo.list_targets(
             type_filter=type_filter, group_filter=group_filter, limit=limit, offset=offset,
-            exclude_ids=None if include_systems else list(links),
+            exclude_ids=None if include_systems else list(links), retired=retired,
         )
         for item in items:
             item["system_id"] = links.get(str(item.get("target_id") or item.get("_id") or ""))
@@ -2031,6 +2109,9 @@ class ScanService:
         deleted) target_id. Safe to call more than once for the same target_id."""
         start = time.monotonic()
         try:
+            if self.rollup_repo is not None:
+                await self.rollup_repo.delete_by_target(target_id)
+                _bump_rollup_generation()
             findings, sbom, scans, layers = await asyncio.gather(
                 self.finding_repo.delete_by_target(target_id),
                 self.sbom_repo.delete_by_target(target_id),
@@ -2107,6 +2188,9 @@ class ScanService:
         await self.sbom_repo.delete_by_scan(scan_id)
         await self.layer_repo.delete_by_scan(scan_id)
         deleted = await self.scan_repo.delete(scan_id)
+        if self.rollup_repo is not None:
+            await self.rollup_repo.delete_by_scan(scan_id)
+            _bump_rollup_generation()
 
         # Decrement the target's scan count and refresh denormalized state
         if deleted and target_id and not is_check_target(target_id):
@@ -2415,10 +2499,146 @@ class ScanService:
         scan_ids = await self.scan_repo.get_latest_completed_scan_ids(target_id=target_id)
         if not scan_ids:
             return 0, []
-        return await self.finding_repo.list_across_scans_consolidated(
-            scan_ids, search=search, severity=severity,
-            sort_by=sort_by, sort_order=sort_order, limit=limit, offset=offset,
+        params = {
+            "search": search, "severity": severity, "sort_by": sort_by,
+            "sort_order": sort_order, "limit": limit, "offset": offset,
+        }
+        if await self._rollup_ready(scan_ids):
+            key = _cache_key(scan_ids, "findings", tuple(sorted(params.items())))
+            cached = _cache_get(key)
+            if cached is not None:
+                return cached
+            try:
+                result = await self.rollup_repo.list_consolidated(scan_ids, **params)
+            except PyMongoError as exc:
+                log.warning("scan_service.rollup_findings_failed", error=str(exc))
+            else:
+                _cache_put(key, result)
+                return result
+        return await self.finding_repo.list_across_scans_consolidated(scan_ids, **params)
+
+    # --- Findings rollup (scan_findings_current) ---
+
+    async def refresh_findings_rollup(self, target_id: str, scan_id: str) -> None:
+        """The target's rollup rows become those of ``scan_id``, its latest completed scan.
+
+        Stamps the scan (``findings_rollup``) and takes the stamp off the
+        target's other scans, so a stamp always means "these rows are in".
+        Fail-soft: without rows the next read fills them in or takes the old path.
+        """
+        if self.rollup_repo is None:
+            return
+        lock = _rollup_locks.setdefault(target_id, asyncio.Lock())
+        try:
+            async with lock:
+                findings = [
+                    f async for f in self.finding_repo.collection.find(
+                        {"scan_id": scan_id, "package_type": {"$nin": list(NON_VULN_TYPES)}}, FINDING_PROJECTION,
+                    )
+                ]
+                await self.rollup_repo.replace_target(target_id, rollup_rows(findings, target_id, scan_id))
+                oid = ObjectId(scan_id)
+                await self.scan_repo.collection.update_many(
+                    {"target_id": target_id, "_id": {"$ne": oid}, "findings_rollup": {"$exists": True}},
+                    {"$unset": {"findings_rollup": ""}},
+                )
+                await self.scan_repo.collection.update_one({"_id": oid}, {"$set": {"findings_rollup": ROLLUP_VERSION}})
+        except Exception:  # noqa: BLE001 - the rollup is a cache of scan_findings
+            log.warning("scan_service.rollup_refresh_failed", target_id=target_id, scan_id=scan_id, exc_info=True)
+        finally:
+            _bump_rollup_generation()
+
+    async def _unrolled_scans(self, scan_ids: list[str]) -> list[dict[str, Any]]:
+        """The scans among ``scan_ids`` whose rollup rows are not (or not in this version) there."""
+        object_ids = [ObjectId(s) for s in scan_ids if ObjectId.is_valid(s)]
+        cursor = self.scan_repo.collection.find(
+            {"_id": {"$in": object_ids}, "findings_rollup": {"$ne": ROLLUP_VERSION}},
+            {"target_id": 1},
         )
+        return [doc async for doc in cursor]
+
+    async def _rollup_ready(self, scan_ids: list[str]) -> bool:
+        """Whether the rollup holds every one of these scans, filling in a few if not."""
+        if self.rollup_repo is None or not scan_ids:
+            return False
+        try:
+            missing = await self._unrolled_scans(scan_ids)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("scan_service.rollup_check_failed", error=str(exc))
+            return False
+        if not missing:
+            return True
+        if len(missing) > ROLLUP_LAZY_LIMIT:
+            self.start_rollup_backfill()
+            return False
+        for doc in missing:
+            await self.refresh_findings_rollup(str(doc.get("target_id") or ""), str(doc["_id"]))
+        return True
+
+    def start_rollup_backfill(self) -> None:
+        """Fill the rollup for every latest scan without rows, once, in the background."""
+        global _rollup_backfill_task
+        if self.rollup_repo is None or (_rollup_backfill_task is not None and not _rollup_backfill_task.done()):
+            return
+        _rollup_backfill_task = asyncio.create_task(self.backfill_findings_rollup())
+
+    async def backfill_findings_rollup(self) -> int:
+        """Rollup rows for every target's latest completed scan that has none. Returns how many."""
+        if self.rollup_repo is None:
+            return 0
+        start = time.monotonic()
+        try:
+            missing = await self._unrolled_scans(await self.scan_repo.get_latest_completed_scan_ids())
+        except Exception as exc:  # noqa: BLE001
+            log.warning("scan_service.rollup_backfill_failed", error=str(exc))
+            return 0
+        for doc in missing:
+            await self.refresh_findings_rollup(str(doc.get("target_id") or ""), str(doc["_id"]))
+        if missing:
+            log.info(
+                "scan_service.rollup_backfilled", scans=len(missing), duration_s=round(time.monotonic() - start, 1),
+            )
+        return len(missing)
+
+    async def _coverage_finding_pairs(self, scan_ids: list[str]) -> list[tuple[str, str]]:
+        """``(vulnerability_id, scan_id)`` of every finding with an id in these scans.
+
+        Package vulnerabilities come from the rollup when it holds every scan;
+        the other kinds (malicious indicators, SAST, secrets, compliance) are
+        few and read through the (scan_id, package_type) index.
+        """
+        if await self._rollup_ready(scan_ids):
+            pairs = await self.rollup_repo.vulnerability_scan_pairs(scan_ids)
+            query: dict[str, Any] = {
+                "scan_id": {"$in": scan_ids},
+                "package_type": {"$in": list(NON_VULN_TYPES)},
+                "vulnerability_id": {"$ne": None},
+            }
+        else:
+            pairs = []
+            query = {"scan_id": {"$in": scan_ids}, "vulnerability_id": {"$ne": None}}
+        async for f in self.finding_repo.collection.find(query, {"vulnerability_id": 1, "scan_id": 1}):
+            vid, sid = f.get("vulnerability_id"), f.get("scan_id")
+            if isinstance(vid, str) and vid and isinstance(sid, str):
+                pairs.append((vid, sid))
+        return pairs
+
+    def current_views_changed(self) -> None:
+        """Targets were retired or brought back: drop what caches the current scans."""
+        from app.services.stack_index import invalidate_stack_index
+
+        invalidate_coverage_state()
+        invalidate_stack_index()
+        _bump_rollup_generation()
+
+    async def set_target_retired(self, target_id: str, retired: bool) -> bool:
+        """Retire a target by hand or bring it back. False when nothing changed."""
+        changed = await self.target_repo.set_retired(
+            [target_id], datetime.now(UTC) if retired else None, "manual" if retired else None,
+        )
+        if changed:
+            self.current_views_changed()
+        return bool(changed)
 
     async def get_latest_completed_scan_ids(
         self, target_id: str | None = None
@@ -2471,14 +2691,8 @@ class ScanService:
             log.warning("scan_service.coverage_created_lookup_failed", error=str(exc))
 
         try:
-            async for f in self.finding_repo.collection.find(
-                {"scan_id": {"$in": scan_ids}, "vulnerability_id": {"$ne": None}},
-                {"vulnerability_id": 1, "scan_id": 1},
-            ):
-                vid = f.get("vulnerability_id")
-                sid = f.get("scan_id")
-                if isinstance(vid, str) and vid and isinstance(sid, str):
-                    state.cve_scan[vid] = state.newer(state.cve_scan.get(vid), sid)
+            for vid, sid in await self._coverage_finding_pairs(scan_ids):
+                state.cve_scan[vid] = state.newer(state.cve_scan.get(vid), sid)
         except Exception as exc:  # noqa: BLE001
             log.warning("scan_service.coverage_findings_failed", error=str(exc))
 
@@ -2663,8 +2877,25 @@ class ScanService:
         scan_ids = await self.scan_repo.get_latest_completed_scan_ids()
         if not scan_ids:
             return {"findings": 0, "sbom": 0, "licenses": 0, "alerts": 0}
+        key = _cache_key(scan_ids, "badges")
+        cached = _cache_get(key)
+        if cached is not None:
+            return dict(cached)
+        counts = await self._badge_counts(scan_ids, split_spdx_expression)
+        _cache_put(key, dict(counts))
+        return counts
+
+    async def _findings_count(self, scan_ids: list[str]) -> int:
+        if await self._rollup_ready(scan_ids):
+            try:
+                return await self.rollup_repo.count_consolidated(scan_ids)
+            except PyMongoError as exc:
+                log.warning("scan_service.rollup_count_failed", error=str(exc))
+        return await self.finding_repo.count_consolidated(scan_ids)
+
+    async def _badge_counts(self, scan_ids: list[str], split_spdx_expression: Any) -> dict[str, int]:
         findings_count, sbom_count, raw_licenses, alerts_count = await asyncio.gather(
-            self.finding_repo.count_consolidated(scan_ids),
+            self._findings_count(scan_ids),
             self.sbom_repo.count_consolidated(scan_ids),
             self.sbom_repo.list_distinct_raw_licenses(scan_ids),
             self.finding_repo.count_alerts_consolidated(scan_ids),
@@ -4204,4 +4435,5 @@ async def get_scan_service() -> ScanService:
     layer_repo = await ScanLayerRepository.create()
     log_repo = await IngestionLogRepository.create()
     audit_service = AuditService(log_repo)
-    return ScanService(target_repo, scan_repo, finding_repo, sbom_repo, layer_repo, audit_service)
+    rollup_repo = await ScanFindingRollupRepository.create()
+    return ScanService(target_repo, scan_repo, finding_repo, sbom_repo, layer_repo, audit_service, rollup_repo)

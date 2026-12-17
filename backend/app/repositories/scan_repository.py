@@ -147,10 +147,16 @@ class ScanRepository:
             return 0, []
 
     async def get_latest_completed_scan_ids(self, target_id: str | None = None) -> list[str]:
-        """Return the latest completed scan _id for each target via aggregation."""
+        """Return the latest completed scan _id for each target via aggregation.
+
+        Without a target: every target's except checks and retired targets, so
+        the consolidated lists, coverage, alerts and VEX rules only see what
+        still runs. A target asked for by id answers even when retired.
+        """
         try:
+            target_cond: Any = target_id or {**not_check_target(), "$nin": await self._retired_target_ids()}
             pipeline: list[dict[str, Any]] = [
-                {"$match": {"status": "completed", "target_id": target_id if target_id else not_check_target()}},
+                {"$match": {"status": "completed", "target_id": target_cond}},
                 {"$sort": {"created_at": -1}},
                 {"$group": {"_id": "$target_id", "scan_id": {"$first": "$_id"}}},
             ]
@@ -160,6 +166,16 @@ class ScanRepository:
             return ids
         except PyMongoError as exc:
             log.warning("scan_repository.get_latest_completed_scan_ids_failed", error=str(exc))
+            return []
+
+    async def _retired_target_ids(self) -> list[str]:
+        """Retired target ids, read from the targets collection next to this one."""
+        try:
+            targets = self.collection.database[settings.mongo_scan_targets_collection]
+            cursor = targets.find({"retired_at": {"$ne": None}}, projection={"_id": 1})
+            return [str(doc["_id"]) async for doc in cursor]
+        except Exception as exc:  # noqa: BLE001 - no retired targets is the safe reading
+            log.warning("scan_repository.retired_targets_lookup_failed", error=str(exc))
             return []
 
     async def list_scan_history(self, keep: int) -> list[dict[str, Any]]:

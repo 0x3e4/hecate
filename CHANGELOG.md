@@ -10,14 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `SCA_SCAN_HISTORY_KEEP`: keep only the newest N completed scans per target. Older scans are deleted hourly with their findings and SBOM; release scans stay. Off by default.
+- **Scan history retention** ([#4](https://github.com/0x3e4/hecate/issues/4)): `SCA_SCAN_HISTORY_KEEP=N` keeps the newest N completed scans per target; older ones are deleted hourly with their findings and SBOM. Release scans stay, and so do failed or cancelled runs newer than the kept ones. Off by default (`0` keeps every scan). Pushed SBOMs store all their findings again on every change, so their history grew without bound.
+- **Retired targets** ([#4](https://github.com/0x3e4/hecate/issues/4)): `POST /api/v1/scans/targets/sync` takes a prefix and every SBOM-import target id the source still runs under it (`{"prefix": "k8s:prod-eu/", "targetIds": [...]}`). Targets under the prefix that the list leaves out are retired: their history stays, but their latest scan leaves the consolidated Findings, SBOM and Security Alerts tabs, the badge counts, the dashboard, the advisories and the VEX rules. Listed retired targets come back, and so does any retired target on its next push. It takes the pushes' `sbom:import` token (limited by its target patterns) or an editor; `dryRun` reports the counts, and retiring more than half of the prefix's active targets needs `force` (else `409`). SCA → Targets hides retired targets behind **Show retired**; the target page shows **Retire** / **Bring back**. Audited as `scan_targets_synced`.
 
 ### Changed
+
+- **Consolidated findings read a slim rollup** ([#4](https://github.com/0x3e4/hecate/issues/4)): the Findings tab across all targets, its badge and the dashboard coverage grouped every full finding document of every target's latest scan on each request (20 to 145 s with ~3,000 pushed targets). A new collection, `scan_findings_current`, holds one ~150-byte row per target, vulnerability, package and version of the latest completed scan, rebuilt when a scan completes or an SBOM is imported; existing scans are filled in at startup. Answers are cached until the next scan, retirement or deletion. A new `(scan_id, package_type)` index on `scan_findings` serves the alert lists; MongoDB builds it on the first start, which takes a while on a large collection.
 
 ### Fixed
 
 - **EPSS in search results** ([#5](https://github.com/0x3e4/hecate/issues/5)): the vulnerability list, its keyword search and `POST /vulnerabilities/search` showed `EPSS n/a` for every CVE while the detail page had the score. The search read the score under a key the index does not use; nothing has to be reindexed.
-- **Targets tab: all targets.** The tab and the target filters of the other tabs read every target page by page. Before, they showed only the first 100, so with many SBOM imports most targets were missing.
+- **Targets tab: all targets** ([#4](https://github.com/0x3e4/hecate/issues/4)). The tab and the target filters of the other tabs read every target page by page. Before, they showed only the first 100, so with many SBOM imports most targets were missing.
 
 ## [2.6.0] - 2026-12-08
 

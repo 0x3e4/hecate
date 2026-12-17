@@ -298,7 +298,7 @@ overdue without aborting them.
 
 ### Persistence
 
-#### MongoDB (34 collections)
+#### MongoDB (35 collections)
 
 | Collection | Description |
 | --- | --- |
@@ -315,9 +315,10 @@ overdue without aborting them.
 | `ingestion_state` | Sync-job status (Running / Completed / Failed) |
 | `ingestion_logs` | Detailed job logs with metadata |
 | `saved_searches` | Saved queries |
-| `scan_targets` | Scan targets (container images, source repos) |
+| `scan_targets` | Scan targets (container images, source repos, SBOM imports); `retired_at` marks one its source no longer lists |
 | `scans` | Scan runs with status and summary |
 | `scan_findings` | Vulnerability findings from SCA scans |
+| `scan_findings_current` | One slim row per target, vulnerability, package and version of every target's latest completed scan, rebuilt when the scan completes; the consolidated findings list and its counts read it instead of the full findings |
 | `scan_sbom_components` | SBOM components from SCA scans |
 | `scan_layer_analysis` | Image-layer analysis from Dive scans |
 | `notification_rules` | Notification rules (event, watch, DQL, scan, inventory, sca_malware_alert, system) |

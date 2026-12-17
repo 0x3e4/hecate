@@ -64,6 +64,9 @@ class Settings(BaseSettings):
     mongo_scan_targets_collection: str = "scan_targets"
     mongo_scans_collection: str = "scans"
     mongo_scan_findings_collection: str = "scan_findings"
+    # One slim row per (target, vulnerability, package, version) of each target's
+    # latest completed scan; the consolidated findings list reads it.
+    mongo_scan_findings_current_collection: str = "scan_findings_current"
     mongo_scan_sbom_collection: str = "scan_sbom_components"
     mongo_scan_layers_collection: str = "scan_layer_analysis"
     mongo_notification_rules_collection: str = "notification_rules"
@@ -306,6 +309,8 @@ class Settings(BaseSettings):
     # Scan history per target: keep the newest N completed scans and delete older ones with their
     # findings and SBOM, hourly. Scans marked as a release are always kept. 0 = keep every scan.
     sca_scan_history_keep: int = Field(default=0, ge=0, le=10000)
+    # Most target ids one POST /scans/targets/sync may list.
+    sca_target_sync_max_ids: int = 50000
     # VEX sources: URLs a target owner attaches to a scan target, fetched and
     # applied after every scan. Public https hosts only unless allowed here.
     sca_vex_source_timeout_seconds: int = 20

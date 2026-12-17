@@ -284,6 +284,15 @@ class ScanTargetResponse(BaseModel):
         default=None, alias="systemId", serialization_alias="systemId",
         description="The inventory system this target reports for (its SBOM or scanner report pushes)",
     )
+    retired_at: UtcDatetime | None = Field(
+        default=None, alias="retiredAt", serialization_alias="retiredAt",
+        description="When the target was retired (gone from its source); null = active. "
+        "A retired target's latest scan leaves the consolidated lists and the dashboard; its next scan brings it back",
+    )
+    retired_by: str | None = Field(
+        default=None, alias="retiredBy", serialization_alias="retiredBy",
+        description="The target sync prefix that retired it, or 'manual'",
+    )
 
     model_config = {"populate_by_name": True}
 
@@ -312,6 +321,54 @@ class ScanTargetUpdateRequest(BaseModel):
     exposure: TargetExposure | None = Field(
         default=None, description="internet or internal; null clears (unknown)",
     )
+    retired: bool | None = Field(
+        default=None,
+        description="true retires the target (its latest scan leaves the current views), false brings it back",
+    )
+
+    model_config = {"populate_by_name": True}
+
+
+class ScanTargetSyncRequest(BaseModel):
+    """POST /scans/targets/sync: the SBOM-import targets under ``prefix`` that still exist."""
+
+    prefix: str = Field(
+        min_length=1, max_length=500,
+        description="Only SBOM-import targets whose id starts with this are retired or brought back",
+    )
+    target_ids: list[str] = Field(
+        default_factory=list, alias="targetIds", serialization_alias="targetIds",
+        description="Every target id the source still runs under the prefix; the others are retired",
+    )
+    dry_run: bool = Field(
+        default=False, alias="dryRun", serialization_alias="dryRun", description="Report what would change, change nothing",
+    )
+    force: bool = Field(
+        default=False, description="Apply even when more than half of the prefix's active targets would be retired",
+    )
+
+    model_config = {"populate_by_name": True}
+
+
+class ScanTargetSyncResponse(BaseModel):
+    prefix: str
+    dry_run: bool = Field(alias="dryRun", serialization_alias="dryRun")
+    known: int = Field(description="SBOM-import targets under the prefix (that the caller may write)")
+    active: int = Field(description="Of those, not retired before this sync")
+    alive: int = Field(description="Listed and known")
+    unknown: int = Field(description="Listed ids no SBOM-import target under the prefix has (not created)")
+    retired: int = Field(description="Retired by this sync (or that would be, in a dry run)")
+    restored: int = Field(description="Retired targets the list named again, brought back")
+    too_destructive: bool = Field(
+        alias="tooDestructive", serialization_alias="tooDestructive",
+        description="More than half of the active targets would be retired: applying needs force",
+    )
+    retired_ids: list[str] = Field(
+        default_factory=list, alias="retiredIds", serialization_alias="retiredIds", description="At most 200",
+    )
+    restored_ids: list[str] = Field(
+        default_factory=list, alias="restoredIds", serialization_alias="restoredIds", description="At most 200",
+    )
 
     model_config = {"populate_by_name": True}
 
@@ -334,6 +391,10 @@ class ScanTargetListResponse(BaseModel):
     systems_hidden: int = Field(
         default=0, alias="systemsHidden", serialization_alias="systemsHidden",
         description="With systems=false: how many targets were left out because an inventory system holds them",
+    )
+    retired_hidden: int = Field(
+        default=0, alias="retiredHidden", serialization_alias="retiredHidden",
+        description="Without retired=true: how many retired targets were left out",
     )
 
     model_config = {"populate_by_name": True}

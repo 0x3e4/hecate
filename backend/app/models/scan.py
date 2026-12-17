@@ -56,6 +56,12 @@ class ScanTargetDocument(BaseModel):
     # internet reaches it (internet / internal). None = unknown.
     kind: str | None = Field(default=None, description="host, kubernetes-node, container or other")
     exposure: str | None = Field(default=None, description="internet or internal")
+    # Set when a target sync (POST /scans/targets/sync) no longer lists the
+    # target, or by hand. A retired target keeps its history but leaves every
+    # "current" view: its latest scan no longer counts. The target upsert does
+    # not keep it, so the next scan or push of the target brings it back.
+    retired_at: datetime | None = Field(default=None, description="When the target was retired; None = active")
+    retired_by: str | None = Field(default=None, description="The sync prefix or 'manual' that retired it")
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     last_scan_at: datetime | None = None

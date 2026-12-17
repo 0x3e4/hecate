@@ -327,6 +327,7 @@ scanner/
 - **Auto-scan** of registered targets with the scanner set chosen at first scan, change-detection via image digest / commit SHA, and a per-target diagnostics view (`POST /v1/scans/targets/{id}/check`).
 - **Target grouping** lets you combine repos and images of one application into a single roll-up section in the UI.
 - **SBOM generation** (CycloneDX 1.5 + SPDX 2.3 export) and **SBOM import** for EU CRA compliance.
+- **Pushed SBOMs at scale**: a cluster or fleet reports which of its targets still run (`POST /api/v1/scans/targets/sync`), and the gone ones are retired out of the current views with their history kept; `SCA_SCAN_HISTORY_KEEP` limits how many scans each target keeps.
 - **VEX support** (CycloneDX, OpenVEX) — inline editor, multi-select bulk updates, automatic carry-forward across scans, and **VEX sources**: URLs of a vendor's VEX documents per target, applied after every scan without overriding your own statuses.
 - **License compliance** with policy-based allow/deny/review evaluation after every scan.
 - **Provenance verification** across 8 ecosystems.

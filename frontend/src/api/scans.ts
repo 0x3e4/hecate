@@ -28,6 +28,8 @@ export const fetchScanTargets = async (params?: {
   offset?: number;
   /** false leaves out the targets inventory systems hold (hosts and nodes pushing SBOMs). */
   systems?: boolean;
+  /** true lists retired targets too. */
+  retired?: boolean;
 }): Promise<ScanTargetListResponse> => {
   const response = await api.get<ScanTargetListResponse>("/v1/scans/targets", { params });
   return response.data;
@@ -256,6 +258,8 @@ export const updateScanTarget = async (
     noExternalLookups?: boolean;
     kind?: string | null;
     exposure?: string | null;
+    /** true retires the target, false brings it back. */
+    retired?: boolean;
   }
 ): Promise<ScanTarget> => {
   const response = await api.patch<ScanTarget>(

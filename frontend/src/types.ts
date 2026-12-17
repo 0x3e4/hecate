@@ -984,6 +984,10 @@ export interface ScanTarget {
   exposure?: string | null;
   /** The inventory system this target reports for. */
   systemId?: string | null;
+  /** Set when a target sync no longer listed the target (or by hand); null = active. */
+  retiredAt?: string | null;
+  /** The sync prefix that retired it, or "manual". */
+  retiredBy?: string | null;
 }
 
 export interface VexSourceResult {
@@ -1011,6 +1015,8 @@ export interface ScanTargetListResponse {
   items: ScanTarget[];
   /** With systems=false: targets left out because an inventory system holds them. */
   systemsHidden?: number;
+  /** Without retired=true: retired targets left out. */
+  retiredHidden?: number;
 }
 
 export interface ScanTargetGroup {

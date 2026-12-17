@@ -46,6 +46,11 @@ never deleted. This matters for targets that get a new scan often, such as SBOMs
 on every change: each scan stores all its findings again, and the history grows without bound. The
 default `0` keeps every scan.
 
+A target whose source no longer runs it (a removed container, a decommissioned host) can be
+**retired**: by the pusher's [target sync](sca/hosts.md#targets-that-are-gone) or by hand on its page.
+It keeps its history, but its latest scan leaves the consolidated tabs, the badge counts and the
+dashboard; **Show retired** on the Targets tab lists it again, and its next scan brings it back.
+
 A scan that can no longer finish is cancelled on its own. Scans run inside the backend process, so
 a scan that was queued or running when Hecate restarted is cancelled at startup, and every five
 minutes a watchdog cancels a scan that lost its task or ran past its maximum runtime

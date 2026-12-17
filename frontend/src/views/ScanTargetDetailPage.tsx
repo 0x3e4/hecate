@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   LuArrowLeft,
   LuArrowRight,
+  LuArchive,
+  LuArchiveRestore,
   LuCopy,
   LuExternalLink,
   LuKeyRound,
@@ -23,6 +25,7 @@ import {
   fetchTargetSbomDiff,
   submitManualScan,
   triggerTargetCheck,
+  updateScanTarget,
 } from "../api/scans";
 import { SeverityBadges } from "../components/SeverityBadges";
 import { LoadingRegion, SkeletonBlock, SkeletonRows } from "../components/Skeleton";
@@ -383,6 +386,48 @@ export const ScanTargetDetailPage = () => {
     }
   };
 
+  // Retired: gone from its source (a target sync no longer listed it). Its
+  // history stays; its latest scan leaves the consolidated lists and the dashboard.
+  const handleRetired = async (retired: boolean) => {
+    if (!target) return;
+    setBusy("retire");
+    try {
+      setTarget(await updateScanTarget(target.id, { retired }));
+      showToast(
+        retired ? t("Target retired.", "Ziel stillgelegt.") : t("Target is active again.", "Ziel ist wieder aktiv."),
+        "success",
+      );
+    } catch {
+      showToast(t("Could not change the target.", "Das Ziel konnte nicht geändert werden."), "error");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const retireButton = target?.retiredAt ? (
+    <button
+      type="button"
+      className="btn-secondary"
+      disabled={busy === "retire"}
+      aria-busy={busy === "retire" || undefined}
+      onClick={() => void handleRetired(false)}
+    >
+      {busy === "retire" ? null : <LuArchiveRestore aria-hidden="true" />}
+      <BusyLabel busy={busy === "retire"}>{t("Bring back", "Reaktivieren")}</BusyLabel>
+    </button>
+  ) : isImport ? (
+    <button
+      type="button"
+      className="btn-secondary"
+      disabled={busy === "retire"}
+      aria-busy={busy === "retire" || undefined}
+      onClick={() => void handleRetired(true)}
+    >
+      {busy === "retire" ? null : <LuArchive aria-hidden="true" />}
+      <BusyLabel busy={busy === "retire"}>{t("Retire", "Stilllegen")}</BusyLabel>
+    </button>
+  ) : null;
+
   const handleDelete = async () => {
     if (!target) return;
     setBusy("delete");
@@ -505,6 +550,16 @@ export const ScanTargetDetailPage = () => {
                 <span className="chip scan-target-tone-info">{t("Scan running", "Scan läuft")}</span>
               )
             )}
+            {target.retiredAt && (
+              <span
+                className="chip"
+                title={target.retiredBy && target.retiredBy !== "manual"
+                  ? t(`Retired by the target sync for ${target.retiredBy}`, `Stillgelegt durch den Ziel-Abgleich für ${target.retiredBy}`)
+                  : undefined}
+              >
+                {t("Retired", "Stillgelegt")} {formatDateTime(target.retiredAt)}
+              </span>
+            )}
             <span className="chip">{typeLabel}</span>
             {target.group && <span className="chip">{t("App", "App")}: {target.group}</span>}
             {target.registry && <span className="chip">{target.registry}</span>}
@@ -559,6 +614,7 @@ export const ScanTargetDetailPage = () => {
                 </button>
               )}
               {renameButton}
+              {retireButton}
               <button
                 type="button"
                 className="btn-secondary scan-target-delete"
@@ -569,7 +625,12 @@ export const ScanTargetDetailPage = () => {
                 {t("Delete target", "Ziel löschen")}
               </button>
             </>
-            ) : renameButton}
+            ) : (
+              <>
+                {renameButton}
+                {retireButton}
+              </>
+            )}
           </>
         }
       />

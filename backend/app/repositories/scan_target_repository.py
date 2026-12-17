@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -25,6 +26,7 @@ class ScanTargetRepository:
         await collection.create_index("type")
         await collection.create_index("updated_at")
         await collection.create_index("group")
+        await collection.create_index("retired_at", sparse=True)
         return cls(collection)
 
     async def upsert(self, target: ScanTargetDocument) -> str:
@@ -128,8 +130,12 @@ class ScanTargetRepository:
         limit: int = 50,
         offset: int = 0,
         exclude_ids: list[str] | None = None,
+        retired: bool | None = False,
     ) -> tuple[int, list[dict[str, Any]]]:
+        """``retired``: False leaves retired targets out, True lists only them, None both."""
         query: dict[str, Any] = {}
+        if retired is not None:
+            query["retired_at"] = {"$ne": None} if retired else None
         if type_filter:
             query["type"] = type_filter
         if exclude_ids:
@@ -267,6 +273,7 @@ class ScanTargetRepository:
         """Aggregate distinct group values with target counts."""
         try:
             cursor = self.collection.aggregate([
+                {"$match": {"retired_at": None}},
                 {"$group": {"_id": "$group", "count": {"$sum": 1}}},
                 {"$sort": {"_id": 1}},
             ])
@@ -427,7 +434,7 @@ class ScanTargetRepository:
         """List all targets where auto_scan is enabled (or not set, defaulting to True)."""
         try:
             cursor = self.collection.find(
-                {"$or": [{"auto_scan": True}, {"auto_scan": {"$exists": False}}]}
+                {"$or": [{"auto_scan": True}, {"auto_scan": {"$exists": False}}], "retired_at": None}
             )
             items = []
             async for doc in cursor:
@@ -437,6 +444,51 @@ class ScanTargetRepository:
         except PyMongoError as exc:
             log.warning("scan_target_repository.list_auto_scan_failed", error=str(exc))
             return []
+
+    async def count_retired(self) -> int:
+        try:
+            return await self.collection.count_documents({"retired_at": {"$ne": None}})
+        except PyMongoError as exc:
+            log.warning("scan_target_repository.count_retired_failed", error=str(exc))
+            return 0
+
+    async def list_retired_ids(self) -> list[str]:
+        """Ids of the retired targets (sparse index on ``retired_at``)."""
+        try:
+            cursor = self.collection.find({"retired_at": {"$ne": None}}, projection={"_id": 1})
+            return [str(doc["_id"]) async for doc in cursor]
+        except PyMongoError as exc:
+            log.warning("scan_target_repository.list_retired_ids_failed", error=str(exc))
+            return []
+
+    async def list_sync_candidates(self, prefix: str) -> list[dict[str, Any]]:
+        """SBOM-import targets whose id starts with ``prefix``: ``_id`` and ``retired_at`` only."""
+        try:
+            cursor = self.collection.find(
+                {"_id": {"$regex": "^" + re.escape(prefix)}, "type": "sbom-import"},
+                projection={"_id": 1, "retired_at": 1},
+            )
+            return [doc async for doc in cursor]
+        except PyMongoError as exc:
+            log.warning("scan_target_repository.list_sync_candidates_failed", error=str(exc))
+            raise
+
+    async def set_retired(self, target_ids: list[str], retired_at: datetime | None, retired_by: str | None) -> int:
+        """Retire the targets (``retired_at`` set) or bring them back (None). Returns how many changed."""
+        if not target_ids:
+            return 0
+        if retired_at is None:
+            update: dict[str, Any] = {"$unset": {"retired_at": "", "retired_by": ""}}
+            query: dict[str, Any] = {"_id": {"$in": target_ids}, "retired_at": {"$ne": None}}
+        else:
+            update = {"$set": {"retired_at": retired_at, "retired_by": retired_by}}
+            query = {"_id": {"$in": target_ids}, "retired_at": None}
+        try:
+            result = await self.collection.update_many(query, update)
+            return int(result.modified_count)
+        except PyMongoError as exc:
+            log.warning("scan_target_repository.set_retired_failed", error=str(exc))
+            raise
 
     async def delete(self, target_id: str) -> bool:
         try:
