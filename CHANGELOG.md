@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+### Fixed
+
+## [2.7.1] - 2026-12-17
+
+### Changed
+
 - Scanner: tools updated to Trivy 0.77.0, Semgrep 1.189.0 and govulncheck 1.11.0, built with Go 1.27.5; the Go modules built into Dive, Dockle, OSV Scanner and Skopeo moved to x/net 0.65.0, x/text 0.45.0, x/sys 0.51.0, x/crypto 0.61.0, go-jose 4.1.9, grpc 1.85.1 and xz 0.5.18. Each release is at least a week old; Grype 0.124.0, Syft 1.58.0 and OSV Scanner 2.8.0 came out this week and wait for the next round.
 - Dependencies within their ranges, each at least a week old: backend (pydantic 2.14, pydantic-settings 2.16, cryptography 51, pymongo 4.20, protobuf 7.37), scanner (Starlette 1.10, httpx 0.29, pydantic 2.14), docs (Markdown 3.11.4, Babel 2.19), frontend (React 19.3, React Router 7.18.7, axios 1.22, Mermaid 11.17.2, ESLint 10.16) and pnpm 11.29.1.
 
