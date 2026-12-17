@@ -197,6 +197,45 @@ or pull are better scanned as image targets (**New scan**), which also runs the 
 The group path is a tree on **SCA → Targets**: each level counts the targets below it and sums their
 findings, so a collapsed cluster or namespace still says what it holds.
 
+## Targets that are gone
+
+A container that is removed, renamed or scaled to zero stops pushing, but its target and the findings
+of its last scan would stay current forever. Waiting for "no push for N days" doesn't work: a good
+pusher sends only on change, so a long-running container may stay quiet for weeks. Only the source
+knows what is gone, so it says so. After each full sweep the pusher sends every target id it still
+runs under its prefix:
+
+```bash
+curl -fsS -X POST "https://hecate.example.com/api/v1/scans/targets/sync" \
+  -H "X-API-Key: $HECATE_TOKEN" -H "Content-Type: application/json" \
+  -d '{"prefix": "k8s:prod-eu/", "targetIds": ["k8s:prod-eu/shop/web/nginx", "k8s:prod-eu/shop/api/app"]}'
+```
+
+SBOM-import targets under the prefix that the list leaves out are **retired**:
+
+- Their history stays: scans, findings, SBOM, VEX statuses, releases.
+- Their latest scan no longer counts as current: the consolidated **Findings**, **SBOM** and
+  **Security Alerts** tabs, the badge counts, the dashboard, the advisories, *Affected in your scans*,
+  the VEX rules and the MAL-* watcher leave it out.
+- **SCA → Targets** hides them; **Show retired** lists them, dimmed. The target page shows when the
+  target was retired and offers **Bring back**.
+- The next push to a retired target brings it back, and so does a later sync that lists it again.
+
+Only SBOM-import targets are touched; image and repository targets are scanned by Hecate itself. The
+sync takes the same `sbom:import` token as the pushes, and a token [limited to target
+patterns](../security-access-control.md#limit-a-token-to-targets) retires and brings back only the targets
+its patterns match. Without a token it takes an editor (or the system password).
+
+The answer counts what happened: `known` targets under the prefix, `active` before the sync, `alive`,
+`retired`, `restored`, `unknown` (listed ids no target has yet; the sync creates nothing). Send
+`"dryRun": true` to see the counts without changing anything. A sync that would retire **more than half**
+of the prefix's active targets is refused with `409`, so one broken sweep (an empty list from a failed
+API call) cannot empty the dashboard; send `"force": true` when it is right. Every sync is in the audit log
+with its counts and the first 200 retired ids.
+
+A target can also be retired by hand from its page (**Retire**, SBOM-import targets), for example the
+one-off targets of job pods.
+
 ## Where it shows
 
 ![Inventory → Systems](../img/hecate-inventory-systems.png)
@@ -217,6 +256,8 @@ findings, so a collapsed cluster or namespace still says what it holds.
 | --- | --- | --- |
 | `SCA_SBOM_IMPORT_SCANNERS` | `grype` | Scanners that also match an imported SBOM: `grype`, `trivy`, or both (`grype,trivy`). Trivy reads a CycloneDX SBOM's OS packages only with an `operating-system` component and `aquasecurity:trivy:SrcName` properties (Trivy's own output); Grype reads the purl's `distro` and `upstream`. Empty leaves only [Hecate's own match](#without-a-distro-aware-scanner). |
 | `SCA_SBOM_IMPORT_MAX_COMPONENTS` | `25000` | Largest SBOM accepted. |
+| `SCA_TARGET_SYNC_MAX_IDS` | `50000` | Most target ids one [target sync](#targets-that-are-gone) may list. |
+| `SCA_SCAN_HISTORY_KEEP` | `0` | Completed scans kept per target; older ones are deleted hourly ([Targets](../sca-scanning.md#targets)). Worth setting for pushed SBOMs: every push stores all findings again. |
 | `INVENTORY_SYSTEM_STALE_DAYS` | `3` | A system whose last report is older is listed as *No recent report*. |
 
 ### Without a distro-aware scanner

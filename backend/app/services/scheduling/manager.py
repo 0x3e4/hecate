@@ -293,6 +293,14 @@ class SchedulerManager:
                 id="sca_check_cleanup",
                 replace_existing=True,
             )
+            # Scan history past SCA_SCAN_HISTORY_KEEP completed scans per target (off when 0).
+            if settings.sca_scan_history_keep > 0:
+                self.scheduler.add_job(
+                    _scheduled_scan_history_cleanup,
+                    trigger=IntervalTrigger(hours=1),
+                    id="sca_scan_history_cleanup",
+                    replace_existing=True,
+                )
 
         # NVD weekly full sync
         if settings.scheduler_nvd_full_sync_enabled:
@@ -987,6 +995,16 @@ async def _scheduled_check_cleanup() -> None:
             log.info("scheduler.expired_checks_deleted", count=count)
     except Exception as exc:  # noqa: BLE001 - cleanup must not take the scheduler down
         log.warning("scheduler.check_cleanup_failed", error=str(exc))
+
+
+async def _scheduled_scan_history_cleanup() -> None:
+    try:
+        scan_service = await get_scan_service()
+        count = await scan_service.purge_scan_history()
+        if count:
+            log.info("scheduler.old_scans_deleted", count=count)
+    except Exception as exc:  # noqa: BLE001 - cleanup must not take the scheduler down
+        log.warning("scheduler.scan_history_cleanup_failed", error=str(exc))
 
 
 async def _scheduled_auto_scans() -> None:

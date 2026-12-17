@@ -4,7 +4,7 @@ Supports equality (``None`` also matches a missing field), ``$ne``, ``$in``,
 ``$nin``, ``$regex``, ``$type: "string"``, ``$or`` and ``$and`` in filters (a scalar condition
 matches an element of an array field, as in MongoDB), ``$set`` / ``$unset`` / ``$pull`` / ``$addToSet`` updates, ``find`` with
 ``limit``, ``find_one``, ``insert_one`` (``unique`` fields raise ``DuplicateKeyError``),
-``delete_one``, ``update_one`` / ``update_many``, ``replace_one``
+``insert_many``, ``delete_one`` / ``delete_many``, ``update_one`` / ``update_many``, ``replace_one``
 (with ``upsert``) and ``bulk_write`` with ``UpdateOne`` / ``UpdateMany``.
 Projections are ignored; ``create_index`` is a no-op.
 """
@@ -126,6 +126,16 @@ class FakeCollection:
                 del self.docs[index]
                 return _Result(matched_count=1, deleted_count=1)
         return _Result()
+
+    async def insert_many(self, docs: list[dict[str, Any]], ordered: bool = True) -> _Result:
+        for doc in docs:
+            await self.insert_one(doc)
+        return _Result()
+
+    async def delete_many(self, query: dict[str, Any]) -> _Result:
+        before = len(self.docs)
+        self.docs = [d for d in self.docs if not matches(d, query)]
+        return _Result(deleted_count=before - len(self.docs))
 
     def by_id(self, _id: Any) -> dict[str, Any]:
         return next(d for d in self.docs if d["_id"] == _id)

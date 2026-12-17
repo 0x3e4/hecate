@@ -28,9 +28,34 @@ export const fetchScanTargets = async (params?: {
   offset?: number;
   /** false leaves out the targets inventory systems hold (hosts and nodes pushing SBOMs). */
   systems?: boolean;
+  /** true lists retired targets too. */
+  retired?: boolean;
 }): Promise<ScanTargetListResponse> => {
   const response = await api.get<ScanTargetListResponse>("/v1/scans/targets", { params });
   return response.data;
+};
+
+/** Largest page the targets endpoint serves. */
+export const SCAN_TARGETS_PAGE_SIZE = 200;
+/** Safety stop: never more than this many pages for one list. */
+const SCAN_TARGETS_MAX_PAGES = 100;
+
+/**
+ * Every target, page by page. The Targets tab groups and searches on the client,
+ * so one page is not enough: with hundreds of SBOM imports most targets were
+ * missing from the tab.
+ */
+export const fetchAllScanTargets = async (
+  params?: Omit<NonNullable<Parameters<typeof fetchScanTargets>[0]>, "limit" | "offset">,
+): Promise<ScanTargetListResponse> => {
+  const first = await fetchScanTargets({ ...params, limit: SCAN_TARGETS_PAGE_SIZE, offset: 0 });
+  const items = [...first.items];
+  for (let page = 1; page < SCAN_TARGETS_MAX_PAGES && items.length < first.total; page++) {
+    const next = await fetchScanTargets({ ...params, limit: SCAN_TARGETS_PAGE_SIZE, offset: page * SCAN_TARGETS_PAGE_SIZE });
+    if (next.items.length === 0) break;
+    items.push(...next.items);
+  }
+  return { ...first, items };
 };
 
 export const fetchScanTargetGroups = async (): Promise<ScanTargetGroupListResponse> => {
@@ -233,6 +258,8 @@ export const updateScanTarget = async (
     noExternalLookups?: boolean;
     kind?: string | null;
     exposure?: string | null;
+    /** true retires the target, false brings it back. */
+    retired?: boolean;
   }
 ): Promise<ScanTarget> => {
   const response = await api.patch<ScanTarget>(

@@ -341,3 +341,6 @@
   .scans-segment, .scans-group-chevron, .scans-switch-track, .scans-switch-knob { transition: none; }
 }
 .scans-systems-note { margin: 0 0 var(--space-sm); color: var(--color-muted); font-size: var(--text-sm); }
+.scans-retired-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin: 0 0 var(--space-sm); color: var(--color-muted); font-size: var(--text-sm); }
+.scans-retired-docs { margin-inline-start: var(--space-sm); }
+.scans-target-row.is-retired > td { opacity: 0.6; }

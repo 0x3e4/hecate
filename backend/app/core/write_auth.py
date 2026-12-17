@@ -630,6 +630,29 @@ async def _authorize_sbom_import_token(
         raise HTTPException(status_code=403, detail="An sbom:import token only writes SBOM-import targets.")
 
 
+async def require_target_sync(
+    request: Request,
+    x_system_password: str | None = Header(default=None, alias=_ADMIN_HEADER),
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+) -> list[str] | None:
+    """POST /scans/targets/sync: an ``sbom:import`` token or the editor gate.
+
+    The pusher that sends the SBOMs reports which of its targets still exist,
+    with the same token. Returns the token's target patterns (None = any
+    target): the sync retires and brings back only targets they match. A
+    wrong token fails outright instead of falling through to the password gate.
+    """
+    if x_api_key is not None:
+        key = enforce_auth_throttle(request, API_KEY_SECRET)
+        token = await _authorize_api_token(request, x_api_key, SCOPE_SBOM_IMPORT, key)
+        if token is None:
+            record_auth_result(key, False)
+            raise HTTPException(status_code=401, detail="Invalid API key")
+        return token.get("target_patterns") or None
+    await _require_write(request, x_system_password, "editor")
+    return None
+
+
 async def require_target_write_sbom_import(
     request: Request,
     x_system_password: str | None = Header(default=None, alias=_ADMIN_HEADER),

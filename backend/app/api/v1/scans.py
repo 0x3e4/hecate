@@ -54,6 +54,8 @@ from app.schemas.scan import (
     ScanTargetGroupListResponse,
     ScanTargetGroupSchema,
     ScanTargetListResponse,
+    ScanTargetSyncRequest,
+    ScanTargetSyncResponse,
     ScanTargetResponse,
     ScanTargetUpdateRequest,
     TargetExposure,
@@ -88,6 +90,7 @@ from app.core.write_auth import (
     require_target_write_finding,
     require_target_write_manual_scan,
     require_target_write_path,
+    require_target_sync,
     require_target_write_scan,
     require_target_write_sbom_import,
     require_target_write_sbom_upload,
@@ -320,15 +323,69 @@ async def list_targets(
         default=True,
         description="false leaves out the targets of inventory systems (hosts, nodes pushing their SBOMs)",
     ),
+    retired: bool = Query(
+        default=False,
+        description="true lists retired targets too (targets a target sync no longer listed)",
+    ),
     service: ScanService = Depends(get_scan_service),
 ) -> ScanTargetListResponse:
     total, items = await service.list_targets(
         type_filter=type, group_filter=group, limit=limit, offset=offset, include_systems=systems,
+        retired=None if retired else False,
     )
     return ScanTargetListResponse(
         total=total,
         items=[_map_target(item) for item in items],
         systems_hidden=0 if systems else len(await service._system_links()),
+        retired_hidden=0 if retired else await service.target_repo.count_retired(),
+    )
+
+
+@router.post(
+    "/targets/sync",
+    response_model=ScanTargetSyncResponse,
+    responses={409: {"description": "More than half of the prefix's active targets would be retired; send force"}},
+)
+async def sync_targets(
+    body: ScanTargetSyncRequest,
+    patterns: list[str] | None = Depends(require_target_sync),
+    service: ScanService = Depends(get_scan_service),
+) -> ScanTargetSyncResponse:
+    """A source reports which of its SBOM-import targets under ``prefix`` still exist.
+
+    The others under the prefix are retired: their history stays, their latest
+    scan leaves the consolidated lists, the dashboard and the VEX rules. Listed
+    retired targets come back. An ``sbom:import`` token limited to target
+    patterns touches only the targets they match.
+    """
+    from app.services.api_token_service import target_allowed
+    from app.services.target_sync import TargetSyncError, TargetSyncTooDestructive, sync_targets as run_sync
+
+    try:
+        plan = await run_sync(
+            service,
+            prefix=body.prefix,
+            target_ids=body.target_ids,
+            dry_run=body.dry_run,
+            force=body.force,
+            allowed=(lambda target_id: target_allowed(patterns, target_id)) if patterns else (lambda _id: True),
+        )
+    except TargetSyncError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except TargetSyncTooDestructive as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    return ScanTargetSyncResponse(
+        prefix=plan.prefix,
+        dry_run=body.dry_run,
+        known=plan.known,
+        active=plan.active,
+        alive=plan.alive,
+        unknown=plan.unknown,
+        retired=len(plan.retire),
+        restored=len(plan.restore),
+        too_destructive=plan.too_destructive,
+        retired_ids=plan.retire[:200],
+        restored_ids=plan.restore[:200],
     )
 
 
@@ -585,6 +642,8 @@ async def update_target(
         await service.update_target_trufflehog_verification(target_id, body.trufflehog_verification)
     if "no_external_lookups" in sent and body.no_external_lookups is not None:
         await service.update_target_no_external_lookups(target_id, body.no_external_lookups)
+    if "retired" in sent and body.retired is not None:
+        await service.set_target_retired(target_id, body.retired)
     classification = {field: getattr(body, field) for field in ("kind", "exposure") if field in sent}
     if classification:
         await service.target_repo.update_classification(target_id, classification)
@@ -1664,6 +1723,8 @@ def _map_target(doc: dict[str, Any]) -> ScanTargetResponse:
         kind=doc.get("kind"),
         exposure=doc.get("exposure"),
         system_id=doc.get("system_id"),
+        retired_at=doc.get("retired_at"),
+        retired_by=doc.get("retired_by"),
     )
 
 

@@ -11,7 +11,7 @@ from pymongo.errors import PyMongoError
 from app.core.config import settings
 from app.db.mongo import get_database
 from app.models.scan import ScanDocument, ScanSummary
-from app.services.scan_checks import not_check_target
+from app.services.scan_checks import is_check_target, not_check_target
 
 log = structlog.get_logger()
 
@@ -28,6 +28,10 @@ class ScanRepository:
         await collection.create_index("status")
         await collection.create_index([("created_at", -1)])
         await collection.create_index([("target_id", 1), ("created_at", -1)])
+        # Lets "latest completed scan per target" walk one index entry per target
+        # (DISTINCT_SCAN) instead of sorting every completed scan; see
+        # get_latest_completed_scan_ids.
+        await collection.create_index([("status", 1), ("target_id", 1), ("created_at", -1)])
         # Only checks carry it; the cleanup job looks them up by it.
         await collection.create_index("expires_at", sparse=True)
         return cls(collection)
@@ -147,19 +151,63 @@ class ScanRepository:
             return 0, []
 
     async def get_latest_completed_scan_ids(self, target_id: str | None = None) -> list[str]:
-        """Return the latest completed scan _id for each target via aggregation."""
+        """Return the latest completed scan _id for each target via aggregation.
+
+        Without a target: every target's except checks and retired targets, so
+        the consolidated lists, coverage, alerts and VEX rules only see what
+        still runs. A target asked for by id answers even when retired.
+        """
+        # The match and the sort are exactly the (status, target_id, created_at)
+        # index, so MongoDB reads one entry per target (DISTINCT_SCAN: 3 ms at
+        # 77k scans, where sorting every completed scan took 110 ms and grew
+        # with the history). A condition on target_id beyond equality would
+        # cost that, so checks and retired targets are dropped afterwards.
+        match: dict[str, Any] = {"status": "completed"}
+        if target_id:
+            match["target_id"] = target_id
+        pipeline: list[dict[str, Any]] = [
+            {"$match": match},
+            {"$sort": {"status": 1, "target_id": 1, "created_at": -1}},
+            {"$group": {"_id": "$target_id", "scan_id": {"$first": "$_id"}}},
+        ]
         try:
-            pipeline: list[dict[str, Any]] = [
-                {"$match": {"status": "completed", "target_id": target_id if target_id else not_check_target()}},
-                {"$sort": {"created_at": -1}},
-                {"$group": {"_id": "$target_id", "scan_id": {"$first": "$_id"}}},
-            ]
+            retired = set() if target_id else set(await self._retired_target_ids())
             ids: list[str] = []
             async for doc in self.collection.aggregate(pipeline):
+                if not target_id and (is_check_target(doc["_id"]) or doc["_id"] in retired):
+                    continue
                 ids.append(str(doc["scan_id"]))
             return ids
         except PyMongoError as exc:
             log.warning("scan_repository.get_latest_completed_scan_ids_failed", error=str(exc))
+            return []
+
+    async def _retired_target_ids(self) -> list[str]:
+        """Retired target ids, read from the targets collection next to this one."""
+        try:
+            targets = self.collection.database[settings.mongo_scan_targets_collection]
+            cursor = targets.find({"retired_at": {"$ne": None}}, projection={"_id": 1})
+            return [str(doc["_id"]) async for doc in cursor]
+        except Exception as exc:  # noqa: BLE001 - no retired targets is the safe reading
+            log.warning("scan_repository.retired_targets_lookup_failed", error=str(exc))
+            return []
+
+    async def list_scan_history(self, keep: int) -> list[dict[str, Any]]:
+        """Targets with more than ``keep`` finished scans, each with its finished scans newest first.
+
+        A scan carries ``_id``, ``status`` and ``release`` (only when marked). Checks and
+        pending or running scans are left out.
+        """
+        pipeline: list[dict[str, Any]] = [
+            {"$match": {"target_id": not_check_target(), "status": {"$nin": ["pending", "running"]}}},
+            {"$sort": {"target_id": 1, "created_at": -1}},
+            {"$group": {"_id": "$target_id", "scans": {"$push": {"_id": "$_id", "status": "$status", "release": "$release"}}}},
+            {"$match": {f"scans.{keep}": {"$exists": True}}},
+        ]
+        try:
+            return [doc async for doc in self.collection.aggregate(pipeline, allowDiskUse=True)]
+        except PyMongoError as exc:
+            log.warning("scan_repository.list_scan_history_failed", error=str(exc))
             return []
 
     async def get_latest_by_target(self, target_id: str) -> dict[str, Any] | None:

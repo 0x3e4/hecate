@@ -141,6 +141,7 @@ def create_app() -> FastAPI:
         asyncio.create_task(_backfill_target_scan_state())
         asyncio.create_task(_backfill_target_summaries_v4())
         asyncio.create_task(_backfill_sbom_component_count_v2())
+        asyncio.create_task(_backfill_findings_rollup())
         asyncio.create_task(_backfill_inventory_systems())
         asyncio.create_task(_reconcile_orphaned_target_data())
 
@@ -229,6 +230,17 @@ def create_app() -> FastAPI:
             import structlog
             log = structlog.get_logger()
             log.warning("startup.backfill_sbom_component_count_v2_failed", error=str(e))
+
+    async def _backfill_findings_rollup() -> None:  # pragma: no cover - idempotent migration
+        """Rollup rows (scan_findings_current) for every latest scan that has none."""
+        import structlog
+        log = structlog.get_logger()
+        try:
+            from app.services.scan_service import get_scan_service
+            svc = await get_scan_service()
+            await svc.backfill_findings_rollup()
+        except Exception as e:
+            log.warning("startup.backfill_findings_rollup_failed", error=str(e))
 
     async def _backfill_inventory_systems() -> None:  # pragma: no cover - idempotent migration
         """SBOM-import targets that say what they are (host, node) become inventory systems."""
