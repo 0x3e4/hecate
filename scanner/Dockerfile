@@ -1,4 +1,4 @@
-FROM aquasec/trivy:0.76.2 AS trivy
+FROM aquasec/trivy:0.77.0 AS trivy
 FROM anchore/grype:v0.122.1 AS grype
 FROM anchore/syft:v1.57.2 AS syft
 
@@ -9,14 +9,14 @@ FROM anchore/syft:v1.57.2 AS syft
 # a current Go and the dependency fixes that still compile. Left out on
 # purpose: docker/docker 28.5 and selinux 1.13 for dockle, which break its
 # containers/image and filepath-securejoin.
-FROM golang:1.27.4-trixie AS gotools
+FROM golang:1.27.5-trixie AS gotools
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-trimpath
 WORKDIR /src
 ARG DIVE_VERSION=0.13.1
 ARG DIVE_COMMIT=fe98c8a2eb08c443a36e3cc7568078909e298433
 RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${DIVE_VERSION} https://github.com/wagoodman/dive.git dive \
     && cd dive && test "$(git rev-parse HEAD)" = "${DIVE_COMMIT}" \
-    && go get golang.org/x/net@v0.62.0 golang.org/x/text@v0.43.0 golang.org/x/sys@v0.49.0 \
+    && go get golang.org/x/net@v0.65.0 golang.org/x/text@v0.45.0 golang.org/x/sys@v0.51.0 \
         github.com/klauspost/compress@v1.18.7 github.com/go-viper/mapstructure/v2@v2.4.0 \
         github.com/docker/docker@v28.5.2+incompatible github.com/docker/cli@v29.2.0+incompatible \
     && go mod tidy \
@@ -25,15 +25,15 @@ ARG DOCKLE_VERSION=0.4.15
 ARG DOCKLE_COMMIT=54368575d2a0c34a82fb05c904b8207284a64891
 RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${DOCKLE_VERSION} https://github.com/goodwithtech/dockle.git dockle \
     && cd dockle && test "$(git rev-parse HEAD)" = "${DOCKLE_COMMIT}" \
-    && go get golang.org/x/net@v0.62.0 golang.org/x/text@v0.43.0 golang.org/x/sys@v0.49.0 golang.org/x/oauth2@v0.27.0 \
-        github.com/klauspost/compress@v1.18.7 github.com/ulikunitz/xz@v0.5.15 github.com/moby/sys/user@v0.4.1 \
+    && go get golang.org/x/net@v0.65.0 golang.org/x/text@v0.45.0 golang.org/x/sys@v0.51.0 golang.org/x/oauth2@v0.27.0 \
+        github.com/klauspost/compress@v1.18.7 github.com/ulikunitz/xz@v0.5.18 github.com/moby/sys/user@v0.4.1 \
     && go mod tidy \
     && go build -ldflags "-s -w -X github.com/goodwithtech/dockle/pkg.version=${DOCKLE_VERSION}" -o /out/dockle ./cmd/dockle
 ARG OSV_SCANNER_VERSION=2.7.1
 ARG OSV_SCANNER_COMMIT=02f96a40691c2d155fdda799af436e111231e365
 RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${OSV_SCANNER_VERSION} https://github.com/google/osv-scanner.git osv-scanner \
     && cd osv-scanner && test "$(git rev-parse HEAD)" = "${OSV_SCANNER_COMMIT}" \
-    && go get golang.org/x/net@v0.62.0 \
+    && go get golang.org/x/net@v0.65.0 \
     && go mod tidy \
     && go build -ldflags "-s -w -X github.com/google/osv-scanner/v2/internal/version.OSVVersion=${OSV_SCANNER_VERSION}" \
         -o /out/osv-scanner ./cmd/osv-scanner
@@ -47,8 +47,8 @@ ARG SKOPEO_VERSION=1.25.2
 ARG SKOPEO_COMMIT=bd981d14098835b559d02e7ca46d2a9696490e12
 RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${SKOPEO_VERSION} https://github.com/containers/skopeo.git skopeo \
     && cd skopeo && test "$(git rev-parse HEAD)" = "${SKOPEO_COMMIT}" \
-    && go get github.com/go-jose/go-jose/v4@v4.1.6 golang.org/x/crypto@v0.58.0 golang.org/x/net@v0.62.0 \
-        golang.org/x/text@v0.43.0 golang.org/x/sys@v0.49.0 google.golang.org/grpc@v1.83.2 \
+    && go get github.com/go-jose/go-jose/v4@v4.1.9 golang.org/x/crypto@v0.61.0 golang.org/x/net@v0.65.0 \
+        golang.org/x/text@v0.45.0 golang.org/x/sys@v0.51.0 google.golang.org/grpc@v1.85.1 \
     && go mod tidy && go mod vendor \
     && go build -tags "containers_image_openpgp exclude_graphdriver_btrfs exclude_graphdriver_devicemapper" \
         -ldflags "-s -w" -o /out/skopeo ./cmd/skopeo
@@ -57,8 +57,8 @@ RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${SKOPEO_VERSI
 # gets this stage's Go toolchain, trimmed to what `go list` needs: no docs,
 # tests, testdata or wasm, and of pkg/tool only compile / asm / cgo / link
 # (the go command asks compile for its version when it builds action IDs).
-ARG GOVULNCHECK_VERSION=1.10.0
-ARG GOVULNCHECK_COMMIT=ef4cb2f7cae47fe3e21fc596455f694951867b29
+ARG GOVULNCHECK_VERSION=1.11.0
+ARG GOVULNCHECK_COMMIT=039e9e7ff8de846d324f0c5d818718b35cb10194
 RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${GOVULNCHECK_VERSION} https://github.com/golang/vuln.git vuln \
     && cd vuln && test "$(git rev-parse HEAD)" = "${GOVULNCHECK_COMMIT}" \
     && go build -ldflags "-s -w" -o /out/govulncheck ./cmd/govulncheck \
@@ -108,7 +108,7 @@ RUN mkdir -p /etc/containers \
 # and mcp 1.29 (1.164: PyJWT 2.12, mcp 1.23). pip leaves the venv afterwards:
 # nothing runs it, and its vendored urllib3 / msgpack showed up as findings.
 RUN python -m venv /opt/semgrep \
-    && /opt/semgrep/bin/pip install --no-cache-dir semgrep==1.187.0 \
+    && /opt/semgrep/bin/pip install --no-cache-dir semgrep==1.189.0 \
     && /opt/semgrep/bin/python -m pip uninstall -y -q pip \
     && ln -s /opt/semgrep/bin/semgrep /usr/local/bin/semgrep
 
