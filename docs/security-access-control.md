@@ -68,8 +68,8 @@ working day, not per change.
 ### Saved passwords lapse
 
 The system password and every target password the browser saved lapse after **8 hours without
-use**; each use keeps them alive. While the browser holds one (or an AI password), the sidebar shows
-**Unlocked** with a **Lock** button, which forgets all of them on this browser at once. Changes then
+use**; each use keeps them alive. While the browser holds one (or an AI password), the sidebar's
+footer shows **Lock** with an open padlock; it forgets all of them on this browser at once. Changes then
 ask for the password again. Signing in or out with OIDC drops them too.
 
 The server checks the password on every change; nothing in the browser can skip that. What the

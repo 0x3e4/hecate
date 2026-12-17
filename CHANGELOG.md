@@ -15,9 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scanner: tools updated to Trivy 0.77.0, Semgrep 1.189.0 and govulncheck 1.11.0, built with Go 1.27.5; the Go modules built into Dive, Dockle, OSV Scanner and Skopeo moved to x/net 0.65.0, x/text 0.45.0, x/sys 0.51.0, x/crypto 0.61.0, go-jose 4.1.9, grpc 1.85.1 and xz 0.5.18. Each release is at least a week old; Grype 0.124.0, Syft 1.58.0 and OSV Scanner 2.8.0 came out this week and wait for the next round.
 - Dependencies within their ranges, each at least a week old: backend (pydantic 2.14, pydantic-settings 2.16, cryptography 51, pymongo 4.20, protobuf 7.37), scanner (Starlette 1.10, httpx 0.29, pydantic 2.14), docs (Markdown 3.11.4, Babel 2.19), frontend (React 19.3, React Router 7.18.7, axios 1.22, Mermaid 11.17.2, ESLint 10.16) and pnpm 11.29.1.
 
+- Sidebar footer: **Preferences** and **Lock** are full-width rows that hover like the navigation links, and collapsing the sidebar is a round button on its right edge, level with the logo, instead of a row of its own.
+
 ### Fixed
 
-- **Saved passwords lapse** (security): a system or target password typed into the web UI stayed in the browser for good and went out with every later change, with nothing on screen saying so. A phone unlocked once could still change settings, such as a target's kind and exposure, long after. Saved passwords now lapse after 8 hours without use, and passwords saved by earlier versions count as lapsed. While a password is saved, the sidebar shows **Unlocked** with a **Lock** button that forgets them all. The server checked the password on every change before too; this closes the gap on the device. See [Saved passwords lapse](docs/security-access-control.md#saved-passwords-lapse).
+- **Saved passwords lapse** (security): a system or target password typed into the web UI stayed in the browser for good and went out with every later change, with nothing on screen saying so. A phone unlocked once could still change settings, such as a target's kind and exposure, long after. Saved passwords now lapse after 8 hours without use, and passwords saved by earlier versions count as lapsed. While a password is saved, the sidebar's footer shows **Lock** with an open padlock, which forgets them all. The server checked the password on every change before too; this closes the gap on the device. See [Saved passwords lapse](docs/security-access-control.md#saved-passwords-lapse).
 
 ## [2.7.0] - 2026-12-17
 

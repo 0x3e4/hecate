@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { LuLayoutDashboard, LuRadioTower,
-  LuShieldAlert, LuWrench, LuBrain, LuLogs, LuFileChartColumnIncreasing, LuHistory, LuSettings, LuChevronLeft, LuChevronRight, LuScanLine, LuX, LuBookOpen, LuBox, LuHeart, LuLogIn, LuUser, LuSlidersHorizontal, LuLock, LuLockOpen } from "react-icons/lu";
+  LuShieldAlert, LuWrench, LuBrain, LuLogs, LuFileChartColumnIncreasing, LuHistory, LuSettings, LuChevronLeft, LuChevronRight, LuScanLine, LuX, LuBookOpen, LuBox, LuHeart, LuLogIn, LuUser, LuSlidersHorizontal, LuLockOpen } from "react-icons/lu";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { version } from "../../package.json";
@@ -327,31 +327,6 @@ export const Sidebar = ({ collapsed, onToggleCollapse, mobileMenuOpen, onMobileM
           </div>
         ))}
       </nav>
-      {unlocked && (
-        // A password typed once stays with this browser until it lapses; this row
-        // says so and takes it back, so nobody keeps write access unawares.
-        <div className="sidebar-user sidebar-unlocked">
-          <span className="sidebar-unlocked-state" title={t("A saved password goes out with every change", "Jede Änderung geht mit einem gespeicherten Passwort hinaus")}>
-            <LuLockOpen aria-hidden="true" className="sidebar-user-icon" />
-            <span className="sidebar-user-text">
-              <span className="sidebar-user-name">{t("Unlocked", "Entsperrt")}</span>
-            </span>
-          </span>
-          <button
-            type="button"
-            className="sidebar-user-action"
-            onClick={() => {
-              clearWriteSecrets();
-              emitToast(t("Locked. Changes ask for the password again.", "Gesperrt. Änderungen fragen wieder nach dem Passwort."));
-            }}
-            title={t("Forget the saved passwords on this browser", "Gespeicherte Passwörter in diesem Browser vergessen")}
-            aria-label={t("Lock", "Sperren")}
-          >
-            <LuLock aria-hidden="true" />
-            <span className="sidebar-user-action-label">{t("Lock", "Sperren")}</span>
-          </button>
-        </div>
-      )}
       {auth.enabled && (
         <div className="sidebar-user">
           {auth.user ? (
@@ -386,35 +361,56 @@ export const Sidebar = ({ collapsed, onToggleCollapse, mobileMenuOpen, onMobileM
         </div>
       )}
       <div className="sidebar-footer">
-        <div className="sidebar-version">{collapsed ? `v${version}` : `Hecate v${version}`}</div>
+        {unlocked && (
+          // A password typed once stays with this browser until it lapses: the open
+          // lock says so, and the row takes it back.
+          <button
+            type="button"
+            className="sidebar-footer-row"
+            onClick={() => {
+              clearWriteSecrets();
+              emitToast(t("Locked. Changes ask for the password again.", "Gesperrt. Änderungen fragen wieder nach dem Passwort."));
+            }}
+            title={t(
+              "Unlocked: changes go out with a saved password. Click to forget it on this browser.",
+              "Entsperrt: Änderungen gehen mit einem gespeicherten Passwort hinaus. Klicken, um es in diesem Browser zu vergessen.",
+            )}
+            aria-label={t("Unlocked. Lock", "Entsperrt. Sperren")}
+          >
+            <span aria-hidden="true" className="sidebar-footer-icon">
+              <LuLockOpen />
+            </span>
+            <span className="sidebar-footer-label">{t("Lock", "Sperren")}</span>
+          </button>
+        )}
         {/* Signed in, the account row above opens the same panel. */}
         {!auth.user && (
-        <button
-          type="button"
-          className="sidebar-prefs-button"
-          {...triggerProps()}
-          title={t("Preferences: language, time, dashboard", "Einstellungen: Sprache, Zeit, Dashboard")}
-          aria-label={t("Preferences", "Einstellungen")}
-        >
-          <span aria-hidden="true" className="sidebar-collapse-icon">
-            <LuSlidersHorizontal />
-          </span>
-          <span className="sidebar-prefs-label">{t("Preferences", "Einstellungen")}</span>
-        </button>
+          <button
+            type="button"
+            className="sidebar-footer-row"
+            {...triggerProps()}
+            title={t("Preferences: language, time, dashboard", "Einstellungen: Sprache, Zeit, Dashboard")}
+            aria-label={t("Preferences", "Einstellungen")}
+          >
+            <span aria-hidden="true" className="sidebar-footer-icon">
+              <LuSlidersHorizontal />
+            </span>
+            <span className="sidebar-footer-label">{t("Preferences", "Einstellungen")}</span>
+          </button>
         )}
-        <button
-          type="button"
-          className="sidebar-collapse-button"
-          onClick={onToggleCollapse}
-          aria-pressed={collapsed}
-          aria-label={collapsed ? t("Expand sidebar", "Sidebar ausklappen") : t("Collapse sidebar", "Sidebar einklappen")}
-        >
-          <span aria-hidden="true" className="sidebar-collapse-icon">
-            {collapsed ? <LuChevronRight /> : <LuChevronLeft />}
-          </span>
-          <span className="sidebar-collapse-label">{collapsed ? t("Expand", "Ausklappen") : t("Collapse", "Einklappen")}</span>
-        </button>
+        <div className="sidebar-version">{collapsed ? `v${version}` : `Hecate v${version}`}</div>
       </div>
+      {/* Sits on the sidebar's right edge, so it takes no row of its own. */}
+      <button
+        type="button"
+        className="sidebar-edge-toggle"
+        onClick={onToggleCollapse}
+        aria-pressed={collapsed}
+        aria-label={collapsed ? t("Expand sidebar", "Sidebar ausklappen") : t("Collapse sidebar", "Sidebar einklappen")}
+        title={collapsed ? t("Expand sidebar", "Sidebar ausklappen") : t("Collapse sidebar", "Sidebar einklappen")}
+      >
+        {collapsed ? <LuChevronRight aria-hidden="true" /> : <LuChevronLeft aria-hidden="true" />}
+      </button>
     </aside>
   );
 };
