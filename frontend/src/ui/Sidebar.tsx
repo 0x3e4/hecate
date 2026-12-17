@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { LuLayoutDashboard, LuRadioTower,
-  LuShieldAlert, LuWrench, LuBrain, LuLogs, LuFileChartColumnIncreasing, LuHistory, LuSettings, LuChevronLeft, LuChevronRight, LuScanLine, LuX, LuBookOpen, LuBox, LuHeart, LuLogIn, LuUser, LuSlidersHorizontal } from "react-icons/lu";
+  LuShieldAlert, LuWrench, LuBrain, LuLogs, LuFileChartColumnIncreasing, LuHistory, LuSettings, LuChevronLeft, LuChevronRight, LuScanLine, LuX, LuBookOpen, LuBox, LuHeart, LuLogIn, LuUser, LuSlidersHorizontal, LuLock, LuLockOpen } from "react-icons/lu";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { version } from "../../package.json";
@@ -13,6 +13,9 @@ import { api } from "../api/client";
 import { useAuth } from "../auth/context";
 import { roleLabel } from "../auth/roleLabel";
 import { usePreferences } from "../preferences/context";
+import { clearWriteSecrets } from "../api/writeAuth";
+import { emitToast } from "../api/toastBridge";
+import { useWriteUnlocked } from "../hooks/useWriteUnlocked";
 
 type SidebarProps = {
   collapsed: boolean;
@@ -96,6 +99,7 @@ export const Sidebar = ({ collapsed, onToggleCollapse, mobileMenuOpen, onMobileM
   const { jobs, snapshotSeq } = useSSE();
   const auth = useAuth();
   const { triggerProps } = usePreferences();
+  const unlocked = useWriteUnlocked();
   const { aiEnabled, scaEnabled, supportPageEnabled, docsUrl } = useServerConfig();
   const navSections = useMemo(
     () => buildNavSections(aiEnabled, scaEnabled, supportPageEnabled, docsUrl),
@@ -323,6 +327,31 @@ export const Sidebar = ({ collapsed, onToggleCollapse, mobileMenuOpen, onMobileM
           </div>
         ))}
       </nav>
+      {unlocked && (
+        // A password typed once stays with this browser until it lapses; this row
+        // says so and takes it back, so nobody keeps write access unawares.
+        <div className="sidebar-user sidebar-unlocked">
+          <span className="sidebar-unlocked-state" title={t("A saved password goes out with every change", "Jede Änderung geht mit einem gespeicherten Passwort hinaus")}>
+            <LuLockOpen aria-hidden="true" className="sidebar-user-icon" />
+            <span className="sidebar-user-text">
+              <span className="sidebar-user-name">{t("Unlocked", "Entsperrt")}</span>
+            </span>
+          </span>
+          <button
+            type="button"
+            className="sidebar-user-action"
+            onClick={() => {
+              clearWriteSecrets();
+              emitToast(t("Locked. Changes ask for the password again.", "Gesperrt. Änderungen fragen wieder nach dem Passwort."));
+            }}
+            title={t("Forget the saved passwords on this browser", "Gespeicherte Passwörter in diesem Browser vergessen")}
+            aria-label={t("Lock", "Sperren")}
+          >
+            <LuLock aria-hidden="true" />
+            <span className="sidebar-user-action-label">{t("Lock", "Sperren")}</span>
+          </button>
+        </div>
+      )}
       {auth.enabled && (
         <div className="sidebar-user">
           {auth.user ? (

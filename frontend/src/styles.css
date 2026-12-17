@@ -104,10 +104,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .sidebar-user-action { display: inline-flex; align-items: center; gap: var(--space-xs); flex-shrink: 0; min-height: var(--control-height); padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-control); background: none; color: var(--color-muted); font-size: var(--text-sm); cursor: pointer; transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
 .sidebar-user-action:hover { background: var(--overlay-2); color: var(--color-ink); }
 .sidebar-user-signin { flex: 1 1 auto; justify-content: flex-start; }
+/* Unlocked: a state, not a button; the Lock action sits at its end. */
+.sidebar-unlocked-state { display: flex; flex: 1 1 auto; align-items: center; gap: var(--space-xs); min-width: 0; min-height: var(--control-height); padding: var(--space-3xs) var(--space-xs); }
+.sidebar-user + .sidebar-user { margin-top: calc(-1 * var(--space-xs)); }
 /* The sidebar's column gap would sit between this row and the footer's rule: 4px above the row, 12px below. */
 .sidebar-user + .sidebar-footer { margin-top: calc(-1 * var(--space-xs)); }
 .app-sidebar.collapsed .sidebar-user { flex-direction: column; padding-inline: 0; }
 .app-sidebar.collapsed .sidebar-user-text, .app-sidebar.collapsed .sidebar-user-action-label { display: none; }
+.app-sidebar.collapsed .sidebar-unlocked-state { padding: 0; }
 /* Pinned under the scrolling list: a rule marks the seam, so a clipped link reads as more to scroll */
 /* Version on its own line, Language and Collapse below it: in one row the three overflow the sidebar. */
 .sidebar-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-xs); padding: var(--space-2xs) var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); }

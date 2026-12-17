@@ -1,10 +1,13 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   accessPromptFor,
   AI_PASSWORD_KEY,
   clearWriteSecrets,
+  WRITE_SECRET_IDLE_MS,
   getAdminPassword,
+  hasWriteSecrets,
+  peekAdminPassword,
   getTargetPassword,
   isAdminReadUrl,
   registerWritePrompt,
@@ -62,6 +65,68 @@ describe("clearWriteSecrets", () => {
   it("does not throw without storage", () => {
     vi.stubGlobal("localStorage", undefined);
     expect(() => clearWriteSecrets()).not.toThrow();
+  });
+});
+
+describe("stored write secrets lapse", () => {
+  let store: Map<string, string>;
+  const HOUR = 60 * 60 * 1000;
+  const T0 = 1_800_000_000_000;
+
+  beforeEach(() => {
+    store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("drops the system password after the idle time", () => {
+    setAdminPassword("sys", T0);
+    expect(getAdminPassword(T0 + WRITE_SECRET_IDLE_MS - 1)).toBe("sys");
+    // The use above kept it alive from then on.
+    expect(getAdminPassword(T0 + 2 * WRITE_SECRET_IDLE_MS - 2)).toBe("sys");
+    expect(getAdminPassword(T0 + 3 * WRITE_SECRET_IDLE_MS)).toBeNull();
+    expect(store.has("hecate.system_password")).toBe(false);
+  });
+
+  it("peeking neither refreshes nor drops it", () => {
+    setAdminPassword("sys", T0);
+    expect(peekAdminPassword(T0 + HOUR)).toBe("sys");
+    expect(peekAdminPassword(T0 + WRITE_SECRET_IDLE_MS)).toBeNull();
+    expect(store.has("hecate.system_password")).toBe(true);
+  });
+
+  it("treats a password stored before the timestamp existed as lapsed", () => {
+    store.set("hecate.system_password", "sys");
+    store.set("hecate.target_pw", JSON.stringify({ t1: "a" }));
+    expect(getAdminPassword(T0)).toBeNull();
+    expect(getTargetPassword("t1", T0)).toBeNull();
+    expect(store.has("hecate.system_password")).toBe(false);
+    expect(store.has("hecate.target_pw")).toBe(false);
+  });
+
+  it("lapses target passwords one by one", () => {
+    setTargetPassword("t1", "a", T0);
+    setTargetPassword("t2", "b", T0 + 4 * HOUR);
+    const later = T0 + WRITE_SECRET_IDLE_MS + HOUR;
+    expect(getTargetPassword("t1", later)).toBeNull();
+    expect(getTargetPassword("t2", later)).toBe("b");
+  });
+
+  it("knows whether anything is stored", () => {
+    expect(hasWriteSecrets(T0)).toBe(false);
+    setTargetPassword("t1", "a", T0);
+    expect(hasWriteSecrets(T0 + HOUR)).toBe(true);
+    expect(hasWriteSecrets(T0 + WRITE_SECRET_IDLE_MS)).toBe(false);
+    store.set(AI_PASSWORD_KEY, JSON.stringify("ai"));
+    expect(hasWriteSecrets(T0 + WRITE_SECRET_IDLE_MS)).toBe(true);
+    clearWriteSecrets();
+    expect(hasWriteSecrets(T0)).toBe(false);
   });
 });
 

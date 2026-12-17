@@ -61,8 +61,21 @@ channels (their Apprise URLs carry tokens), rules and templates, backup exports,
 header (or a signed-in admin). Without `SYSTEM_PASSWORD` and without OIDC they stay open like every
 admin gate; with OIDC an anonymous caller is refused even when `AUTH_REQUIRE_LOGIN=false`.
 
-The web UI persists the admin password after you unlock the **System** page and automatically
-attaches the header to subsequent writes and to those settings reads — so an admin just unlocks once.
+The web UI keeps the admin password after you unlock the **System** page and automatically
+attaches the header to subsequent writes and to those settings reads — so an admin unlocks once per
+working day, not per change.
+
+### Saved passwords lapse
+
+The system password and every target password the browser saved lapse after **8 hours without
+use**; each use keeps them alive. While the browser holds one (or an AI password), the sidebar shows
+**Unlocked** with a **Lock** button, which forgets all of them on this browser at once. Changes then
+ask for the password again. Signing in or out with OIDC drops them too.
+
+The server checks the password on every change; nothing in the browser can skip that. What the
+expiry guards against is a phone or a shared computer that was unlocked once and, without anything
+on screen saying so, kept making changes for whoever picked it up. Passwords saved before 2.7.1
+carried no timestamp and count as lapsed, so every browser asks once more after the update.
 
 ## Layer B — per-target write delegation
 
@@ -137,8 +150,8 @@ non-target AI, and the target's write authorization for scan-scoped AI.
 ## Typical setups
 
 A **single operator** running a private instance can simply set `SYSTEM_PASSWORD` (and
-`AI_ANALYSIS_PASSWORD` if AI is enabled), unlock the System page once, and let the UI attach the
-headers to every subsequent write. No per-target passwords are needed.
+`AI_ANALYSIS_PASSWORD` if AI is enabled), unlock the System page, and let the UI attach the
+headers to every subsequent write until the password [lapses](#saved-passwords-lapse). No per-target passwords are needed.
 
 A **shared instance with delegated ownership** keeps the admin password for yourself and hands each
 target owner a per-target password from **System → Access Control**. Owners can then manage their own
