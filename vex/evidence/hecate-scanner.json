@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/0x3e4/hecate-scanner@sha256:8b2d440293f3337b76c88b33dac6b554a80d233bbdffd22d4c9330a2b3fc2170",
+  "image": "ghcr.io/0x3e4/hecate-scanner@sha256:e382d628078858e55b76636c1f62e5c54727cae301f70b68f8f85e80ef8f4c08",
   "collectedWith": "vex/tools/collect.sh",
   "loadedPackages": [
     "coreutils",
@@ -68,7 +68,8 @@
         "GO-2026-5746",
         "GO-2026-6865",
         "GO-2026-6974",
-        "GO-2026-6975"
+        "GO-2026-6975",
+        "GO-2026-7067"
       ],
       "moduleOnly": []
     },
@@ -83,7 +84,8 @@
         "GO-2026-5746",
         "GO-2026-6778",
         "GO-2026-6865",
-        "GO-2026-6975"
+        "GO-2026-6975",
+        "GO-2026-7067"
       ],
       "moduleOnly": [
         "GO-2025-4098"
@@ -105,7 +107,13 @@
       "vulnerableFunctionsPresent": [
         "GO-2026-5932",
         "GO-2026-6859",
-        "GO-2026-6905"
+        "GO-2026-6905",
+        "GO-2026-7037",
+        "GO-2026-7038",
+        "GO-2026-7039",
+        "GO-2026-7049",
+        "GO-2026-7051",
+        "GO-2026-7052"
       ],
       "moduleOnly": []
     },
@@ -115,7 +123,6 @@
     },
     "osv-scanner": {
       "vulnerableFunctionsPresent": [
-        "GO-2026-5932",
         "GO-2026-6974",
         "GO-2026-6975"
       ],
@@ -123,7 +130,6 @@
     },
     "skopeo": {
       "vulnerableFunctionsPresent": [
-        "GO-2026-5932",
         "GO-2026-6778",
         "GO-2026-6974",
         "GO-2026-6975"
@@ -134,17 +140,24 @@
       "vulnerableFunctionsPresent": [
         "GO-2026-5932",
         "GO-2026-6859",
-        "GO-2026-6905"
+        "GO-2026-6905",
+        "GO-2026-7037",
+        "GO-2026-7038",
+        "GO-2026-7039",
+        "GO-2026-7049",
+        "GO-2026-7051",
+        "GO-2026-7052"
       ],
       "moduleOnly": []
     },
     "trivy": {
       "vulnerableFunctionsPresent": [
-        "GO-2026-5932",
-        "GO-2026-6859",
-        "GO-2026-6865",
-        "GO-2026-6974",
-        "GO-2026-6975"
+        "GO-2026-7037",
+        "GO-2026-7038",
+        "GO-2026-7039",
+        "GO-2026-7049",
+        "GO-2026-7051",
+        "GO-2026-7052"
       ],
       "moduleOnly": []
     },
@@ -153,8 +166,8 @@
     }
   },
   "statementBasis": {
-    "assessment": 94,
-    "govulncheck": 9,
-    "runtime-evidence": 281
+    "assessment": 82,
+    "govulncheck": 48,
+    "runtime-evidence": 347
   }
 }

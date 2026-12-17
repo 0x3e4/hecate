@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:9f34fdee-6037-5a3c-9bb2-250e07a5a97c",
-  "version": 5,
+  "serialNumber": "urn:uuid:7b770198-66a6-5eae-9c41-2c500e11833a",
+  "version": 6,
   "metadata": {
-    "timestamp": "2026-12-02T10:25:03Z",
+    "timestamp": "2026-12-17T14:37:56Z",
     "tools": {
       "components": [
         {
@@ -28,24 +28,24 @@
   "components": [
     {
       "type": "library",
-      "bom-ref": "pkg:apk/alpine/busybox-binsh@1.37.0-r32",
+      "bom-ref": "pkg:apk/alpine/busybox-binsh@1.37.0-r34",
       "name": "busybox-binsh",
-      "version": "1.37.0-r32",
-      "purl": "pkg:apk/alpine/busybox-binsh@1.37.0-r32"
+      "version": "1.37.0-r34",
+      "purl": "pkg:apk/alpine/busybox-binsh@1.37.0-r34"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:apk/alpine/busybox@1.37.0-r32",
+      "bom-ref": "pkg:apk/alpine/busybox@1.37.0-r34",
       "name": "busybox",
-      "version": "1.37.0-r32",
-      "purl": "pkg:apk/alpine/busybox@1.37.0-r32"
+      "version": "1.37.0-r34",
+      "purl": "pkg:apk/alpine/busybox@1.37.0-r34"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:apk/alpine/ssl_client@1.37.0-r32",
+      "bom-ref": "pkg:apk/alpine/ssl_client@1.37.0-r34",
       "name": "ssl_client",
-      "version": "1.37.0-r32",
-      "purl": "pkg:apk/alpine/ssl_client@1.37.0-r32"
+      "version": "1.37.0-r34",
+      "purl": "pkg:apk/alpine/ssl_client@1.37.0-r34"
     }
   ],
   "vulnerabilities": [
@@ -58,13 +58,13 @@
       },
       "affects": [
         {
-          "ref": "pkg:apk/alpine/busybox-binsh@1.37.0-r32"
+          "ref": "pkg:apk/alpine/busybox-binsh@1.37.0-r34"
         },
         {
-          "ref": "pkg:apk/alpine/busybox@1.37.0-r32"
+          "ref": "pkg:apk/alpine/busybox@1.37.0-r34"
         },
         {
-          "ref": "pkg:apk/alpine/ssl_client@1.37.0-r32"
+          "ref": "pkg:apk/alpine/ssl_client@1.37.0-r34"
         }
       ]
     }

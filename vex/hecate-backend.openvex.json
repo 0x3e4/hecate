@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-backend.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-08T13:56:00Z",
-  "version": 10,
+  "timestamp": "2026-12-17T14:37:56Z",
+  "version": 11,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -34,7 +34,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
             }
           ]
         }
@@ -52,7 +52,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
             }
           ]
         }
@@ -70,10 +70,10 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -197,10 +197,10 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -217,10 +217,10 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -237,10 +237,10 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -257,10 +257,10 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -277,10 +277,10 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -297,10 +297,10 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -484,7 +484,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
             }
           ]
         }
@@ -502,7 +502,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
             }
           ]
         }
@@ -520,7 +520,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -710,26 +710,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-100290"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-102010"
       },
       "products": [
@@ -794,7 +774,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -812,7 +792,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -922,7 +902,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -940,7 +920,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -951,26 +931,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-115819"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-116566"
       },
       "products": [
@@ -978,7 +938,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -986,24 +946,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "impact_statement": "A truncated host name cannot redirect a request. Most names Python resolves come from configuration (API base URLs, notification and AI endpoints). The URLs users enter (VEX sources by a target's owner, advisory feeds and server lists by an admin) are fetched with httpx, which refuses a URL containing a null byte or any other control character before it connects; the public-host check (backend/app/services/http/public_host.py) may look up the shortened name, but no request follows. User-supplied scan targets are resolved by git, skopeo and the Go scanners after validate_scan_target has checked them, and the sidecar's own lookups go to fixed registry hosts."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-119170"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:generic/python@3.14.10"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The regression only weakens hashlib's algorithm checks when OpenSSL runs in FIPS mode. The images' OpenSSL is not configured for FIPS mode. Fixed in CPython 3.14.11, which the images pick up on rebuild."
     },
     {
       "vulnerability": {
@@ -1169,6 +1111,24 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-119586"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-119591"
       },
       "products": [
@@ -1210,84 +1170,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-121757"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-121758"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-124024"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-124249"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:generic/python@3.14.10"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "inline_mitigations_already_exist",
-      "impact_statement": "A server can delete cookies of other domains from a shared http.cookiejar. The services' httpx clients keep such a jar, but nothing in it carries authority: every outbound request authenticates with headers (API keys, bearer tokens, http.extraHeader for git), never with cookies, so a deleted cookie changes nothing."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-125709"
       },
       "products": [
@@ -1308,26 +1190,6 @@
       ],
       "status": "under_investigation",
       "status_notes": "gcc-14 is in use: the backend (uvicorn) process loads or runs libgcc-s1 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-126765"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -1403,6 +1265,98 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-139841"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139842"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139843"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139845"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145112"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+            },
+            {
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-145576"
       },
       "products": [
@@ -1436,6 +1390,84 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146837"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+            },
+            {
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146838"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+            },
+            {
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148636"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148716"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+            },
+            {
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -1475,6 +1507,60 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-151128"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151129"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-152923"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-15534"
       },
       "products": [
@@ -1500,7 +1586,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -1590,7 +1676,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -2091,26 +2177,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-84243"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-91094"
       },
       "products": [
@@ -2413,7 +2479,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
             }
           ]
         }
@@ -2431,7 +2497,7 @@
           "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
             }
           ]
         }

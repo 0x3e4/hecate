@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-frontend.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-02T10:25:03Z",
-  "version": 5,
+  "timestamp": "2026-12-17T14:37:56Z",
+  "version": 6,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -16,13 +16,13 @@
           "@id": "pkg:oci/hecate-frontend?repository_url=ghcr.io/0x3e4/hecate-frontend",
           "subcomponents": [
             {
-              "@id": "pkg:apk/alpine/busybox-binsh@1.37.0-r32"
+              "@id": "pkg:apk/alpine/busybox-binsh@1.37.0-r34"
             },
             {
-              "@id": "pkg:apk/alpine/busybox@1.37.0-r32"
+              "@id": "pkg:apk/alpine/busybox@1.37.0-r34"
             },
             {
-              "@id": "pkg:apk/alpine/ssl_client@1.37.0-r32"
+              "@id": "pkg:apk/alpine/ssl_client@1.37.0-r34"
             }
           ]
         }

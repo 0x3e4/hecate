@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-scanner.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-08T13:57:21Z",
-  "version": 16,
+  "timestamp": "2026-12-17T14:37:57Z",
+  "version": 17,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -34,7 +34,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
             }
           ]
         }
@@ -52,7 +52,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
             }
           ]
         }
@@ -70,10 +70,10 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -339,10 +339,10 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -385,10 +385,10 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -405,10 +405,10 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -425,10 +425,10 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -445,10 +445,10 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -465,10 +465,10 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
             },
             {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
             }
           ]
         }
@@ -760,7 +760,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
             }
           ]
         }
@@ -778,7 +778,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
             }
           ]
         }
@@ -868,7 +868,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -1116,26 +1116,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-100290"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-102010"
       },
       "products": [
@@ -1200,7 +1180,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -1328,7 +1308,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -1375,6 +1355,57 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-111480"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111481"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111482"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-111760"
       },
       "products": [
@@ -1392,6 +1423,91 @@
       ],
       "status": "under_investigation",
       "status_notes": "git is in use: the scanner sidecar and the scanners it runs loads or runs git (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111878"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111950"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111952"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111954"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -1490,27 +1606,6 @@
       ],
       "status": "under_investigation",
       "status_notes": "git is in use: the scanner sidecar and the scanners it runs loads or runs git (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-114603",
-        "aliases": [
-          "GHSA-xcq7-p3pf-p88h"
-        ]
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:pypi/opentelemetry-api@1.37.0"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The flaw is in parsing W3C tracestate headers. Semgrep only traces with --trace, which the sidecar does not pass (metrics are off via SEMGREP_SEND_METRICS=off), and it receives no incoming trace context."
     },
     {
       "vulnerability": {
@@ -1624,6 +1719,23 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-115528"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-115559"
       },
       "products": [
@@ -1631,7 +1743,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -1670,7 +1782,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -1681,26 +1793,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-115819"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-116566"
       },
       "products": [
@@ -1708,7 +1800,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -1721,8 +1813,7 @@
       "vulnerability": {
         "name": "CVE-2026-116591",
         "aliases": [
-          "GHSA-fpmh-frq8-7rj8",
-          "GO-2026-6865"
+          "GHSA-fpmh-frq8-7rj8"
         ]
       },
       "products": [
@@ -1737,27 +1828,6 @@
       ],
       "status": "affected",
       "action_statement": "/usr/local/bin/dive: affected. github.com/klauspost/compress v1.18.7 in /usr/local/bin/dive: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it. /usr/local/bin/dockle: affected. github.com/klauspost/compress v1.18.7 in /usr/local/bin/dockle: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-116591",
-        "aliases": [
-          "GHSA-fpmh-frq8-7rj8",
-          "GO-2026-6865"
-        ]
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/github.com/klauspost/compress@v1.20.1"
-            }
-          ]
-        }
-      ],
-      "status": "affected",
-      "action_statement": "github.com/klauspost/compress v1.20.1 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it."
     },
     {
       "vulnerability": {
@@ -1878,21 +1948,21 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-119170"
+        "name": "CVE-2026-119252"
       },
       "products": [
         {
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:deb/debian/liberror-perl@0.17030-1"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The regression only weakens hashlib's algorithm checks when OpenSSL runs in FIPS mode. The images' OpenSSL is not configured for FIPS mode. Fixed in CPython 3.14.11, which the images pick up on rebuild."
+      "impact_statement": "liberror-perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
     },
     {
       "vulnerability": {
@@ -2049,6 +2119,23 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-119586"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-119591"
       },
       "products": [
@@ -2107,84 +2194,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-121757"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-121758"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-124024"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-124249"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:generic/python@3.14.10"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "inline_mitigations_already_exist",
-      "impact_statement": "A server can delete cookies of other domains from a shared http.cookiejar. The services' httpx clients keep such a jar, but nothing in it carries authority: every outbound request authenticates with headers (API keys, bearer tokens, http.extraHeader for git), never with cookies, so a deleted cookie changes nothing."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-124317"
       },
       "products": [
@@ -2200,6 +2209,74 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "libexpat1 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124333"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124334"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124335"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-125700"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -2223,47 +2300,6 @@
       ],
       "status": "under_investigation",
       "status_notes": "gcc-14 is in use: the scanner sidecar and the scanners it runs loads or runs libgcc-s1, libstdc++6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-126360",
-        "aliases": [
-          "GHSA-mf5v-w3w3-f6cg"
-        ]
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:pypi/opentelemetry-api@1.37.0"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The flaw is in parsing W3C tracestate headers. Semgrep only traces with --trace, which the sidecar does not pass (metrics are off via SEMGREP_SEND_METRICS=off), and it receives no incoming trace context."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-126765"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -2327,9 +2363,6 @@
         {
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
-            {
-              "@id": "pkg:golang/go.opentelemetry.io/otel/sdk@v1.46.0"
-            },
             {
               "@id": "pkg:golang/go.opentelemetry.io/otel/trace@v1.35.0"
             },
@@ -2417,6 +2450,58 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-131917"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-131918"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-132276",
         "aliases": [
           "GHSA-53pm-wgxf-c6qf"
@@ -2487,6 +2572,32 @@
       ],
       "status": "under_investigation",
       "status_notes": "p11-kit is in use: the scanner sidecar and the scanners it runs loads or runs libp11-kit0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137717"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -2598,6 +2709,320 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-138338"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139841"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139841"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139841"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139841"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139842"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139842"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139842"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139842"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139843"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139843"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139843"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139843"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139845"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139845"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139845"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139845"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-139881"
       },
       "products": [
@@ -2652,6 +3077,104 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-144713"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144714"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144716"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+            },
+            {
+              "@id": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145112"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+            },
+            {
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-145576"
       },
       "products": [
@@ -2683,6 +3206,138 @@
       ],
       "status": "under_investigation",
       "status_notes": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146837"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+            },
+            {
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146838"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+            },
+            {
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148636"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148636"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148636"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148636"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148716"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+            },
+            {
+              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -2719,6 +3374,167 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "libudev1 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151128"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151128"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151128"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151128"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151129"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151129"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151129"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151129"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-152923"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -2801,7 +3617,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -2926,7 +3742,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:generic/python@3.14.10"
+              "@id": "pkg:generic/python@3.14.11"
             }
           ]
         }
@@ -3836,26 +4652,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-84243"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-            },
-            {
-              "@id": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-            }
-          ]
-        }
-      ],
-      "status": "under_investigation",
-      "status_notes": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-8458"
       },
       "products": [
@@ -4500,6 +5296,490 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-97044",
+        "aliases": [
+          "GO-2026-7051"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net@v0.62.0"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. golang.org/x/net v0.62.0 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. golang.org/x/net v0.62.0 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it. /usr/local/bin/trivy: affected. golang.org/x/net v0.62.0 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97044",
+        "aliases": [
+          "GO-2026-7051"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97044"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97044",
+        "aliases": [
+          "GO-2026-7051"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97044"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97047",
+        "aliases": [
+          "GO-2026-7052"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net@v0.62.0"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. golang.org/x/net v0.62.0 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. golang.org/x/net v0.62.0 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it. /usr/local/bin/trivy: affected. golang.org/x/net v0.62.0 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97047",
+        "aliases": [
+          "GO-2026-7052"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97047"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97047",
+        "aliases": [
+          "GO-2026-7052"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97047"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97048",
+        "aliases": [
+          "GO-2026-7037"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97048"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97048",
+        "aliases": [
+          "GO-2026-7037"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97048"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97049",
+        "aliases": [
+          "GO-2026-7039"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97049"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97049",
+        "aliases": [
+          "GO-2026-7039"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97049"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97050",
+        "aliases": [
+          "GO-2026-7038"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97050"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97050",
+        "aliases": [
+          "GO-2026-7038"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97050"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97053",
+        "aliases": [
+          "GO-2026-7049"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97053"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.3"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "/usr/local/bin/grype: affected. stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97053",
+        "aliases": [
+          "GO-2026-7049"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97053"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-97054",
         "aliases": [
           "GO-2026-6859"
@@ -4554,24 +5834,7 @@
         }
       ],
       "status": "under_investigation",
-      "status_notes": "/usr/local/bin/grype: under investigation. GO-2026-5932 is not a single flaw: it marks the whole golang.org/x/crypto/openpgp package as unmaintained and unsafe by design. govulncheck finds the package in this upstream binary; which of its code paths use it (most likely go-git's commit-signature support) is not established yet. It goes away when the upstream project moves to a maintained OpenPGP library. /usr/local/bin/osv-scanner: under investigation. GO-2026-5932 is not a single flaw: it marks the whole golang.org/x/crypto/openpgp package as unmaintained and unsafe by design. govulncheck finds the package in this upstream binary; which of its code paths use it (most likely go-git's commit-signature support) is not established yet. It goes away when the upstream project moves to a maintained OpenPGP library. /usr/local/bin/skopeo: not affected. GO-2026-5932 marks the whole golang.org/x/crypto/openpgp package as unmaintained and unsafe by design. skopeo is built with containers_image_openpgp (scanner/Dockerfile), so the package serves signature verification only, and that never runs: the signature policy is insecureAcceptAnything and the sidecar never asks skopeo to sign or verify (only `inspect` and `copy`). /usr/local/bin/syft: under investigation. GO-2026-5932 is not a single flaw: it marks the whole golang.org/x/crypto/openpgp package as unmaintained and unsafe by design. govulncheck finds the package in this upstream binary; which of its code paths use it (most likely go-git's commit-signature support) is not established yet. It goes away when the upstream project moves to a maintained OpenPGP library. /usr/local/bin/trivy: under investigation. GO-2026-5932 is not a single flaw: it marks the whole golang.org/x/crypto/openpgp package as unmaintained and unsafe by design. govulncheck finds the package in this upstream binary; which of its code paths use it (most likely go-git's commit-signature support) is not established yet. It goes away when the upstream project moves to a maintained OpenPGP library."
-    },
-    {
-      "vulnerability": {
-        "name": "GO-2026-6905"
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/github.com/blakesmith/ar@v0.0.0-20190502131153-809d4375e1fb"
-            }
-          ]
-        }
-      ],
-      "status": "affected",
-      "action_statement": "/usr/local/bin/grype: affected. github.com/blakesmith/ar v0.0.0-20190502131153-809d4375e1fb in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-6905 in the binary (Reader.Read). No fixed version known. Taken in once the binary is rebuilt with it. /usr/local/bin/syft: affected. github.com/blakesmith/ar v0.0.0-20190502131153-809d4375e1fb in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-6905 in the binary (Reader.Read). No fixed version known. Taken in once the binary is rebuilt with it."
+      "status_notes": "GO-2026-5932 is not a single flaw: it marks the whole golang.org/x/crypto/openpgp package as unmaintained and unsafe by design. govulncheck finds the package in this upstream binary; which of its code paths use it (most likely go-git's commit-signature support) is not established yet. It goes away when the upstream project moves to a maintained OpenPGP library."
     },
     {
       "vulnerability": {
@@ -4795,7 +6058,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
             }
           ]
         }
@@ -4813,7 +6076,7 @@
           "@id": "pkg:oci/hecate-scanner?repository_url=ghcr.io/0x3e4/hecate-scanner",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+              "@id": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
             }
           ]
         }

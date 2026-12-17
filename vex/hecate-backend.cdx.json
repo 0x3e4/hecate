@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:1dbd111e-3598-5469-b2a9-0edd1c68c075",
-  "version": 10,
+  "serialNumber": "urn:uuid:1e0fc654-88f9-506d-88ba-2bf35f9018be",
+  "version": 11,
   "metadata": {
-    "timestamp": "2026-12-08T13:56:00Z",
+    "timestamp": "2026-12-17T14:37:56Z",
     "tools": {
       "components": [
         {
@@ -119,17 +119,17 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5",
+      "bom-ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6",
       "name": "libc-bin",
-      "version": "2.41-12+deb13u5",
-      "purl": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+      "version": "2.41-12+deb13u6",
+      "purl": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:deb/debian/libc6@2.41-12+deb13u5",
+      "bom-ref": "pkg:deb/debian/libc6@2.41-12+deb13u6",
       "name": "libc6",
-      "version": "2.41-12+deb13u5",
-      "purl": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+      "version": "2.41-12+deb13u6",
+      "purl": "pkg:deb/debian/libc6@2.41-12+deb13u6"
     },
     {
       "type": "library",
@@ -259,10 +259,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1",
+      "bom-ref": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1",
       "name": "login.defs",
-      "version": "1:4.17.4-2+deb13u1",
-      "purl": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+      "version": "1:4.17.5-0+deb13u1",
+      "purl": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
     },
     {
       "type": "library",
@@ -308,10 +308,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:deb/debian/passwd@4.17.4-2+deb13u1",
+      "bom-ref": "pkg:deb/debian/passwd@4.17.5-0+deb13u1",
       "name": "passwd",
-      "version": "1:4.17.4-2+deb13u1",
-      "purl": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+      "version": "1:4.17.5-0+deb13u1",
+      "purl": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
     },
     {
       "type": "library",
@@ -343,10 +343,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:generic/python@3.14.10",
+      "bom-ref": "pkg:generic/python@3.14.11",
       "name": "python",
-      "version": "3.14.10",
-      "purl": "pkg:generic/python@3.14.10"
+      "version": "3.14.11",
+      "purl": "pkg:generic/python@3.14.11"
     }
   ],
   "vulnerabilities": [
@@ -372,10 +372,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
         },
         {
-          "ref": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
         }
       ]
     },
@@ -387,10 +387,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -459,10 +459,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -474,10 +474,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -489,10 +489,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -504,10 +504,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -519,10 +519,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -534,10 +534,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -647,10 +647,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
         },
         {
-          "ref": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
         }
       ]
     },
@@ -663,7 +663,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -737,21 +737,6 @@
       ]
     },
     {
-      "id": "CVE-2026-100290",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-102010",
       "analysis": {
         "state": "in_triage",
@@ -802,7 +787,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -815,7 +800,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -900,7 +885,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -913,22 +898,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-115819",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -941,20 +911,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-119170",
-      "analysis": {
-        "state": "not_affected",
-        "justification": "code_not_reachable",
-        "detail": "The regression only weakens hashlib's algorithm checks when OpenSSL runs in FIPS mode. The images' OpenSSL is not configured for FIPS mode. Fixed in CPython 3.14.11, which the images pick up on rebuild."
-      },
-      "affects": [
-        {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -1076,6 +1033,19 @@
       ]
     },
     {
+      "id": "CVE-2026-119586",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-119591",
       "analysis": {
         "state": "not_affected",
@@ -1107,64 +1077,6 @@
       ]
     },
     {
-      "id": "CVE-2026-121757",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-121758",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-124024",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-124249",
-      "analysis": {
-        "state": "not_affected",
-        "justification": "protected_by_mitigating_control",
-        "detail": "A server can delete cookies of other domains from a shared http.cookiejar. The services' httpx clients keep such a jar, but nothing in it carries authority: every outbound request authenticates with headers (API keys, bearer tokens, http.extraHeader for git), never with cookies, so a deleted cookie changes nothing."
-      },
-      "affects": [
-        {
-          "ref": "pkg:generic/python@3.14.10"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-125709",
       "analysis": {
         "state": "in_triage",
@@ -1179,21 +1091,6 @@
         },
         {
           "ref": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-126765",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
         }
       ]
     },
@@ -1216,6 +1113,73 @@
         },
         {
           "ref": "pkg:deb/debian/libpam0g@1.7.0-5"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139841",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139842",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139843",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139845",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145112",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+        },
+        {
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -1246,6 +1210,64 @@
       ]
     },
     {
+      "id": "CVE-2026-146837",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+        },
+        {
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146838",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+        },
+        {
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-148636",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-148716",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+        },
+        {
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-15059",
       "analysis": {
         "state": "not_affected",
@@ -1258,6 +1280,45 @@
         },
         {
           "ref": "pkg:deb/debian/libudev1@257.13-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151128",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151129",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152923",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
         }
       ]
     },
@@ -1283,7 +1344,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -1338,7 +1399,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -1698,21 +1759,6 @@
       ]
     },
     {
-      "id": "CVE-2026-84243",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the backend (uvicorn) process loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-91094",
       "analysis": {
         "state": "not_affected",
@@ -1936,10 +1982,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
         },
         {
-          "ref": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
         }
       ]
     },

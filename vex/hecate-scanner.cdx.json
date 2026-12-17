@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:1ff90084-bed8-5530-ba71-2aa5e2dedf14",
-  "version": 16,
+  "serialNumber": "urn:uuid:66391d60-4736-55fa-ad13-2827c7eb18d5",
+  "version": 17,
   "metadata": {
-    "timestamp": "2026-12-08T13:57:21Z",
+    "timestamp": "2026-12-17T14:37:57Z",
     "tools": {
       "components": [
         {
@@ -133,17 +133,17 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5",
+      "bom-ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6",
       "name": "libc-bin",
-      "version": "2.41-12+deb13u5",
-      "purl": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+      "version": "2.41-12+deb13u6",
+      "purl": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:deb/debian/libc6@2.41-12+deb13u5",
+      "bom-ref": "pkg:deb/debian/libc6@2.41-12+deb13u6",
       "name": "libc6",
-      "version": "2.41-12+deb13u5",
-      "purl": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+      "version": "2.41-12+deb13u6",
+      "purl": "pkg:deb/debian/libc6@2.41-12+deb13u6"
     },
     {
       "type": "library",
@@ -151,6 +151,13 @@
       "name": "libcurl3t64-gnutls",
       "version": "8.14.1-2+deb13u7",
       "purl": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/liberror-perl@0.17030-1",
+      "name": "liberror-perl",
+      "version": "0.17030-1",
+      "purl": "pkg:deb/debian/liberror-perl@0.17030-1"
     },
     {
       "type": "library",
@@ -357,10 +364,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1",
+      "bom-ref": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1",
       "name": "login.defs",
-      "version": "1:4.17.4-2+deb13u1",
-      "purl": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+      "version": "1:4.17.5-0+deb13u1",
+      "purl": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
     },
     {
       "type": "library",
@@ -406,10 +413,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:deb/debian/passwd@4.17.4-2+deb13u1",
+      "bom-ref": "pkg:deb/debian/passwd@4.17.5-0+deb13u1",
       "name": "passwd",
-      "version": "1:4.17.4-2+deb13u1",
-      "purl": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+      "version": "1:4.17.5-0+deb13u1",
+      "purl": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
     },
     {
       "type": "library",
@@ -455,10 +462,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:generic/python@3.14.10",
+      "bom-ref": "pkg:generic/python@3.14.11",
       "name": "python",
-      "version": "3.14.10",
-      "purl": "pkg:generic/python@3.14.10"
+      "version": "3.14.11",
+      "purl": "pkg:generic/python@3.14.11"
     },
     {
       "type": "library",
@@ -497,24 +504,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:golang/github.com/klauspost/compress@v1.20.1",
-      "name": "github.com/klauspost/compress",
-      "version": "v1.20.1",
-      "purl": "pkg:golang/github.com/klauspost/compress@v1.20.1"
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:golang/github.com/opencontainers/selinux@v1.11.1",
       "name": "github.com/opencontainers/selinux",
       "version": "v1.11.1",
       "purl": "pkg:golang/github.com/opencontainers/selinux@v1.11.1"
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:golang/go.opentelemetry.io/otel/sdk@v1.46.0",
-      "name": "go.opentelemetry.io/otel/sdk",
-      "version": "v1.46.0",
-      "purl": "pkg:golang/go.opentelemetry.io/otel/sdk@v1.46.0"
     },
     {
       "type": "library",
@@ -574,6 +567,13 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:golang/golang.org/x/net@v0.62.0",
+      "name": "golang.org/x/net",
+      "version": "v0.62.0",
+      "purl": "pkg:golang/golang.org/x/net@v0.62.0"
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:golang/stdlib@1.27.3",
       "name": "stdlib",
       "version": "go1.27.3",
@@ -581,10 +581,24 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:golang/stdlib@1.27.4",
+      "name": "stdlib",
+      "version": "go1.27.4",
+      "purl": "pkg:golang/stdlib@1.27.4"
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:golang/stdlib@v1.27.3",
       "name": "stdlib",
       "version": "v1.27.3",
       "purl": "pkg:golang/stdlib@v1.27.3"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:golang/stdlib@v1.27.4",
+      "name": "stdlib",
+      "version": "v1.27.4",
+      "purl": "pkg:golang/stdlib@v1.27.4"
     },
     {
       "type": "library",
@@ -599,13 +613,6 @@
       "name": "mcp",
       "version": "1.29.0",
       "purl": "pkg:pypi/mcp@1.29.0"
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/opentelemetry-api@1.37.0",
-      "name": "opentelemetry-api",
-      "version": "1.37.0",
-      "purl": "pkg:pypi/opentelemetry-api@1.37.0"
     },
     {
       "type": "library",
@@ -638,10 +645,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
         },
         {
-          "ref": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
         }
       ]
     },
@@ -653,10 +660,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -797,10 +804,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -833,10 +840,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -848,10 +855,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -863,10 +870,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -878,10 +885,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -893,10 +900,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
         },
         {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
         }
       ]
     },
@@ -1089,10 +1096,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
         },
         {
-          "ref": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
         }
       ]
     },
@@ -1157,7 +1164,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -1284,21 +1291,6 @@
       ]
     },
     {
-      "id": "CVE-2026-100290",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-102010",
       "analysis": {
         "state": "in_triage",
@@ -1349,7 +1341,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -1447,7 +1439,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -1478,6 +1470,42 @@
       ]
     },
     {
+      "id": "CVE-2026-111480",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-111481",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-111482",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-111760",
       "analysis": {
         "state": "in_triage",
@@ -1489,6 +1517,66 @@
         },
         {
           "ref": "pkg:deb/debian/git@2.47.3-0+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-111878",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-111950",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-111951",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-111952",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-111954",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
         }
       ]
     },
@@ -1562,27 +1650,6 @@
         },
         {
           "ref": "pkg:deb/debian/git@2.47.3-0+deb13u1"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-114603",
-      "analysis": {
-        "state": "not_affected",
-        "justification": "code_not_reachable",
-        "detail": "The flaw is in parsing W3C tracestate headers. Semgrep only traces with --trace, which the sidecar does not pass (metrics are off via SEMGREP_SEND_METRICS=off), and it receives no incoming trace context."
-      },
-      "affects": [
-        {
-          "ref": "pkg:pypi/opentelemetry-api@1.37.0"
-        }
-      ],
-      "references": [
-        {
-          "id": "GHSA-xcq7-p3pf-p88h",
-          "source": {
-            "name": "alias"
-          }
         }
       ]
     },
@@ -1672,6 +1739,18 @@
       ]
     },
     {
+      "id": "CVE-2026-115528",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-115559",
       "analysis": {
         "state": "not_affected",
@@ -1680,7 +1759,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -1714,22 +1793,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-115819",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -1742,7 +1806,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -1753,7 +1817,7 @@
         "response": [
           "update"
         ],
-        "detail": "github.com/klauspost/compress v1.18.7 in /usr/local/bin/dive: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it. github.com/klauspost/compress v1.18.7 in /usr/local/bin/dockle: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it. github.com/klauspost/compress v1.20.1 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it."
+        "detail": "github.com/klauspost/compress v1.18.7 in /usr/local/bin/dive: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it. github.com/klauspost/compress v1.18.7 in /usr/local/bin/dockle: govulncheck finds the vulnerable code of GO-2026-6865 in the binary (Compress, Compress1X, Compress4X, Decompress, …). Fixed upstream in 1.20.2. Taken in once the binary is rebuilt with it."
       },
       "affects": [
         {
@@ -1761,20 +1825,11 @@
         },
         {
           "ref": "pkg:golang/github.com/klauspost/compress@v1.18.7"
-        },
-        {
-          "ref": "pkg:golang/github.com/klauspost/compress@v1.20.1"
         }
       ],
       "references": [
         {
           "id": "GHSA-fpmh-frq8-7rj8",
-          "source": {
-            "name": "alias"
-          }
-        },
-        {
-          "id": "GO-2026-6865",
           "source": {
             "name": "alias"
           }
@@ -1884,15 +1939,15 @@
       ]
     },
     {
-      "id": "CVE-2026-119170",
+      "id": "CVE-2026-119252",
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
-        "detail": "The regression only weakens hashlib's algorithm checks when OpenSSL runs in FIPS mode. The images' OpenSSL is not configured for FIPS mode. Fixed in CPython 3.14.11, which the images pick up on rebuild."
+        "detail": "liberror-perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:deb/debian/liberror-perl@0.17030-1"
         }
       ]
     },
@@ -2005,6 +2060,18 @@
       ]
     },
     {
+      "id": "CVE-2026-119586",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-119591",
       "analysis": {
         "state": "in_triage",
@@ -2048,64 +2115,6 @@
       ]
     },
     {
-      "id": "CVE-2026-121757",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-121758",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-124024",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-124249",
-      "analysis": {
-        "state": "not_affected",
-        "justification": "protected_by_mitigating_control",
-        "detail": "A server can delete cookies of other domains from a shared http.cookiejar. The services' httpx clients keep such a jar, but nothing in it carries authority: every outbound request authenticates with headers (API keys, bearer tokens, http.extraHeader for git), never with cookies, so a deleted cookie changes nothing."
-      },
-      "affects": [
-        {
-          "ref": "pkg:generic/python@3.14.10"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-124317",
       "analysis": {
         "state": "not_affected",
@@ -2115,6 +2124,54 @@
       "affects": [
         {
           "ref": "pkg:deb/debian/libexpat1@2.9.0-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-124333",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-124334",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-124335",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-125700",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "curl is in use: the scanner sidecar and the scanners it runs loads or runs libcurl3t64-gnutls (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2+deb13u7"
         }
       ]
     },
@@ -2133,42 +2190,6 @@
         },
         {
           "ref": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-126360",
-      "analysis": {
-        "state": "not_affected",
-        "justification": "code_not_reachable",
-        "detail": "The flaw is in parsing W3C tracestate headers. Semgrep only traces with --trace, which the sidecar does not pass (metrics are off via SEMGREP_SEND_METRICS=off), and it receives no incoming trace context."
-      },
-      "affects": [
-        {
-          "ref": "pkg:pypi/opentelemetry-api@1.37.0"
-        }
-      ],
-      "references": [
-        {
-          "id": "GHSA-mf5v-w3w3-f6cg",
-          "source": {
-            "name": "alias"
-          }
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-126765",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
         }
       ]
     },
@@ -2217,16 +2238,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:golang/go.opentelemetry.io/otel/sdk@v1.46.0"
-        },
-        {
           "ref": "pkg:golang/go.opentelemetry.io/otel/trace@v1.35.0"
         },
         {
           "ref": "pkg:golang/go.opentelemetry.io/otel/trace@v1.45.0"
-        },
-        {
-          "ref": "pkg:golang/go.opentelemetry.io/otel/trace@v1.46.0"
         },
         {
           "ref": "pkg:golang/go.opentelemetry.io/otel/trace@v1.46.0"
@@ -2257,9 +2272,6 @@
         },
         {
           "ref": "pkg:golang/go.opentelemetry.io/otel@v1.45.0"
-        },
-        {
-          "ref": "pkg:golang/go.opentelemetry.io/otel@v1.46.0"
         },
         {
           "ref": "pkg:golang/go.opentelemetry.io/otel@v1.46.0"
@@ -2305,6 +2317,48 @@
         },
         {
           "ref": "pkg:deb/debian/libsasl2-modules-db@2.1.28+dfsg1-9"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-131917",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-131918",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
         }
       ]
     },
@@ -2370,6 +2424,27 @@
       ]
     },
     {
+      "id": "CVE-2026-137717",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-137898",
       "analysis": {
         "state": "not_affected",
@@ -2418,6 +2493,115 @@
       ]
     },
     {
+      "id": "CVE-2026-138338",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139841",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139842",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139843",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139845",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-139881",
       "analysis": {
         "state": "not_affected",
@@ -2457,6 +2641,84 @@
       ]
     },
     {
+      "id": "CVE-2026-144713",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144714",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144716",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "krb5 is in use: the scanner sidecar and the scanners it runs loads or runs libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u2"
+        },
+        {
+          "ref": "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u2"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145112",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+        },
+        {
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-145576",
       "analysis": {
         "state": "in_triage",
@@ -2481,6 +2743,73 @@
       ]
     },
     {
+      "id": "CVE-2026-146837",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+        },
+        {
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146838",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+        },
+        {
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-148636",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-148716",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u6"
+        },
+        {
+          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-15059",
       "analysis": {
         "state": "not_affected",
@@ -2493,6 +2822,62 @@
         },
         {
           "ref": "pkg:deb/debian/libudev1@257.13-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151128",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151129",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "libperl5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-base is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json). perl-modules-5.40 is part of the base image, but the scanner sidecar and the scanners it runs never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-scanner.json)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libperl5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl-modules-5.40@5.40.1-6+deb13u1"
+        },
+        {
+          "ref": "pkg:deb/debian/perl@5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152923",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
         }
       ]
     },
@@ -2527,7 +2912,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -2607,7 +2992,7 @@
       },
       "affects": [
         {
-          "ref": "pkg:generic/python@3.14.10"
+          "ref": "pkg:generic/python@3.14.11"
         }
       ]
     },
@@ -3254,21 +3639,6 @@
       ]
     },
     {
-      "id": "CVE-2026-84243",
-      "analysis": {
-        "state": "in_triage",
-        "detail": "glibc is in use: the scanner sidecar and the scanners it runs loads or runs libc6 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc-bin@2.41-12+deb13u5"
-        },
-        {
-          "ref": "pkg:deb/debian/libc6@2.41-12+deb13u5"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-8458",
       "analysis": {
         "state": "not_affected",
@@ -3724,6 +4094,252 @@
       ]
     },
     {
+      "id": "CVE-2026-97044",
+      "analysis": {
+        "state": "exploitable",
+        "response": [
+          "update"
+        ],
+        "detail": "golang.org/x/net v0.62.0 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it. golang.org/x/net v0.62.0 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it. golang.org/x/net v0.62.0 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7051 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/golang.org/x/net@v0.62.0"
+        },
+        {
+          "ref": "pkg:golang/golang.org/x/net@v0.62.0"
+        },
+        {
+          "ref": "pkg:golang/golang.org/x/net@v0.62.0"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.4"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.4"
+        }
+      ],
+      "references": [
+        {
+          "id": "GO-2026-7051",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97047",
+      "analysis": {
+        "state": "exploitable",
+        "response": [
+          "update"
+        ],
+        "detail": "golang.org/x/net v0.62.0 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it. golang.org/x/net v0.62.0 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it. golang.org/x/net v0.62.0 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 0.64.0. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7052 in the binary (ClientConn.Close, ClientConn.Do, ClientConn.Ping, ClientConn.Read, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/golang.org/x/net@v0.62.0"
+        },
+        {
+          "ref": "pkg:golang/golang.org/x/net@v0.62.0"
+        },
+        {
+          "ref": "pkg:golang/golang.org/x/net@v0.62.0"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.4"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.4"
+        }
+      ],
+      "references": [
+        {
+          "id": "GO-2026-7052",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97048",
+      "analysis": {
+        "state": "exploitable",
+        "response": [
+          "update"
+        ],
+        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.4"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.4"
+        }
+      ],
+      "references": [
+        {
+          "id": "GO-2026-7037",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97049",
+      "analysis": {
+        "state": "exploitable",
+        "response": [
+          "update"
+        ],
+        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.4"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.4"
+        }
+      ],
+      "references": [
+        {
+          "id": "GO-2026-7039",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97050",
+      "analysis": {
+        "state": "exploitable",
+        "response": [
+          "update"
+        ],
+        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.4"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.4"
+        }
+      ],
+      "references": [
+        {
+          "id": "GO-2026-7038",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97053",
+      "analysis": {
+        "state": "exploitable",
+        "response": [
+          "update"
+        ],
+        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@1.27.4"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.3"
+        },
+        {
+          "ref": "pkg:golang/stdlib@v1.27.4"
+        }
+      ],
+      "references": [
+        {
+          "id": "GO-2026-7049",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-97054",
       "analysis": {
         "state": "not_affected",
@@ -3736,12 +4352,6 @@
         },
         {
           "ref": "pkg:golang/stdlib@1.27.3"
-        },
-        {
-          "ref": "pkg:golang/stdlib@1.27.3"
-        },
-        {
-          "ref": "pkg:golang/stdlib@v1.27.3"
         },
         {
           "ref": "pkg:golang/stdlib@v1.27.3"
@@ -3781,7 +4391,7 @@
       "id": "GO-2026-5932",
       "analysis": {
         "state": "in_triage",
-        "detail": "GO-2026-5932 is not a single flaw: it marks the whole golang.org/x/crypto/openpgp package as unmaintained and unsafe by design. govulncheck finds the package in this upstream binary; which of its code paths use it (most likely go-git's commit-signature support) is not established yet. It goes away when the upstream project moves to a maintained OpenPGP library. GO-2026-5932 marks the whole golang.org/x/crypto/openpgp package as unmaintained and unsafe by design. skopeo is built with containers_image_openpgp (scanner/Dockerfile), so the package serves signature verification only, and that never runs: the signature policy is insecureAcceptAnything and the sidecar never asks skopeo to sign or verify (only `inspect` and `copy`)."
+        "detail": "GO-2026-5932 is not a single flaw: it marks the whole golang.org/x/crypto/openpgp package as unmaintained and unsafe by design. govulncheck finds the package in this upstream binary; which of its code paths use it (most likely go-git's commit-signature support) is not established yet. It goes away when the upstream project moves to a maintained OpenPGP library."
       },
       "affects": [
         {
@@ -3789,33 +4399,6 @@
         },
         {
           "ref": "pkg:golang/golang.org/x/crypto@v0.58.0"
-        },
-        {
-          "ref": "pkg:golang/golang.org/x/crypto@v0.58.0"
-        },
-        {
-          "ref": "pkg:golang/golang.org/x/crypto@v0.58.0"
-        },
-        {
-          "ref": "pkg:golang/golang.org/x/crypto@v0.58.0"
-        }
-      ]
-    },
-    {
-      "id": "GO-2026-6905",
-      "analysis": {
-        "state": "exploitable",
-        "response": [
-          "can_not_fix"
-        ],
-        "detail": "github.com/blakesmith/ar v0.0.0-20190502131153-809d4375e1fb in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-6905 in the binary (Reader.Read). No fixed version known. Taken in once the binary is rebuilt with it. github.com/blakesmith/ar v0.0.0-20190502131153-809d4375e1fb in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-6905 in the binary (Reader.Read). No fixed version known. Taken in once the binary is rebuilt with it."
-      },
-      "affects": [
-        {
-          "ref": "pkg:golang/github.com/blakesmith/ar@v0.0.0-20190502131153-809d4375e1fb"
-        },
-        {
-          "ref": "pkg:golang/github.com/blakesmith/ar@v0.0.0-20190502131153-809d4375e1fb"
         }
       ]
     },
@@ -3981,10 +4564,10 @@
       },
       "affects": [
         {
-          "ref": "pkg:deb/debian/login.defs@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/login.defs@4.17.5-0+deb13u1"
         },
         {
-          "ref": "pkg:deb/debian/passwd@4.17.4-2+deb13u1"
+          "ref": "pkg:deb/debian/passwd@4.17.5-0+deb13u1"
         }
       ]
     },
