@@ -34,15 +34,17 @@ log = structlog.get_logger()
 ROLLUP_VERSION = 1
 # Findings that are not package vulnerabilities have tabs of their own.
 NON_VULN_TYPES = ("malicious-indicator", "compliance-check", "sast-finding", "secret-finding")
-# What a row keeps of long fields.
 TITLE_MAX = 500
-URLS_MAX = 10
 
-_SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "negligible": 4, "unknown": 5}
+# Worst last: a severity's score is its index, so ``$max`` is the worst and a
+# descending sort puts critical first (the strings sort alphabetically).
+SEVERITY_ORDER = ("unknown", "negligible", "low", "medium", "high", "critical")
+_SEVERITY_SCORE = {name: i for i, name in enumerate(SEVERITY_ORDER)}
 
+KEY_FIELDS = ("vulnerability_id", "package_name", "package_version")
 CONSOLIDATED_SORT_FIELDS: dict[str, str] = {
     "cvss_score": "cvss_score",
-    "severity": "severity",
+    "severity": "severity_score",
     "package_name": "_id.package_name",
     "package_version": "_id.package_version",
     "vulnerability_id": "_id.vulnerability_id",
@@ -52,9 +54,27 @@ CONSOLIDATED_SORT_FIELDS: dict[str, str] = {
 
 FINDING_PROJECTION = {
     "_id": 0, "vulnerability_id": 1, "package_name": 1, "package_version": 1, "severity": 1,
-    "fix_version": 1, "fix_state": 1, "title": 1, "scanner": 1, "cvss_score": 1, "urls": 1,
+    "fix_version": 1, "fix_state": 1, "title": 1, "scanner": 1, "cvss_score": 1,
     "dependency_scope": 1, "package_type": 1, "package_path": 1,
 }
+
+
+def severity_score(severity: Any) -> int:
+    return _SEVERITY_SCORE.get(str(severity or "").lower(), 0)
+
+
+def severity_score_expr(field: str = "$severity") -> dict[str, Any]:
+    """The aggregation twin of ``severity_score`` (an unknown label scores 0)."""
+    return {"$max": [0, {"$indexOfArray": [list(SEVERITY_ORDER), {"$toLower": {"$ifNull": [field, ""]}}]}]}
+
+
+def consolidated_sort(sort_by: str, sort_order: str) -> dict[str, int]:
+    """Sort spec with the whole group key as tie-breaker, so paging is stable."""
+    field = CONSOLIDATED_SORT_FIELDS.get(sort_by, "cvss_score")
+    spec = {field: -1 if sort_order == "desc" else 1}
+    for key in KEY_FIELDS:
+        spec.setdefault(f"_id.{key}", 1)
+    return spec
 
 
 def _first(current: Any, value: Any) -> Any:
@@ -66,7 +86,8 @@ def rollup_rows(findings: Iterable[dict[str, Any]], target_id: str, scan_id: str
 
     Scanners are merged, the CVSS score is the highest, the severity the worst,
     the dependency scope the strongest (runtime > optional > dev, as ``$max`` on
-    the string), everything else the first value that is set.
+    the string), everything else the first value that is set. No URLs: the
+    list reads them from ``scan_findings`` for the rows of its page only.
     """
     rows: dict[tuple[Any, Any, Any], dict[str, Any]] = {}
     for f in findings:
@@ -81,29 +102,25 @@ def rollup_rows(findings: Iterable[dict[str, Any]], target_id: str, scan_id: str
                 "vulnerability_id": key[0],
                 "package_name": key[1],
                 "package_version": key[2],
-                "severity": None,
+                "severity_score": None,
                 "fix_version": None,
                 "fix_state": None,
                 "title": None,
                 "scanners": [],
                 "cvss_score": None,
-                "urls": [],
                 "dependency_scope": None,
                 "package_type": None,
                 "package_path": None,
             }
-        severity = f.get("severity")
-        if severity and (row["severity"] is None
-                         or _SEVERITY_RANK.get(severity, 5) < _SEVERITY_RANK.get(row["severity"], 5)):
-            row["severity"] = severity
+        if f.get("severity"):
+            score = severity_score(f["severity"])
+            if row["severity_score"] is None or score > row["severity_score"]:
+                row["severity_score"] = score
         for field in ("fix_version", "fix_state", "package_type", "package_path"):
             row[field] = _first(row[field], f.get(field))
         title = f.get("title")
         if not row["title"] and isinstance(title, str) and title:
             row["title"] = title[:TITLE_MAX]
-        urls = f.get("urls")
-        if not row["urls"] and isinstance(urls, list) and urls:
-            row["urls"] = [u for u in urls if isinstance(u, str)][:URLS_MAX]
         scanner = f.get("scanner")
         if isinstance(scanner, str) and scanner and scanner not in row["scanners"]:
             row["scanners"].append(scanner)
@@ -115,10 +132,22 @@ def rollup_rows(findings: Iterable[dict[str, Any]], target_id: str, scan_id: str
             row["dependency_scope"] = scope
     for row in rows.values():
         row["scanners"].sort()
+        if row["severity_score"] is None:
+            row["severity_score"] = 0
     return list(rows.values())
 
 
-def consolidated_pipeline(
+def _base_match(scan_ids: list[str], search: str | None, severity: str | None) -> dict[str, Any]:
+    match: dict[str, Any] = {"scan_id": {"$in": scan_ids}}
+    if search:
+        regex = contains_regex(search)
+        match["$or"] = [{"vulnerability_id": regex}, {"package_name": regex}, {"title": regex}]
+    if severity:
+        match["severity_score"] = severity_score(severity)
+    return match
+
+
+def page_pipeline(
     scan_ids: list[str],
     *,
     search: str | None = None,
@@ -128,60 +157,60 @@ def consolidated_pipeline(
     limit: int = 50,
     offset: int = 0,
 ) -> list[dict[str, Any]]:
-    """The consolidated findings list over rollup rows, grouped across targets."""
-    match: dict[str, Any] = {"scan_id": {"$in": scan_ids}}
-    if search:
-        regex = contains_regex(search)
-        match["$or"] = [{"vulnerability_id": regex}, {"package_name": regex}, {"title": regex}]
-    if severity:
-        match["severity"] = severity
-    sort_field = CONSOLIDATED_SORT_FIELDS.get(sort_by, "cvss_score")
-    direction = -1 if sort_order == "desc" else 1
+    """Step 1: group only what sorting needs, count the groups and cut the page."""
     return [
-        {"$match": match},
+        {"$match": _base_match(scan_ids, search, severity)},
         {"$group": {
-            "_id": {
-                "vulnerability_id": "$vulnerability_id",
-                "package_name": "$package_name",
-                "package_version": "$package_version",
-            },
-            "severity": {"$first": "$severity"},
+            "_id": {key: f"${key}" for key in KEY_FIELDS},
+            "cvss_score": {"$max": "$cvss_score"},
+            "severity_score": {"$max": "$severity_score"},
+            "fix_version": {"$first": "$fix_version"},
+            # One row per target and key: the row count is the target count.
+            "target_count": {"$sum": 1},
+        }},
+        {"$sort": consolidated_sort(sort_by, sort_order)},
+        {"$facet": {
+            "total": [{"$count": "count"}],
+            "keys": [{"$skip": offset}, {"$limit": limit}, {"$project": {"_id": 1}}],
+        }},
+    ]
+
+
+def detail_pipeline(scan_ids: list[str], keys: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Step 2: the full groups of one page's keys."""
+    return [
+        {"$match": {"$or": keys, "scan_id": {"$in": scan_ids}}},
+        {"$group": {
+            "_id": {key: f"${key}" for key in KEY_FIELDS},
+            "severity_score": {"$max": "$severity_score"},
             "fix_version": {"$first": "$fix_version"},
             "fix_state": {"$first": "$fix_state"},
             "title": {"$first": "$title"},
             "scanner_lists": {"$push": "$scanners"},
             "targets": {"$addToSet": {"target_id": "$target_id", "scan_id": "$scan_id"}},
             "cvss_score": {"$max": "$cvss_score"},
-            "urls": {"$first": "$urls"},
             "dependency_scope": {"$max": "$dependency_scope"},
             "package_type": {"$first": "$package_type"},
             "package_path": {"$first": "$package_path"},
-        }},
-        {"$addFields": {
-            "target_count": {"$size": "$targets"},
-            "scanners": {"$reduce": {
-                "input": "$scanner_lists", "initialValue": [], "in": {"$setUnion": ["$$value", "$$this"]},
-            }},
-        }},
-        {"$project": {"scanner_lists": 0}},
-        {"$sort": {sort_field: direction, "_id.package_name": 1}},
-        {"$facet": {
-            "total": [{"$count": "count"}],
-            "items": [{"$skip": offset}, {"$limit": limit}],
         }},
     ]
 
 
 def map_consolidated_item(item: dict[str, Any]) -> dict[str, Any]:
+    scanners: set[str] = set(item.get("scanners") or [])
+    for group in item.get("scanner_lists") or []:
+        scanners.update(group or [])
+    score = item.get("severity_score")
+    severity = SEVERITY_ORDER[score] if isinstance(score, int) and 0 <= score < len(SEVERITY_ORDER) else item.get("severity")
     return {
         "vulnerability_id": item["_id"]["vulnerability_id"],
         "package_name": item["_id"]["package_name"],
         "package_version": item["_id"]["package_version"],
-        "severity": item.get("severity"),
+        "severity": severity,
         "fix_version": item.get("fix_version"),
         "fix_state": item.get("fix_state") or "unknown",
         "title": item.get("title"),
-        "scanners": sorted(item.get("scanners") or []),
+        "scanners": sorted(scanners),
         "targets": item.get("targets", []),
         "cvss_score": item.get("cvss_score"),
         "urls": item.get("urls") or [],
@@ -201,6 +230,8 @@ class ScanFindingRollupRepository:
         collection = database[settings.mongo_scan_findings_current_collection]
         await collection.create_index("scan_id")
         await collection.create_index("target_id")
+        # The page's detail step looks its keys up.
+        await collection.create_index([(key, 1) for key in KEY_FIELDS])
         return cls(collection)
 
     async def replace_target(self, target_id: str, rows: list[dict[str, Any]]) -> None:
@@ -224,16 +255,24 @@ class ScanFindingRollupRepository:
     async def list_consolidated(
         self, scan_ids: list[str], **kwargs: Any,
     ) -> tuple[int, list[dict[str, Any]]]:
+        """One page of the consolidated list: sort keys first, full groups for the page only."""
         if not scan_ids:
             return 0, []
-        result = await self.collection.aggregate(
-            consolidated_pipeline(scan_ids, **kwargs), allowDiskUse=True,
-        ).to_list(1)
+        result = await self.collection.aggregate(page_pipeline(scan_ids, **kwargs), allowDiskUse=True).to_list(1)
         if not result:
             return 0, []
-        doc = result[0]
-        total = doc["total"][0]["count"] if doc["total"] else 0
-        return total, [map_consolidated_item(item) for item in doc["items"]]
+        total = result[0]["total"][0]["count"] if result[0]["total"] else 0
+        keys = [doc["_id"] for doc in result[0]["keys"]]
+        if not keys:
+            return total, []
+        groups = await self.collection.aggregate(detail_pipeline(scan_ids, keys)).to_list(None)
+        by_key = {tuple(g["_id"].get(k) for k in KEY_FIELDS): g for g in groups}
+        items = []
+        for key in keys:
+            group = by_key.get(tuple(key.get(k) for k in KEY_FIELDS))
+            if group is not None:
+                items.append(map_consolidated_item(group))
+        return total, items
 
     async def count_consolidated(self, scan_ids: list[str]) -> int:
         if not scan_ids:

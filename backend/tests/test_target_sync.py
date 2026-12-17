@@ -136,27 +136,27 @@ async def test_target_lists_leave_retired_targets_out() -> None:
 
 
 class _ScansCapture:
-    """A scans collection that records aggregations, next to a fake targets collection."""
+    """A scans collection that answers with one latest scan per target, next to a fake targets collection."""
 
     def __init__(self, targets: list[dict[str, Any]]) -> None:
         self.pipelines: list[list[dict[str, Any]]] = []
         self.database = {"scan_targets": FakeCollection(targets)}
+        self.groups = [{"_id": t["_id"], "scan_id": f"scan-{t['_id']}"} for t in targets]
 
     def aggregate(self, pipeline: list[dict[str, Any]], **_kwargs: Any) -> Any:
         self.pipelines.append(pipeline)
+        wanted = pipeline[0]["$match"].get("target_id")
 
         async def rows() -> Any:
-            if False:  # pragma: no cover - an empty async generator
-                yield {}
+            for group in self.groups:
+                if wanted is None or group["_id"] == wanted:
+                    yield group
 
         return rows()
 
 
 async def test_latest_scans_leave_retired_targets_out() -> None:
     capture = _ScansCapture([_target("a"), _target("b", retired=True)])
-    await ScanRepository(capture).get_latest_completed_scan_ids()
-    condition = capture.pipelines[0][0]["$match"]["target_id"]
-    assert condition["$nin"] == ["b"] and "$not" in condition
+    assert await ScanRepository(capture).get_latest_completed_scan_ids() == ["scan-a"]
     # A target asked for by id answers even when retired (its detail page).
-    await ScanRepository(capture).get_latest_completed_scan_ids(target_id="b")
-    assert capture.pipelines[1][0]["$match"]["target_id"] == "b"
+    assert await ScanRepository(capture).get_latest_completed_scan_ids(target_id="b") == ["scan-b"]

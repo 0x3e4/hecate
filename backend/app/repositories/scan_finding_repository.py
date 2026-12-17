@@ -411,18 +411,14 @@ class ScanFindingRepository:
         if severity:
             match_stage["severity"] = severity
 
-        # Build sort specification
-        allowed_sort_fields: dict[str, str] = {
-            "cvss_score": "cvss_score",
-            "severity": "severity",
-            "package_name": "_id.package_name",
-            "package_version": "_id.package_version",
-            "vulnerability_id": "_id.vulnerability_id",
-            "fix_version": "fix_version",
-            "targets": "target_count",
-        }
-        sort_field = allowed_sort_fields.get(sort_by, "cvss_score")
-        direction = -1 if sort_order == "desc" else 1
+        # The fallback when the rollup (scan_finding_rollup_repository.py) is not
+        # complete: same sort (severity by rank, the whole key as tie-breaker so
+        # paging is stable) and the same item shape.
+        from app.repositories.scan_finding_rollup_repository import (
+            consolidated_sort,
+            map_consolidated_item,
+            severity_score_expr,
+        )
 
         pipeline: list[dict[str, Any]] = [
             {"$match": match_stage},
@@ -432,7 +428,7 @@ class ScanFindingRepository:
                     "package_name": "$package_name",
                     "package_version": "$package_version",
                 },
-                "severity": {"$first": "$severity"},
+                "severity_score": {"$max": severity_score_expr()},
                 "fix_version": {"$first": "$fix_version"},
                 "fix_state": {"$first": "$fix_state"},
                 "title": {"$first": "$title"},
@@ -449,37 +445,19 @@ class ScanFindingRepository:
                 "package_path": {"$first": "$package_path"},
             }},
             {"$addFields": {"target_count": {"$size": "$targets"}}},
-            {"$sort": {sort_field: direction, "_id.package_name": 1}},
+            {"$sort": consolidated_sort(sort_by, sort_order)},
             {"$facet": {
                 "total": [{"$count": "count"}],
                 "items": [{"$skip": offset}, {"$limit": limit}],
             }},
         ]
         try:
-            result = await self.collection.aggregate(pipeline).to_list(1)
+            result = await self.collection.aggregate(pipeline, allowDiskUse=True).to_list(1)
             if not result:
                 return 0, []
             doc = result[0]
             total = doc["total"][0]["count"] if doc["total"] else 0
-            items: list[dict[str, Any]] = []
-            for item in doc["items"]:
-                items.append({
-                    "vulnerability_id": item["_id"]["vulnerability_id"],
-                    "package_name": item["_id"]["package_name"],
-                    "package_version": item["_id"]["package_version"],
-                    "severity": item["severity"],
-                    "fix_version": item.get("fix_version"),
-                    "fix_state": item.get("fix_state", "unknown"),
-                    "title": item.get("title"),
-                    "scanners": sorted(item.get("scanners", [])),
-                    "targets": item.get("targets", []),
-                    "cvss_score": item.get("cvss_score"),
-                    "urls": item.get("urls", []),
-                    "package_type": item.get("package_type"),
-                    "package_path": item.get("package_path"),
-                    "dependency_scope": item.get("dependency_scope"),
-                })
-            return total, items
+            return total, [map_consolidated_item(item) for item in doc["items"]]
         except PyMongoError as exc:
             log.warning("scan_finding_repository.list_across_scans_consolidated_failed", error=str(exc))
             return 0, []

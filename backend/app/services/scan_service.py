@@ -2510,6 +2510,7 @@ class ScanService:
                 return cached
             try:
                 result = await self.rollup_repo.list_consolidated(scan_ids, **params)
+                await self._attach_finding_urls(result[1])
             except PyMongoError as exc:
                 log.warning("scan_service.rollup_findings_failed", error=str(exc))
             else:
@@ -2639,6 +2640,35 @@ class ScanService:
         if changed:
             self.current_views_changed()
         return bool(changed)
+
+    async def _attach_finding_urls(self, items: list[dict[str, Any]]) -> None:
+        """Advisory URLs for one page of the consolidated list, read from ``scan_findings``.
+
+        The rollup rows leave them out (they are most of a row's size); one
+        query per page, each key in one of its scans, through the scan_id index.
+        """
+        clauses = []
+        for item in items:
+            targets = item.get("targets") or []
+            if not targets:
+                continue
+            clauses.append({
+                "scan_id": targets[0].get("scan_id"),
+                **{key: item.get(key) for key in ("vulnerability_id", "package_name", "package_version")},
+            })
+        if not clauses:
+            return
+        found: dict[tuple[Any, Any, Any], list[str]] = {}
+        cursor = self.finding_repo.collection.find(
+            {"$or": clauses, "urls.0": {"$exists": True}},
+            {"_id": 0, "vulnerability_id": 1, "package_name": 1, "package_version": 1, "urls": 1},
+        )
+        async for f in cursor:
+            key = (f.get("vulnerability_id"), f.get("package_name"), f.get("package_version"))
+            if key not in found and isinstance(f.get("urls"), list):
+                found[key] = [u for u in f["urls"] if isinstance(u, str)]
+        for item in items:
+            item["urls"] = found.get((item.get("vulnerability_id"), item.get("package_name"), item.get("package_version")), [])
 
     async def get_latest_completed_scan_ids(
         self, target_id: str | None = None

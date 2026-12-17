@@ -114,10 +114,55 @@ async def test_scan_list_for_one_target_is_unchanged() -> None:
     assert capture.queries[0] == {"target_id": "ghcr.io/org/app", "status": "completed"}
 
 
-async def test_latest_scan_per_target_leaves_checks_out() -> None:
-    capture = _Capture()
-    await ScanRepository(capture).get_latest_completed_scan_ids()
-    assert _excludes_checks(capture.queries[0]["target_id"])
+class _Grouped:
+    """Answers an aggregation with fixed (target, latest scan) groups."""
+
+    def __init__(self, groups: list[dict[str, Any]]) -> None:
+        self.groups = groups
+        self.pipelines: list[list[dict[str, Any]]] = []
+
+    def aggregate(self, pipeline: list[dict[str, Any]]) -> "_Grouped":
+        self.pipelines.append(pipeline)
+        return self
+
+    def __aiter__(self) -> Any:
+        async def gen() -> Any:
+            for group in self.groups:
+                yield group
+        return gen()
+
+
+async def test_latest_scan_per_target_leaves_checks_and_retired_targets_out() -> None:
+    groups = _Grouped([
+        {"_id": "repo-a", "scan_id": "s1"},
+        {"_id": "check:abc", "scan_id": "s2"},
+        {"_id": "one-time-upload:def", "scan_id": "s3"},
+        {"_id": "host-gone", "scan_id": "s4"},
+    ])
+    repo = ScanRepository(groups)
+
+    async def retired() -> list[str]:
+        return ["host-gone"]
+
+    repo._retired_target_ids = retired  # type: ignore[method-assign]
+    assert await repo.get_latest_completed_scan_ids() == ["s1"]
+    # Exactly the (status, target_id, created_at) index: MongoDB then reads one
+    # entry per target (DISTINCT_SCAN). A condition on target_id would cost that.
+    pipeline = groups.pipelines[0]
+    assert pipeline[0] == {"$match": {"status": "completed"}}
+    assert pipeline[1] == {"$sort": {"status": 1, "target_id": 1, "created_at": -1}}
+
+
+async def test_latest_scan_of_one_target_answers_even_when_retired() -> None:
+    groups = _Grouped([{"_id": "host-gone", "scan_id": "s4"}])
+    repo = ScanRepository(groups)
+
+    async def retired() -> list[str]:
+        return ["host-gone"]
+
+    repo._retired_target_ids = retired  # type: ignore[method-assign]
+    assert await repo.get_latest_completed_scan_ids("host-gone") == ["s4"]
+    assert groups.pipelines[0][0] == {"$match": {"status": "completed", "target_id": "host-gone"}}
 
 
 async def test_findings_by_vulnerability_leave_checks_out() -> None:
