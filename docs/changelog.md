@@ -15,6 +15,14 @@ generated from it on every semver tag. The format follows
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [2.7.0] - 2026-12-17
+
+### Added
+
 - **Scan history retention** ([#4](https://github.com/0x3e4/hecate/issues/4)): `SCA_SCAN_HISTORY_KEEP=N` keeps the newest N completed scans per target; older ones are deleted hourly with their findings and SBOM. Release scans stay, and so do failed or cancelled runs newer than the kept ones. Off by default (`0` keeps every scan). Pushed SBOMs store all their findings again on every change, so their history grew without bound.
 - **Retired targets** ([#4](https://github.com/0x3e4/hecate/issues/4)): `POST /api/v1/scans/targets/sync` takes a prefix and every SBOM-import target id the source still runs under it (`{"prefix": "k8s:prod-eu/", "targetIds": [...]}`). Targets under the prefix that the list leaves out are retired: their history stays, but their latest scan leaves the consolidated Findings, SBOM and Security Alerts tabs, the badge counts, the dashboard, the advisories and the VEX rules. Listed retired targets come back, and so does any retired target on its next push. It takes the pushes' `sbom:import` token (limited by its target patterns) or an editor; `dryRun` reports the counts, and retiring more than half of the prefix's active targets needs `force` (else `409`). SCA → Targets hides retired targets behind **Show retired**; the target page shows **Retire** / **Bring back**. Audited as `scan_targets_synced`.
 
