@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/0x3e4/hecate-docs@sha256:992a612c9454a7d3270b55eec953f40630003748282ad04241e06501f6aef4e4",
+  "image": "ghcr.io/0x3e4/hecate-docs@sha256:47f6c4e6635e378dc337a51f4165b01f6494af18eac3415412bec71cdad86814",
   "collectedWith": "vex/tools/collect.sh",
   "loadedPackages": [
     "busybox",
@@ -11,7 +11,5 @@
     "zlib"
   ],
   "govulncheck": {},
-  "statementBasis": {
-    "assessment": 3
-  }
+  "statementBasis": {}
 }

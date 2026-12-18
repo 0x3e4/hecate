@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:66391d60-4736-55fa-ad13-2827c7eb18d5",
-  "version": 17,
+  "serialNumber": "urn:uuid:4376323f-0164-5340-9774-918d96795bd3",
+  "version": 18,
   "metadata": {
-    "timestamp": "2026-12-17T14:37:57Z",
+    "timestamp": "2026-12-18T18:20:43Z",
     "tools": {
       "components": [
         {
@@ -2882,6 +2882,54 @@
       ]
     },
     {
+      "id": "CVE-2026-154739",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154740",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154741",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154742",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "sqlite3 is in use: the scanner sidecar and the scanners it runs loads or runs libsqlite3-0 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-15534",
       "analysis": {
         "state": "not_affected",
@@ -4194,7 +4242,7 @@
         "response": [
           "update"
         ],
-        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7037 in the binary (Part.FileName, Part.FormName, Reader.ReadForm, Request.FormFile, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
       },
       "affects": [
         {
@@ -4232,7 +4280,7 @@
         "response": [
           "update"
         ],
-        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7039 in the binary (Part.FileName, Part.FormName, Reader.ReadForm). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
       },
       "affects": [
         {
@@ -4270,7 +4318,7 @@
         "response": [
           "update"
         ],
-        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
+        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7038 in the binary (Decoder.Decode, Marshal, MarshalEncode, MarshalWrite, …). Fixed upstream in 1.27.5. Taken in once the binary is rebuilt with it."
       },
       "affects": [
         {
@@ -4308,7 +4356,7 @@
         "response": [
           "update"
         ],
-        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
+        "detail": "stdlib v1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib v1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/grype: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.3 in /usr/local/bin/syft: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it. stdlib go1.27.4 in /usr/local/bin/trivy: govulncheck finds the vulnerable code of GO-2026-7049 in the binary (Client.CloseIdleConnections, Client.Do, Client.Get, Client.Head, …). Fixed upstream in 1.26.12, 1.27.5. Taken in once the binary is rebuilt with it."
       },
       "affects": [
         {

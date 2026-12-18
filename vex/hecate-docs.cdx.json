@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:7b770198-66a6-5eae-9c41-2c500e11833a",
-  "version": 6,
+  "serialNumber": "urn:uuid:a272734d-7fa6-5f07-98d0-f61891f72e26",
+  "version": 7,
   "metadata": {
-    "timestamp": "2026-12-17T14:37:56Z",
+    "timestamp": "2026-12-18T18:20:43Z",
     "tools": {
       "components": [
         {
@@ -25,48 +25,6 @@
       "name": "ghcr.io/0x3e4/hecate-docs"
     }
   },
-  "components": [
-    {
-      "type": "library",
-      "bom-ref": "pkg:apk/alpine/busybox-binsh@1.37.0-r34",
-      "name": "busybox-binsh",
-      "version": "1.37.0-r34",
-      "purl": "pkg:apk/alpine/busybox-binsh@1.37.0-r34"
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:apk/alpine/busybox@1.37.0-r34",
-      "name": "busybox",
-      "version": "1.37.0-r34",
-      "purl": "pkg:apk/alpine/busybox@1.37.0-r34"
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:apk/alpine/ssl_client@1.37.0-r34",
-      "name": "ssl_client",
-      "version": "1.37.0-r34",
-      "purl": "pkg:apk/alpine/ssl_client@1.37.0-r34"
-    }
-  ],
-  "vulnerabilities": [
-    {
-      "id": "CVE-2025-60876",
-      "analysis": {
-        "state": "not_affected",
-        "justification": "requires_environment",
-        "detail": "The flaw is in busybox wget's request line. Nothing in the image calls wget with outside input; the only call is the compose health check of the docs service, a fixed http://127.0.0.1/."
-      },
-      "affects": [
-        {
-          "ref": "pkg:apk/alpine/busybox-binsh@1.37.0-r34"
-        },
-        {
-          "ref": "pkg:apk/alpine/busybox@1.37.0-r34"
-        },
-        {
-          "ref": "pkg:apk/alpine/ssl_client@1.37.0-r34"
-        }
-      ]
-    }
-  ]
+  "components": [],
+  "vulnerabilities": []
 }

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Inventory → Products: **Add product** sits in the **Configuration management** header, like **Add system** on the Systems tab, and the **Runs on** / **Products on it** pickers list what is already linked first.
+- VEX documents in `vex/` regenerated from images built on 2026-12-18 with the day's OS packages. Frontend and docs images have no findings left (Alpine's busybox fix for CVE-2025-60876 is in). Four new SQLite CVEs that Debian has not fixed yet are `not_affected` in the backend, which never loads the library, and `under_investigation` in the scanner, which does.
 
 ### Fixed
 
