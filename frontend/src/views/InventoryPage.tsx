@@ -1541,21 +1541,6 @@ export const InventoryPage = () => {
           "The systems you run and the products on them. Hecate flags matching CVEs on every vulnerability page, enriches AI analyses with your environment impact, and fires notifications when a new CVE matches.",
           "Die Systeme, die Sie betreiben, und die Produkte darauf. Hecate markiert passende CVEs auf jeder Schwachstellen-Seite, reichert KI-Analysen mit Ihrer Umgebungswirkung an und sendet Benachrichtigungen, sobald ein neuer CVE passt.",
         )}
-        actions={
-          tab === "products" && <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              resetForm();
-              setCreating(true);
-            }}
-            title={t("Add inventory item", "Inventar-Eintrag hinzufügen")}
-            aria-label={t("Add inventory item", "Inventar-Eintrag hinzufügen")}
-          >
-            <LuPlus aria-hidden="true" />
-            {t("Add", "Hinzufügen")}
-          </button>
-        }
       />
 
       <nav className="inventory-tabs" aria-label={t("Inventory", "Inventar")}>
@@ -1613,7 +1598,24 @@ export const InventoryPage = () => {
       {error && <ErrorState title={error} error={errorCause} onRetry={errorCause ? () => void loadItems() : undefined} />}
 
       {/* Items list */}
-      <Section title={t("Configuration management", "Konfigurationsverwaltung")} className="inventory-items">
+      <Section
+        title={t("Configuration management", "Konfigurationsverwaltung")}
+        className="inventory-items"
+        actions={
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              resetForm();
+              setCreating(true);
+            }}
+            title={t("Add inventory item", "Inventar-Eintrag hinzufügen")}
+          >
+            <LuPlus aria-hidden="true" />
+            {t("Add product", "Produkt hinzufügen")}
+          </button>
+        }
+      >
         {items.length > 0 && (
           <div className="filter-row">
             <input

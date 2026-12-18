@@ -268,7 +268,8 @@ that run on it (**Products on it** in the system dialog); both edit the same lin
 *on web-01, web-02*, and the system lists its products. The link is a description, not a match: a product's
 CVEs come from its own version, a system's findings from its own report.
 
-Both pickers are a list of checkboxes with a filter above it. Type part of a name (`log0`) and tick
+Both pickers are a list of checkboxes with a filter above it; what is already linked when the dialog
+opens is listed first. Type part of a name (`log0`) and tick
 **All shown** to pick every match at once; unticking it clears only the matches. The line under the filter
 counts the selection, including picks the filter hides.
 
@@ -295,7 +296,7 @@ You can search the product first. Hecate then fills in the most likely vendor, a
 
 The page is reached from the sidebar under the **Environment** group. It has a short summary at the top (with chips showing how many items and total instances you have declared), **Configuration management** — a compact list, one row per entry — and **Flagged CVEs**, a single table rolling up every distinct CVE that affects any of your entries.
 
-To create an entry, click the **Add** button in the top-right of the **Configuration management** header; a dialog opens with the form. Fill it in and press **Create**. To change an existing entry, click **Edit** on its card; the same dialog re-populates with the current values, and **Save** writes the changes back. Close the dialog with **Cancel**, the **✕** in its corner, the **Escape** key, or by clicking outside it. **Duplicate** opens the same dialog filled with an entry's values, including its endoflife.date link, for a second server or environment of the same product; change what differs and press **Create**. **Delete** removes an entry (a dialog asks first). Because the version is part of the match, the normal way to keep the inventory accurate is simply to edit the version field whenever you upgrade — there is no separate "mark as fixed" step.
+To create an entry, click **Add product** in the top-right of the **Configuration management** header; a dialog opens with the form. Fill it in and press **Create**. To change an existing entry, click **Edit** on its card; the same dialog re-populates with the current values, and **Save** writes the changes back. Close the dialog with **Cancel**, the **✕** in its corner, the **Escape** key, or by clicking outside it. **Duplicate** opens the same dialog filled with an entry's values, including its endoflife.date link, for a second server or environment of the same product; change what differs and press **Create**. **Delete** removes an entry (a dialog asks first). Because the version is part of the match, the normal way to keep the inventory accurate is simply to edit the version field whenever you upgrade — there is no separate "mark as fixed" step.
 
 The form fields are:
 

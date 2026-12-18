@@ -3,6 +3,7 @@ import { useI18n } from "../i18n/context";
 import {
   clearShown,
   filterChecklist,
+  pinnedFirst,
   selectShown,
   shownSelection,
   toggleValue,
@@ -12,7 +13,9 @@ import {
 /**
  * A filterable list of checkboxes for picking many records at once: type
  * "log0", tick "All shown" and every match is in. Used for the links between
- * inventory products and systems (both dialogs).
+ * inventory products and systems (both dialogs). What was selected when the
+ * picker opened is listed first, so the existing links are visible without
+ * scrolling a long list.
  */
 export const ChecklistPicker = ({
   id,
@@ -34,7 +37,9 @@ export const ChecklistPicker = ({
 }) => {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
-  const shown = useMemo(() => filterChecklist(options, query), [options, query]);
+  // Captured once: re-sorting on every tick would move the row under the pointer.
+  const [pinned] = useState(() => new Set(selected));
+  const shown = useMemo(() => pinnedFirst(filterChecklist(options, query), pinned), [options, query, pinned]);
   const state = shownSelection(selected, shown);
   const allRef = useRef<HTMLInputElement>(null);
   const countId = useId();
