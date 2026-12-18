@@ -286,7 +286,76 @@ class BackupService:
             }
             for doc in await (await get_inventory_system_service().repo()).list_all()
         ]
-        return InventoryBackupPayload(metadata=metadata, items=items, systems=systems)
+        return InventoryBackupPayload(
+            metadata=metadata, items=items, systems=systems, services=await self._export_services()
+        )
+
+    async def _export_services(self) -> list[dict[str, Any]]:
+        """Followed services as configured (sources, components, owner); their events stay out."""
+        from app.services.followed_service_service import get_followed_service_service
+
+        try:
+            docs = await (await get_followed_service_service()).services.list_all()
+        except Exception as exc:  # noqa: BLE001 - a backup without services beats none
+            log.warning("backup.export_services_failed", error=str(exc))
+            return []
+        return [
+            {"id": str(doc["_id"]), **{field: doc.get(field) for field in _SERVICE_FIELDS}}
+            for doc in docs
+        ]
+
+    async def _restore_services(self, rows: list[Any]) -> int:
+        """Upsert the backup's followed services by id. Bad rows are skipped; returns how many were written."""
+        from app.repositories.followed_service_repository import ServiceNameTaken, name_key
+        from app.schemas.followed_service import FollowedServiceCreateRequest
+        from app.services.followed_service_service import get_followed_service_service
+        from app.services.service_status_sources import SourceError, check_url
+
+        repo = (await get_followed_service_service()).services
+        written = 0
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            try:
+                parsed = FollowedServiceCreateRequest.model_validate(
+                    {field: row.get(field) for field in _SERVICE_FIELDS if row.get(field) is not None}
+                )
+                status_url = check_url(parsed.status_url) if parsed.status_url and parsed.status_adapter else None
+                feeds = [
+                    {"url": check_url(feed.url), "category": feed.category} for feed in parsed.security_feeds or []
+                ]
+            except (ValidationError, SourceError) as exc:
+                log.warning("backup.restore_service_invalid", name=str(row.get("name"))[:100], error=str(exc)[:200])
+                continue
+            data = {
+                "name": parsed.name,
+                "name_key": name_key(parsed.name),
+                "catalog_id": parsed.catalog_id,
+                "vendor": parsed.vendor,
+                "status_url": status_url,
+                "status_adapter": parsed.status_adapter if status_url else None,
+                "components": parsed.components or [],
+                "security_feeds": feeds,
+                "terms": parsed.terms or [],
+                "owner": parsed.owner,
+                "notes": parsed.notes,
+                "critical": bool(parsed.critical),
+                "updated_at": datetime.now(tz=UTC),
+            }
+            service_id = row.get("id") if isinstance(row.get("id"), str) and row["id"].strip() else None
+            try:
+                if service_id and await repo.get(service_id):
+                    await repo.update(service_id, data)
+                else:
+                    await repo.insert({
+                        "_id": service_id or str(uuid4()), **data, "state": "unknown", "created_at": datetime.now(tz=UTC),
+                    })
+                written += 1
+            except ServiceNameTaken:
+                log.warning("backup.restore_service_name_taken", name=parsed.name)
+            except Exception as exc:  # noqa: BLE001 - one bad row, not the restore
+                log.warning("backup.restore_service_failed", name=parsed.name, error=str(exc))
+        return written
 
     async def _restore_systems(self, systems: list[Any]) -> set[str]:
         """Upsert the backup's systems by id; the ids that exist afterwards. Bad rows are skipped."""
@@ -361,6 +430,8 @@ class BackupService:
         # backup carries systems or links (older backups have neither).
         if payload.systems:
             await self._restore_systems(payload.systems)
+        if payload.services:
+            await self._restore_services(payload.services)
         system_ids: set[str] = set()
         if payload.systems or any(isinstance(i, dict) and i.get("system_ids") for i in payload.items):
             from app.services.inventory_system_service import get_inventory_system_service
@@ -458,6 +529,10 @@ class BackupService:
 
 
 # Stored fields of an inventory system that a backup carries (besides id and groups).
+_SERVICE_FIELDS = (
+    "name", "catalog_id", "vendor", "status_url", "status_adapter", "components", "security_feeds",
+    "terms", "owner", "notes", "critical",
+)
 _SYSTEM_FIELDS = ("name", "kind", "exposure", "environment", "owner", "notes", "link", "source", "target_id")
 
 

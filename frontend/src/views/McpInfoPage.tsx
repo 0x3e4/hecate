@@ -27,7 +27,7 @@ export const McpInfoPage = () => {
         )}
       />
       <div className="info-tags">
-        <span className="tag">{t("53 tools", "53 Tools")}</span>
+        <span className="tag">{t("55 tools", "55 Tools")}</span>
         <span className="tag">OAuth 2.0 + PKCE</span>
         <span className="tag">{t("Rate limited", "Rate-limitiert")}</span>
         <span className="tag">{t("Audit logged", "Audit-protokolliert")}</span>
@@ -290,6 +290,8 @@ claude mcp get hecate`} />
               <tr><td><code>update_inventory_item</code></td><td>{t("Update an inventory item (write scope)", "Inventar-Eintrag aktualisieren (Schreib-Scope)")}</td></tr>
               <tr><td><code>delete_inventory_item</code></td><td>{t("Delete an inventory item (write scope)", "Inventar-Eintrag löschen (Schreib-Scope)")}</td></tr>
               <tr><td><code>list_inventory_systems</code></td><td>{t("List the inventory's systems with report status and latest findings", "Systeme des Inventars mit Meldestatus und letzten Ergebnissen auflisten")}</td></tr>
+              <tr><td><code>list_followed_services</code></td><td>{t("List the SaaS services you follow with their state now and latest security notice", "Gefolgte SaaS-Dienste mit ihrem Zustand und letzter Sicherheitsmeldung auflisten")}</td></tr>
+              <tr><td><code>get_service_events</code></td><td>{t("Incidents, maintenances, security notices and CERT mentions of followed services", "Störungen, Wartungen, Sicherheitsmeldungen und CERT-Erwähnungen gefolgter Dienste")}</td></tr>
               <tr><td><code>get_inventory_system</code></td><td>{t("Fetch one system by id or name", "Ein System per ID oder Name abrufen")}</td></tr>
               <tr><td><code>create_inventory_system</code></td><td>{t("Add a system (write scope)", "System anlegen (Schreib-Scope)")}</td></tr>
               <tr><td><code>update_inventory_system</code></td><td>{t("Change a system (write scope)", "System ändern (Schreib-Scope)")}</td></tr>

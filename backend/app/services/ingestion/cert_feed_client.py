@@ -26,6 +26,8 @@ log = structlog.get_logger()
 MAX_FEED_BYTES = 16 * 1024 * 1024
 MAX_PAGE_BYTES = 4 * 1024 * 1024
 MAX_TITLE_CHARS = 300
+MAX_SUMMARY_CHARS = 1000
+MAX_CATEGORIES = 20
 # A post without a title gets the start of its text instead (Mastodon writes no <title>).
 FALLBACK_TITLE_CHARS = 160
 
@@ -60,6 +62,10 @@ class CertAdvisoryItem:
     url: str | None
     published: datetime | None
     cve_ids: list[str]
+    # RSS <category> / Atom <category term>, for feeds that mix topics (a blog's
+    # security posts); and the start of the item's text, HTML stripped.
+    categories: tuple[str, ...] = ()
+    summary: str = ""
 
 
 def extract_cve_ids(text: str) -> list[str]:
@@ -157,6 +163,23 @@ def _item_link(element: ET.Element) -> str | None:
     return None
 
 
+def _categories(element: ET.Element) -> tuple[str, ...]:
+    found: list[str] = []
+    for child in element:
+        if _local_name(child.tag) != "category":
+            continue
+        value = (child.get("term") or child.text or "").strip()
+        if value and value not in found:
+            found.append(value[:100])
+        if len(found) >= MAX_CATEGORIES:
+            break
+    return tuple(found)
+
+
+def _summary(element: ET.Element) -> str:
+    return plain_text(_child_text(element, "description", "summary", "content", "encoded") or "")[:MAX_SUMMARY_CHARS]
+
+
 def _parse_date(value: str | None) -> datetime | None:
     if not value:
         return None
@@ -209,6 +232,8 @@ def parse_feed(content: bytes) -> list[CertAdvisoryItem]:
                 url=url,
                 published=_parse_date(_child_text(element, "pubDate", "published", "updated", "date")),
                 cve_ids=extract_cve_ids(" ".join(element.itertext())),
+                categories=_categories(element),
+                summary=_summary(element),
             )
         )
     return items

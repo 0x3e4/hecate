@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
 export interface JobEvent {
-  eventType: "job_started" | "job_completed" | "job_failed" | "job_progress" | "new_vulnerabilities";
+  /** `service_event`: a followed service reported something (one job name per service). */
+  eventType: "job_started" | "job_completed" | "job_failed" | "job_progress" | "new_vulnerabilities" | "service_event";
   jobName: string;
   status: "running" | "completed" | "failed";
   startedAt: string | null;
@@ -93,6 +94,7 @@ function _connect() {
   es.addEventListener("job_failed", handleEvent);
   es.addEventListener("job_progress", handleEvent);
   es.addEventListener("new_vulnerabilities", handleEvent);
+  es.addEventListener("service_event", handleEvent);
 
   es.onerror = () => {
     _connected = false;

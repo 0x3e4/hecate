@@ -190,6 +190,17 @@ class SchedulerManager:
             replace_existing=True,
         )
 
+        # Followed services: status pages, security feeds and CERT mentions
+        if settings.services_watch_enabled:
+            self.scheduler.add_job(
+                _scheduled_service_watch,
+                trigger=IntervalTrigger(minutes=settings.scheduler_service_watch_minutes),
+                id="service_watch",
+                replace_existing=True,
+                max_instances=1,
+                coalesce=True,
+            )
+
         if settings.cert_feeds_enabled:
             # The dashboard signal needs a few days of history, so the first run does not wait for the interval.
             self.scheduler.add_job(
@@ -810,6 +821,18 @@ async def _scheduled_system_stale_check() -> None:
     sent = await get_notification_service().evaluate_system_stale_rules()
     if sent:
         log.info("scheduler.system_stale_notified", notifications=sent)
+
+
+async def _scheduled_service_watch() -> None:
+    """Read the followed services' status pages, due security feeds and new CERT mentions."""
+    from app.services.followed_service_service import get_followed_service_service
+
+    try:
+        result = await (await get_followed_service_service()).poll_all()
+        if result.get("changes") or result.get("failed"):
+            log.info("scheduler.service_watch_completed", **result)
+    except Exception as exc:  # noqa: BLE001
+        log.exception("scheduler.service_watch_failed", error=str(exc))
 
 
 async def _scheduled_cert_feeds_sync() -> None:

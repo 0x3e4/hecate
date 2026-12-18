@@ -1416,7 +1416,10 @@ export interface NotificationTestResponse {
   message: string;
 }
 
-export type NotificationRuleType = "event" | "saved_search" | "vendor" | "product" | "dql" | "scan" | "inventory" | "sca_malware_alert" | "system";
+export type NotificationRuleType = "event" | "saved_search" | "vendor" | "product" | "dql" | "scan" | "inventory" | "sca_malware_alert" | "system" | "service";
+
+/** What a `service` rule watches on the followed services (Inventory → Services). */
+export type ServiceRuleEvent = "service_incident" | "service_maintenance" | "service_security" | "service_mention";
 
 /** What a `system` rule watches: a system that stopped reporting, new findings in a report, systems a system list retired. */
 export type SystemRuleEvent = "system_stale" | "system_findings" | "system_retired";
@@ -1438,6 +1441,10 @@ export interface NotificationRule {
   systemIds?: string[] | null;
   systemGroups?: string[] | null;
   systemExposure?: "internet" | "internal" | null;
+  serviceIds?: string[] | null;
+  serviceCriticalOnly?: boolean | null;
+  serviceMinImpact?: "minor" | "major" | "critical" | null;
+  serviceNotifyOn?: "start_end" | "every" | "start" | null;
   createdAt: string;
   updatedAt: string;
   lastEvaluatedAt?: string | null;
@@ -1465,6 +1472,10 @@ export interface NotificationRuleCreate {
   systemIds?: string[] | null;
   systemGroups?: string[] | null;
   systemExposure?: "internet" | "internal" | null;
+  serviceIds?: string[] | null;
+  serviceCriticalOnly?: boolean | null;
+  serviceMinImpact?: "minor" | "major" | "critical" | null;
+  serviceNotifyOn?: "start_end" | "every" | "start" | null;
 }
 
 export interface NotificationChannel {
@@ -1478,7 +1489,7 @@ export interface NotificationChannelListResponse {
   items: NotificationChannel[];
 }
 
-export type NotificationEventKey = "new_vulnerabilities" | "scan_completed" | "scan_failed" | "sync_failed" | "watch_rule_match" | "inventory_match" | "sca_malware_alert" | SystemRuleEvent;
+export type NotificationEventKey = "new_vulnerabilities" | "scan_completed" | "scan_failed" | "sync_failed" | "watch_rule_match" | "inventory_match" | "sca_malware_alert" | SystemRuleEvent | "service_event";
 
 export interface NotificationTemplate {
   id: string;
@@ -1695,4 +1706,123 @@ export interface VexRuleApplyResult {
   scans: number;
   applied: number;
   cleared: number;
+}
+
+// ---------------------------------------------------------------------------
+// Followed services (Inventory → Services)
+// ---------------------------------------------------------------------------
+
+export type ServiceStatusAdapter = "statuspage" | "feed";
+export type ServiceState = "operational" | "maintenance" | "minor" | "major" | "critical" | "unknown";
+export type ServiceEventKind = "incident" | "maintenance" | "security" | "mention";
+
+export interface ServiceSecurityFeed {
+  url: string;
+  /** Only items carrying this RSS/Atom category (a blog's "Security" posts). */
+  category?: string | null;
+}
+
+export interface ServiceFeedState {
+  url: string;
+  category?: string | null;
+  checkedAt?: string | null;
+  errorKind?: string | null;
+  error?: string | null;
+  items?: number | null;
+}
+
+export interface ServiceComponentState {
+  name: string;
+  status: string;
+}
+
+export interface ServiceEvent {
+  id: string;
+  serviceId: string;
+  serviceName?: string | null;
+  kind: ServiceEventKind;
+  title: string;
+  url?: string | null;
+  status?: string | null;
+  impact?: string | null;
+  severity?: string | null;
+  components: string[];
+  cveIds: string[];
+  origin?: string | null;
+  startedAt?: string | null;
+  updatedAt?: string | null;
+  resolvedAt?: string | null;
+  latestUpdate: string;
+  resolved: boolean;
+  open: boolean;
+  upcoming: boolean;
+  affectsFollowed: boolean;
+  firstSeenAt?: string | null;
+}
+
+export interface FollowedService {
+  id: string;
+  name: string;
+  catalogId?: string | null;
+  vendor?: string | null;
+  statusUrl?: string | null;
+  statusAdapter?: ServiceStatusAdapter | null;
+  components: string[];
+  securityFeeds: ServiceSecurityFeed[];
+  terms: string[];
+  owner?: string | null;
+  notes?: string | null;
+  critical: boolean;
+  state: ServiceState;
+  pageName?: string | null;
+  statusCheckedAt?: string | null;
+  statusErrorKind?: string | null;
+  statusError?: string | null;
+  feeds: ServiceFeedState[];
+  openEvents: ServiceEvent[];
+  upcomingEvents: ServiceEvent[];
+  lastSecurity?: ServiceEvent | null;
+  security30d: number;
+  mentions30d: number;
+  /** The page's components as last read; only from GET /inventory/services/{id}. */
+  pageComponents?: ServiceComponentState[] | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface FollowedServiceListResponse {
+  items: FollowedService[];
+  watchEnabled: boolean;
+}
+
+export interface ServiceCatalogEntry {
+  id: string;
+  name: string;
+  vendor?: string | null;
+  status?: { url: string; adapter: ServiceStatusAdapter } | null;
+  securityFeeds: ServiceSecurityFeed[];
+  terms: string[];
+  note?: string | null;
+}
+
+export interface ServiceDetectResult {
+  ok: boolean;
+  kind: "status" | "security";
+  errorKind?: string | null;
+  error?: string | null;
+  adapter?: ServiceStatusAdapter | null;
+  url?: string | null;
+  provider?: string | null;
+  pageName?: string | null;
+  components: ServiceComponentState[];
+  openIncidents: number;
+  items: number;
+  matchingItems: number;
+  categories: string[];
+  latestTitle?: string | null;
+}
+
+export interface ServiceEventListResponse {
+  items: ServiceEvent[];
+  total: number;
 }

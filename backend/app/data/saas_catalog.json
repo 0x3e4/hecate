@@ -1,0 +1,24 @@
+{
+  "_comment": "Services offered in Inventory -> Services -> Follow. Every URL was fetched without redirects on 2026-12-18 (HTTP 200). adapter: statuspage = Atlassian Statuspage or a compatible /api/v2 (incident.io), feed = RSS/Atom. Keep entries verified; an unverified URL belongs in a custom service, not here.",
+  "services": [
+    {"id": "github", "name": "GitHub", "vendor": "github", "status": {"url": "https://www.githubstatus.com", "adapter": "statuspage"}, "securityFeeds": [{"url": "https://blog.github.com/feed/", "category": "Security"}], "terms": ["GitHub"]},
+    {"id": "lovable", "name": "Lovable", "vendor": "lovable", "status": {"url": "https://status.lovable.dev", "adapter": "statuspage"}, "securityFeeds": [], "terms": ["Lovable"], "note": "No security feed; Lovable publishes security notes on lovable.dev/security as a web page only."},
+    {"id": "openai", "name": "OpenAI", "vendor": "openai", "status": {"url": "https://status.openai.com", "adapter": "statuspage"}, "securityFeeds": [], "terms": ["OpenAI", "ChatGPT"]},
+    {"id": "anthropic", "name": "Claude (Anthropic)", "vendor": "anthropic", "status": {"url": "https://status.claude.com", "adapter": "statuspage"}, "securityFeeds": [], "terms": ["Anthropic"]},
+    {"id": "cloudflare", "name": "Cloudflare", "vendor": "cloudflare", "status": {"url": "https://www.cloudflarestatus.com", "adapter": "statuspage"}, "securityFeeds": [{"url": "https://blog.cloudflare.com/tag/security/rss/"}], "terms": ["Cloudflare"]},
+    {"id": "zoom", "name": "Zoom", "vendor": "zoom", "status": {"url": "https://www.zoomstatus.com", "adapter": "statuspage"}, "securityFeeds": [], "terms": ["Zoom Workplace", "Zoom Video"], "note": "Zoom's security bulletins are a web page only."},
+    {"id": "snowflake", "name": "Snowflake", "vendor": "snowflake", "status": {"url": "https://status.snowflake.com", "adapter": "statuspage"}, "securityFeeds": [], "terms": ["Snowflake"]},
+    {"id": "1password", "name": "1Password", "vendor": "1password", "status": {"url": "https://status.1password.com", "adapter": "statuspage"}, "securityFeeds": [], "terms": ["1Password"]},
+    {"id": "jira", "name": "Jira Cloud", "vendor": "atlassian", "status": {"url": "https://jira-software.status.atlassian.com", "adapter": "statuspage"}, "securityFeeds": [], "terms": ["Jira Cloud"], "note": "Atlassian's security advisories are a web page only and cover Data Center / Server."},
+    {"id": "confluence", "name": "Confluence Cloud", "vendor": "atlassian", "status": {"url": "https://confluence.status.atlassian.com", "adapter": "statuspage"}, "securityFeeds": [], "terms": ["Confluence Cloud"], "note": "Atlassian's security advisories are a web page only and cover Data Center / Server."},
+    {"id": "vercel", "name": "Vercel", "vendor": "vercel", "status": {"url": "https://www.vercel-status.com", "adapter": "statuspage"}, "securityFeeds": [], "terms": ["Vercel"]},
+    {"id": "stripe", "name": "Stripe", "vendor": "stripe", "status": {"url": "https://www.stripestatus.com", "adapter": "statuspage"}, "securityFeeds": [], "terms": ["Stripe"]},
+    {"id": "slack", "name": "Slack", "vendor": "slack", "status": {"url": "https://slack-status.com/feed/rss", "adapter": "feed"}, "securityFeeds": [], "terms": ["Slack"]},
+    {"id": "datadog", "name": "Datadog", "vendor": "datadoghq", "status": {"url": "https://status.datadoghq.com/history.atom", "adapter": "feed"}, "securityFeeds": [], "terms": ["Datadog"], "note": "US1 region; every Datadog region has its own status page."},
+    {"id": "aws", "name": "AWS", "vendor": "amazon", "status": {"url": "https://status.aws.amazon.com/rss/all.rss", "adapter": "feed"}, "securityFeeds": [{"url": "https://aws.amazon.com/security/security-bulletins/rss/feed/"}], "terms": ["AWS", "Amazon Web Services"]},
+    {"id": "azure", "name": "Microsoft Azure", "vendor": "microsoft", "status": {"url": "https://azure.status.microsoft/en-us/status/feed/", "adapter": "feed"}, "securityFeeds": [], "terms": ["Azure"]},
+    {"id": "google-cloud", "name": "Google Cloud", "vendor": "google", "status": null, "securityFeeds": [{"url": "https://docs.cloud.google.com/feeds/google-cloud-security-bulletins.xml"}], "terms": ["Google Cloud"], "note": "Status comes from a JSON API Hecate does not read yet."},
+    {"id": "okta", "name": "Okta", "vendor": "okta", "status": null, "securityFeeds": [{"url": "https://trust.okta.com/security-advisories.xml"}], "terms": ["Okta"], "note": "Okta's status page needs a sign-in, so Hecate cannot read it."},
+    {"id": "zscaler", "name": "Zscaler", "vendor": "zscaler", "status": {"url": "https://trust.zscaler.com/rss-feed", "adapter": "feed"}, "securityFeeds": [{"url": "https://trust.zscaler.com/rss-feed/advisories"}], "terms": ["Zscaler"]}
+  ]
+}

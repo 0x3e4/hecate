@@ -122,6 +122,33 @@ class NotificationRuleCreate(BaseModel):
         description="Restrict a system rule to internet-facing or internal systems",
     )
 
+    # service (followed SaaS); event_types from SERVICE_RULE_EVENTS, the security
+    # severity threshold in scan_severity_threshold
+    service_ids: list[str] | None = Field(
+        default=None,
+        alias="serviceIds",
+        serialization_alias="serviceIds",
+        description="Restrict a service rule to these followed services; null/empty = all",
+    )
+    service_critical_only: bool | None = Field(
+        default=None,
+        alias="serviceCriticalOnly",
+        serialization_alias="serviceCriticalOnly",
+        description="Only services marked business critical",
+    )
+    service_min_impact: Literal["minor", "major", "critical"] | None = Field(
+        default=None,
+        alias="serviceMinImpact",
+        serialization_alias="serviceMinImpact",
+        description="Lowest incident impact that is sent; null = every incident",
+    )
+    service_notify_on: Literal["start_end", "every", "start"] | None = Field(
+        default=None,
+        alias="serviceNotifyOn",
+        serialization_alias="serviceNotifyOn",
+        description="Incidents and maintenances: start and end (default), every update, or only the start",
+    )
+
     model_config = {"populate_by_name": True}
 
 
@@ -173,6 +200,12 @@ class NotificationRuleResponse(BaseModel):
         serialization_alias="inventoryItemIds",
     )
     system_ids: list[str] | None = Field(default=None, alias="systemIds", serialization_alias="systemIds")
+    service_ids: list[str] | None = Field(default=None, alias="serviceIds", serialization_alias="serviceIds")
+    service_critical_only: bool | None = Field(
+        default=None, alias="serviceCriticalOnly", serialization_alias="serviceCriticalOnly"
+    )
+    service_min_impact: str | None = Field(default=None, alias="serviceMinImpact", serialization_alias="serviceMinImpact")
+    service_notify_on: str | None = Field(default=None, alias="serviceNotifyOn", serialization_alias="serviceNotifyOn")
     system_groups: list[str] | None = Field(default=None, alias="systemGroups", serialization_alias="systemGroups")
     system_exposure: str | None = Field(default=None, alias="systemExposure", serialization_alias="systemExposure")
 

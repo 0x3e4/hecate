@@ -270,3 +270,4 @@ textarea.inventory-input { resize: vertical; }
 .inventory-list-names { color: var(--color-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
 .inventory-list-skipped { margin-top: var(--space-xs); color: var(--color-muted); font-size: var(--text-xs); }
 .inventory-list-skipped summary { cursor: pointer; }
+

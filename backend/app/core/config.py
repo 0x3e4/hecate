@@ -77,6 +77,8 @@ class Settings(BaseSettings):
     mongo_environment_inventory_history_collection: str = "environment_inventory_history"
     mongo_inventory_systems_collection: str = "inventory_systems"
     mongo_inventory_list_sources_collection: str = "inventory_list_sources"
+    mongo_followed_services_collection: str = "followed_services"
+    mongo_service_events_collection: str = "service_events"
     mongo_malware_intel_collection: str = "malware_intel"
     mongo_app_settings_collection: str = "app_settings"
     mongo_api_tokens_collection: str = "api_tokens"
@@ -229,6 +231,20 @@ class Settings(BaseSettings):
     scheduler_inventory_list_sources_check_minutes: int = Field(default=5, ge=1, le=60)
     # How often system notification rules look for systems that stopped reporting.
     scheduler_inventory_system_watch_minutes: int = Field(default=60, ge=5, le=1440)
+
+    # Followed services (Inventory -> Services): SaaS whose public status page,
+    # security feeds and CERT mentions Hecate watches. Status pages are read every
+    # `scheduler_service_watch_minutes`, a service's security feeds at most every
+    # `services_security_feed_minutes`.
+    services_watch_enabled: bool = True
+    scheduler_service_watch_minutes: int = Field(default=10, ge=2, le=1440)
+    services_security_feed_minutes: int = Field(default=60, ge=10, le=1440)
+    services_timeout_seconds: int = Field(default=20, ge=5, le=120)
+    # Status and feed URLs are entered in the UI and may only point at public
+    # addresses. Set to true for a status page on the intranet.
+    services_allow_private_hosts: bool = False
+    # Events older than this (and resolved) are deleted.
+    services_event_retention_days: int = Field(default=180, ge=7, le=3650)
 
     # endoflife.date enrichment — annotates inventory items with support / EOL
     # status, latest release and "update available" hints. Uses the v1 API

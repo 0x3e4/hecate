@@ -1,0 +1,110 @@
+{
+ "page": {
+  "id": "01JQBEWCQN9J7C608YRSWCFC8K",
+  "name": "Lovable",
+  "url": "https://status.lovable.dev/",
+  "updated_at": "2026-12-18T16:35:36Z"
+ },
+ "status": {
+  "description": "All Systems Operational",
+  "indicator": "none"
+ },
+ "components": [
+  {
+   "id": "01JQBEWCXM1Y6NFC4WWRX24Y9E",
+   "name": "Website",
+   "status": "operational",
+   "created_at": "2025-03-27T09:28:09Z",
+   "updated_at": "2026-12-18T16:35:35Z",
+   "position": 0,
+   "description": "lovable.dev",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K"
+  },
+  {
+   "id": "01K4A0QXD8ABAV9VK0KE23N18T",
+   "name": "Login",
+   "status": "operational",
+   "created_at": "2025-09-04T09:25:52Z",
+   "updated_at": "2026-12-18T16:35:35Z",
+   "position": 1,
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K"
+  },
+  {
+   "id": "01JQBEWCXMKCZ3CN39AHT6CCMB",
+   "name": "Editor",
+   "status": "operational",
+   "created_at": "2025-03-27T09:28:09Z",
+   "updated_at": "2026-12-18T16:35:35Z",
+   "position": 2,
+   "description": "The lovable.dev editor.",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K"
+  },
+  {
+   "id": "01JQBEWCXMKPX59YG9EHYW13QW",
+   "name": "Published customer sites",
+   "status": "operational",
+   "created_at": "2025-03-27T09:28:09Z",
+   "updated_at": "2026-12-18T16:35:35Z",
+   "position": 3,
+   "description": "Sites hosted on lovable.app subdomains",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K"
+  },
+  {
+   "id": "01JQBFBXXERB2YG7A1XT5XC4NA",
+   "name": "Preview links",
+   "status": "operational",
+   "created_at": "2025-03-27T09:36:38Z",
+   "updated_at": "2026-12-18T16:35:35Z",
+   "position": 4,
+   "description": "Customer Previews - lovable.app subdomains starting with 'preview--'",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K"
+  },
+  {
+   "id": "01K2KVNKRDJZ1G7TPHRQ8YX01E",
+   "name": "Cloud",
+   "status": "operational",
+   "created_at": "2025-08-14T08:38:14Z",
+   "updated_at": "2026-12-18T16:35:35Z",
+   "position": 5,
+   "description": "Cloud functionality",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K"
+  },
+  {
+   "id": "01KXZXYVW1VK32Q6WWXNC4HF5R",
+   "name": "API",
+   "status": "operational",
+   "created_at": "2026-07-20T14:12:57Z",
+   "updated_at": "2026-12-18T16:35:36Z",
+   "position": 6,
+   "description": "api.lovable.dev",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K"
+  },
+  {
+   "id": "01KWMEZQXNYSW3MR0PERJRZF4K",
+   "name": "MCP",
+   "status": "operational",
+   "created_at": "2026-07-03T17:03:56Z",
+   "updated_at": "2026-12-18T16:35:36Z",
+   "position": 7,
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K"
+  },
+  {
+   "id": "01M2866WD7ASFDP7E7ERPXZMM6",
+   "name": "Desktop",
+   "status": "operational",
+   "created_at": "2026-09-11T12:13:51Z",
+   "updated_at": "2026-12-18T16:35:36Z",
+   "position": 8,
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K"
+  },
+  {
+   "id": "01M2866WD7FJSMBYD7A8TGXQQW",
+   "name": "Mobile",
+   "status": "operational",
+   "created_at": "2026-09-11T12:13:51Z",
+   "updated_at": "2026-12-18T16:35:36Z",
+   "position": 9,
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K"
+  }
+ ]
+}

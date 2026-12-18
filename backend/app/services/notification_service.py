@@ -230,6 +230,10 @@ class NotificationService:
             "system_ids": payload.system_ids,
             "system_groups": payload.system_groups,
             "system_exposure": payload.system_exposure,
+            "service_ids": payload.service_ids,
+            "service_critical_only": payload.service_critical_only,
+            "service_min_impact": payload.service_min_impact,
+            "service_notify_on": payload.service_notify_on,
             "last_evaluated_at": None,
             "last_triggered_at": None,
         }
@@ -257,6 +261,10 @@ class NotificationService:
             "system_ids": payload.system_ids,
             "system_groups": payload.system_groups,
             "system_exposure": payload.system_exposure,
+            "service_ids": payload.service_ids,
+            "service_critical_only": payload.service_critical_only,
+            "service_min_impact": payload.service_min_impact,
+            "service_notify_on": payload.service_notify_on,
         }
         if existing.get("rule_type") != payload.rule_type:
             # A rule that becomes another type starts over: its first evaluation
@@ -679,6 +687,91 @@ class NotificationService:
         except Exception:  # noqa: BLE001 - fire-and-forget
             log.warning("notification.system_findings_failed", system_id=system_id, exc_info=True)
         return sent
+
+    async def notify_service_events(self, service: dict[str, Any], changes: list[tuple[dict[str, Any], str]]) -> int:
+        """``service_event``: an incident, maintenance, security notice or mention of a followed service.
+
+        One message per rule and change, at most ``_SERVICE_MAX_PER_RULE`` per
+        rule and run. Never raises; returns the number of notifications sent.
+        """
+        from app.services.service_events import rule_matches
+
+        sent = 0
+        try:
+            if not self.enabled or not changes:
+                return 0
+            repo = await NotificationRuleRepository.create()
+            rules = await repo.list_enabled_by_type("service")
+            now = datetime.now(tz=UTC)
+            for rule in rules:
+                hits = [(event, change) for event, change in changes if rule_matches(rule, service, event, change)]
+                if not hits:
+                    continue
+                tag = rule.get("apprise_tag", self._tags)
+                for event, change in hits[:_SERVICE_MAX_PER_RULE]:
+                    title, body, notify_type = await self._service_message(rule, service, event, change, tag)
+                    if await self.send(title=title, body=body, notify_type=notify_type, tag=tag):
+                        sent += 1
+                if len(hits) > _SERVICE_MAX_PER_RULE:
+                    log.info("notification.service_events_capped", rule=rule.get("name"), skipped=len(hits) - _SERVICE_MAX_PER_RULE)
+                await repo.update(str(rule["_id"]), {"last_triggered_at": now})
+        except Exception:  # noqa: BLE001 - fire-and-forget
+            log.warning("notification.service_events_failed", service=service.get("name"), exc_info=True)
+        return sent
+
+    async def _service_message(
+        self, rule: dict[str, Any], service: dict[str, Any], event: dict[str, Any], change: str, tag: str | None
+    ) -> tuple[str, str, str]:
+        kind = event.get("kind")
+        impact = event.get("impact")
+        resolved = bool(event.get("resolved")) and kind in ("incident", "maintenance")
+        if kind == "security":
+            icon, label, notify_type = "\U0001f6e1", "Security notice", "warning"
+        elif kind == "mention":
+            icon, label, notify_type = "\U0001f4e3", "Named in an advisory", "info"
+        elif resolved:
+            icon, label, notify_type = "\u2705", "Resolved" if kind == "incident" else "Maintenance completed", "success"
+        elif kind == "maintenance":
+            icon, label, notify_type = "\U0001f527", "Maintenance", "info"
+        else:
+            label = {"critical": "Outage", "major": "Major incident"}.get(impact or "", "Incident")
+            icon = "\U0001f534" if impact in ("critical", "major") else "\U0001f7e1"
+            notify_type = "failure" if impact in ("critical", "major") else "warning"
+        started = event.get("started_at")
+        since = self._format_datetime(started) if isinstance(started, datetime) else "N/A"
+        variables: dict[str, Any] = {
+            "icon": icon,
+            "rule_name": rule.get("name", ""),
+            "service": service.get("name", ""),
+            "kind": kind or "",
+            "label": label,
+            "change": change,
+            "title": event.get("title") or "",
+            "status": event.get("status") or "N/A",
+            "impact": impact or "N/A",
+            "severity": event.get("severity") or "N/A",
+            "components": ", ".join(event.get("components") or []) or "N/A",
+            "cves": ", ".join(event.get("cve_ids") or []) or "N/A",
+            "origin": event.get("origin") or "N/A",
+            "url": event.get("url") or "N/A",
+            "latest_update": event.get("latest_update") or "",
+            "since": since,
+            "time": self._format_now(),
+        }
+        default_title = f"{icon} {variables['service']}: {label}"
+        lines = [variables["title"]]
+        if kind in ("incident", "maintenance"):
+            lines.append(f"Status: {variables['status']} \u00b7 Components: {variables['components']}")
+        if kind == "security" and event.get("cve_ids"):
+            lines.append(f"CVEs: {variables['cves']} \u00b7 Severity: {variables['severity']}")
+        if kind == "mention":
+            lines.append(f"Source: {variables['origin']}")
+        if variables["latest_update"]:
+            lines.append(variables["latest_update"][:300])
+        lines.append(f"Since {since} \u00b7 {variables['url']}")
+        lines.append(f"Rule: {variables['rule_name']}")
+        title, body = await self._apply_template("service_event", tag, variables, default_title, "\n".join(lines))
+        return title, body, notify_type
 
     async def notify_systems_retired(self, *, source: str, names: list[str]) -> int:
         """``system_retired``: a system list in replace mode retired these systems. Never raises."""
@@ -1528,6 +1621,10 @@ class NotificationService:
             system_ids=doc.get("system_ids"),
             system_groups=doc.get("system_groups"),
             system_exposure=doc.get("system_exposure"),
+            service_ids=doc.get("service_ids"),
+            service_critical_only=doc.get("service_critical_only"),
+            service_min_impact=doc.get("service_min_impact"),
+            service_notify_on=doc.get("service_notify_on"),
             created_at=doc.get("created_at", datetime.now(tz=UTC)),
             updated_at=doc.get("updated_at", datetime.now(tz=UTC)),
             last_evaluated_at=doc.get("last_evaluated_at"),
@@ -1535,6 +1632,7 @@ class NotificationService:
         )
 
 
+_SERVICE_MAX_PER_RULE = 10
 _SEVERITY_ORDER = {"critical": 5, "high": 4, "medium": 3, "low": 2, "negligible": 1, "unknown": 0}
 
 

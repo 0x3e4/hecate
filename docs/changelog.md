@@ -15,7 +15,11 @@ generated from it on every semver tag. The format follows
 
 ### Added
 
+- **Followed services**: Inventory → **Services** follows the SaaS and cloud services you use. Pick one of 19 known services (GitHub, Lovable, OpenAI, Claude, Cloudflare, Slack, AWS, Azure, Google Cloud, Okta, …) or give any status page: **Detect** reads it through the Statuspage API (Atlassian Statuspage, incident.io) or its RSS/Atom feed, lists its components so you can pick the ones you use, and names the right address when a URL redirects. Hecate reads status pages every 10 minutes and security feeds (optionally one category, such as *Security* on GitHub's blog) hourly, and searches CERT advisory titles for the service's name. Each service shows its state now, open incidents, maintenances, its latest security notice and a 180-day history; the first read is stored silently. Security notices that name CVEs join the Advisories page as vendor advisories, the page opens with **Your services**, and the dashboard's **Needs attention** lists major outages of components you use and recent serious security notices. A new notification rule type, **Followed service**, sends incidents and maintenances (start and end, start only or every update, from a minimum impact), security notices and CERT mentions (template key `service_event`). MCP gains `list_followed_services` and `get_service_events`; services are part of the inventory backup. Every address must resolve to public addresses unless `SERVICES_ALLOW_PRIVATE_HOSTS` is set; see `SERVICES_*` in `.env.example`.
+
 ### Changed
+
+- Inventory → Products: **Add product** sits in the **Configuration management** header, like **Add system** on the Systems tab, and the **Runs on** / **Products on it** pickers list what is already linked first.
 
 ### Fixed
 

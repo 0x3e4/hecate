@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import pytest
 
+from app.repositories.followed_service_repository import FollowedServiceRepository, ServiceEventRepository
 from app.repositories.inventory_repository import InventoryRepository
 from app.repositories.inventory_system_repository import InventorySystemRepository
 from app.repositories.scan_target_repository import ScanTargetRepository
-from app.services import inventory_system_service
+from app.services import followed_service_service, inventory_system_service
+from app.services.followed_service_service import FollowedServiceService
 from app.services.inventory_system_service import InventorySystemService
 
 from tests.fake_mongo import FakeCollection
@@ -27,5 +29,18 @@ def _in_memory_inventory_systems(monkeypatch: pytest.MonkeyPatch) -> None:
             InventorySystemRepository(FakeCollection(unique=("name_key",))),
             ScanTargetRepository(FakeCollection()),
             InventoryRepository(FakeCollection()),
+        ),
+    )
+
+
+@pytest.fixture(autouse=True)
+def _in_memory_followed_services(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Inventory backups list followed services; without this they would wait for MongoDB."""
+    monkeypatch.setattr(
+        followed_service_service,
+        "_service",
+        FollowedServiceService(
+            FollowedServiceRepository(FakeCollection(unique=("name_key",))),
+            ServiceEventRepository(FakeCollection()),
         ),
     )

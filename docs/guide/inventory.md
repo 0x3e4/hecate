@@ -6,8 +6,9 @@ What makes this more than a keyword filter is the version matching. Hecate doesn
 
 Once an entry matches, the result surfaces in several places at once: an expandable list of affecting CVEs on the inventory row itself, a **Flagged CVEs** table rolling up every match across all your entries, a red "Affected in your environment" callout on the matching vulnerability detail pages, an environment-impact block injected into AI analyses, and an optional notification rule that alerts you when a newly published CVE touches your inventory. Each entry is also annotated with its **support / end-of-life status** from [endoflife.date](https://endoflife.date).
 
-The page has two tabs. **Systems** lists the servers, VMs and nodes you run and whether each one still
-sends its SBOM; **Products** holds the products and versions described below.
+The page has three tabs. **Systems** lists the servers, VMs and nodes you run and whether each one still
+sends its SBOM; **Products** holds the products and versions described below; **Services** follows the
+SaaS and cloud services you use, their outages and security notices ([Followed Services](services.md)).
 
 ![Inventory → Products: declared items with their worst severity, CVE count and end-of-life status](../img/hecate-inventory.png)
 

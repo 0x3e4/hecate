@@ -7,7 +7,7 @@ import { usePreferences } from "../preferences/context";
 import { dayOffsetFor } from "../utils/dayOffset";
 import { LuCheck, LuChevronLeft, LuChevronRight, LuCopy, LuSearch, LuTriangleAlert, LuX } from "react-icons/lu";
 
-import { VulnerabilityPreview, type VulnerabilityRefreshStatus } from "../types";
+import { VulnerabilityPreview, type FollowedService, type VulnerabilityRefreshStatus } from "../types";
 import { searchVulnerabilities, getVulnerability, triggerVulnerabilityRefresh } from "../api/vulnerabilities";
 import {
   fetchAttention,
@@ -47,7 +47,10 @@ import { getPublishedDisplay } from "../utils/published";
 import { Toast, useToast } from "../components/Toast";
 import { SEVERITY_ORDER, attentionRows, groupCves, productKey, quietFindings, severityLabel, type CveGroup } from "../utils/cveGroups";
 import { getPreferredCvssMetric } from "../utils/cvss";
-import { formatDateOnly } from "../utils/dateFormat";
+import { formatDateOnly, formatDateTime } from "../utils/dateFormat";
+import { eventState, serviceAttentionRows, type ServiceAttentionRow } from "../utils/services";
+import { fetchFollowedServices } from "../api/services";
+import { ServiceStateTag } from "../components/InventoryServicesPanel";
 import { formatEcosystemName } from "../utils/advisoryText";
 import { safeHref } from "../utils/safeHref";
 import { EmptyState, IconButton, LoadingState, PageHeader, Section, SeverityTag, Spinner, Stat, severityLevel } from "../ui/primitives";
@@ -88,6 +91,27 @@ export const DashboardPage = () => {
       setSseRefreshKey((k) => k + 1);
     }
   }, [sseJobs]);
+
+  // Followed services: open outages and fresh security notices join Needs attention.
+  // Re-read when a service reports something (SSE `service_event`, one job per service).
+  const serviceEventStamp = useMemo(() => {
+    const stamps: string[] = [];
+    for (const [name, ev] of sseJobs) if (ev.eventType === "service_event") stamps.push(`${name}@${ev.startedAt ?? ""}`);
+    return stamps.sort().join("|");
+  }, [sseJobs]);
+  const [followedServices, setFollowedServices] = useState<FollowedService[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetchFollowedServices()
+      .then((res) => !cancelled && setFollowedServices(res.items))
+      .catch(() => {
+        /* followed services are optional context for the dashboard */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [serviceEventStamp]);
+  const serviceRows = useMemo(() => serviceAttentionRows(followedServices), [followedServices]);
 
   // SCA scan coverage for the Today widgets (best-effort; empty → no SCA chips).
   const [scanCoverage, setScanCoverage] = useState<ScanCoverage>({
@@ -368,10 +392,11 @@ export const DashboardPage = () => {
         refreshKey={sseRefreshKey}
         onlyMyStack={onlyMyStack}
         attention={
-          attention && attention.items.length > 0 ? (
+          attention && (attention.items.length > 0 || serviceRows.length > 0) ? (
             <AttentionPanel
               t={t}
               data={attention}
+              serviceRows={serviceRows}
               scanCveScan={scanCoverage.cveScan}
               scanTargets={scanCoverage.scanTargets}
               onlyMyStack={onlyMyStack}
@@ -1333,9 +1358,11 @@ const AttentionPanel = ({
   scanCveScan,
   scanTargets,
   onlyMyStack,
+  serviceRows,
 }: {
   t: TranslateFn;
   data: AttentionResponse;
+  serviceRows: ServiceAttentionRow[];
   scanCveScan: Record<string, string>;
   scanTargets: Record<string, string>;
   onlyMyStack: boolean;
@@ -1364,7 +1391,7 @@ const AttentionPanel = ({
   // Folded once, it stays folded in this browser.
   const [quietOpen, setQuietOpen] = usePersistentState("hecate.dashboard.quietFindingsOpen", true);
 
-  if (rows.length === 0 && quiet.total === 0) return null;
+  if (rows.length === 0 && quiet.total === 0 && serviceRows.length === 0) return null;
 
   return (
     <Section
@@ -1386,7 +1413,17 @@ const AttentionPanel = ({
           `Added to CISA's known exploited list or named by several CERTs or vendors in the last ${data.days} days.`,
           `In den letzten ${data.days} Tagen in die CISA-Liste ausgenutzter Schwachstellen aufgenommen oder von mehreren CERTs oder Herstellern genannt.`,
         )}
+        {serviceRows.length > 0 &&
+          t(
+            " Above: outages and security notices of the services you follow.",
+            " Darüber: Störungen und Sicherheitsmeldungen der Dienste, denen Sie folgen.",
+          )}
       </p>
+      {serviceRows.length > 0 && (
+        <ul className="dashboard-triage-list">
+          {serviceRows.map((row) => <ServiceAttentionLine key={`${row.reason}:${row.event.id}`} t={t} row={row} />)}
+        </ul>
+      )}
       <TodayListPreview
         t={t}
         matched={0}
@@ -1498,6 +1535,40 @@ const AttentionRow = ({ t, item, chips }: { t: TranslateFn; item: AttentionItem;
     </span>
   </li>
 );
+
+/** A followed service's outage or security notice under Needs attention. */
+const ServiceAttentionLine = ({ t, row }: { t: TranslateFn; row: ServiceAttentionRow }) => {
+  const { event, service } = row;
+  const href = event.url ? safeHref(event.url) : undefined;
+  const severity = event.severity && ["critical", "high", "medium", "low"].includes(event.severity) ? event.severity : null;
+  return (
+    <li className="dashboard-triage-row dashboard-triage-row--service">
+      {row.reason === "outage" ? (
+        <ServiceStateTag state={eventState(event)} />
+      ) : severity ? (
+        <SeverityTag severity={severity}>{severityLabel(severity, t)}</SeverityTag>
+      ) : (
+        <span className="dashboard-triage-when">{t("Security notice", "Sicherheitsmeldung")}</span>
+      )}
+      <span className="dashboard-triage-main">
+        <Link to="/inventory" state={{ tab: "services" }} className="row-link dashboard-triage-id">
+          {service.name}
+        </Link>
+        <span className="dashboard-cve-vendor">
+          {href ? (
+            <a href={href} target="_blank" rel="noopener noreferrer" className="dashboard-facet">{event.title}</a>
+          ) : (
+            event.title
+          )}
+        </span>
+      </span>
+      <span className="dashboard-triage-side">
+        {event.cveIds.length > 0 && <span className="mono dashboard-triage-when">{event.cveIds.slice(0, 2).join(", ")}</span>}
+        {event.startedAt && <span className="dashboard-triage-when">{formatDateTime(event.startedAt)}</span>}
+      </span>
+    </li>
+  );
+};
 
 const TodayCveList = ({
   t,

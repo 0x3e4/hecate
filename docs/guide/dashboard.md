@@ -86,6 +86,11 @@ CVEs that every container image carries, which is routine patching rather than a
 the bottom of the panel as *N more in your scans, named by one source*, one row per product, open by
 default; fold them and the browser remembers it. They stay in your scan results as usual.
 
+SaaS services you [follow](services.md) add their own rows: an open incident of major or critical
+impact on a component you use (any impact for a service marked business critical), and a security
+notice of the last seven days that names a CVE or is rated high or critical. They update as soon as a
+check finds the change.
+
 The panel reloads whenever new data is ingested, and it is not shown when nothing qualifies.
 
 ### Advisory feeds

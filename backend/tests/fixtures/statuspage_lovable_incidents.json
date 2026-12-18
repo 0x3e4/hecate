@@ -1,0 +1,190 @@
+{
+ "page": {
+  "id": "01JQBEWCQN9J7C608YRSWCFC8K",
+  "name": "Lovable",
+  "url": "https://status.lovable.dev/",
+  "updated_at": "2026-12-18T16:35:36Z"
+ },
+ "incidents": [
+  {
+   "id": "01M9FYVNXVGMA47WV720FNBDXA",
+   "name": "Delays in setting up a custom domain",
+   "status": "resolved",
+   "created_at": "2026-12-10T12:29:12Z",
+   "updated_at": "2026-12-10T13:21:30Z",
+   "resolved_at": "2026-12-10T13:21:30Z",
+   "impact": "minor",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K",
+   "incident_updates": [
+    {
+     "id": "01M9G1VAEQAZSA3YCGFX11DA0W",
+     "body": "Stuck custom domains should now be live. We\u2019ll continue to monitor the situation. Thank you for your patience.",
+     "created_at": "2026-12-10T13:21:30Z",
+     "display_at": "2026-12-10T13:21:30Z",
+     "incident_id": "01M9FYVNXVGMA47WV720FNBDXA",
+     "status": "resolved",
+     "updated_at": "2026-12-10T13:21:30Z"
+    },
+    {
+     "id": "01M9FYVNYVFP4VY2NS2VPA4676",
+     "body": "Some newly connected custom domains are taking longer than usual to get an HTTPS certificate and become live. We have rolled out a fix for new domain connections and are working to get domains that are already affected live. Existing custom domains are not affected.",
+     "created_at": "2026-12-10T12:29:12Z",
+     "display_at": "2026-12-10T12:29:12Z",
+     "incident_id": "01M9FYVNXVGMA47WV720FNBDXA",
+     "status": "identified",
+     "updated_at": "2026-12-10T12:29:12Z"
+    }
+   ]
+  },
+  {
+   "id": "01M8Y4Y8SV25WVQWK5CE8H5FH6",
+   "name": "Lovable and published apps unavailable for many users",
+   "status": "resolved",
+   "created_at": "2026-12-03T14:29:09Z",
+   "updated_at": "2026-12-03T14:45:54Z",
+   "resolved_at": "2026-12-03T14:45:54Z",
+   "impact": "minor",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K",
+   "incident_updates": [
+    {
+     "id": "01M8Y5WZ2ETNZBJBVEYZQGEA7Z",
+     "body": "This incident has been resolved. Access to Lovable, login, and published apps are working normally again. All systems are operating normally.",
+     "created_at": "2026-12-03T14:45:54Z",
+     "display_at": "2026-12-03T14:45:54Z",
+     "incident_id": "01M8Y4Y8SV25WVQWK5CE8H5FH6",
+     "status": "resolved",
+     "updated_at": "2026-12-03T14:45:54Z"
+    },
+    {
+     "id": "01M8Y4Y8SVS9CFN7E75G99H5WK",
+     "body": "Many requests to Lovable are failing. You may not be able to sign in, open your projects, or use connectors, and published apps may not load. Retrying sometimes works. We\u2019re investigating the cause of this issue.",
+     "created_at": "2026-12-03T14:29:09Z",
+     "display_at": "2026-12-03T14:29:09Z",
+     "incident_id": "01M8Y4Y8SV25WVQWK5CE8H5FH6",
+     "status": "investigating",
+     "updated_at": "2026-12-03T14:29:09Z"
+    }
+   ]
+  },
+  {
+   "id": "01M8SBRF7F32GH8S9KSK30NT6S",
+   "name": "Issues with domain purchases and DNS management",
+   "status": "resolved",
+   "created_at": "2026-12-01T17:52:06Z",
+   "updated_at": "2026-12-01T18:57:36Z",
+   "resolved_at": "2026-12-01T18:57:35Z",
+   "impact": "none",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K",
+   "incident_updates": [
+    {
+     "id": "01M8SFGC70NP0PP6C3GWG62TR8",
+     "body": "This incident has been resolved.",
+     "created_at": "2026-12-01T18:57:35Z",
+     "display_at": "2026-12-01T18:57:35Z",
+     "incident_id": "01M8SBRF7F32GH8S9KSK30NT6S",
+     "status": "resolved",
+     "updated_at": "2026-12-01T18:57:35Z"
+    },
+    {
+     "id": "01M8SBRF7F7SRE0TK3N5H8K4SZ",
+     "body": "Buying domains, searching for available domains and making DNS changes for purchased domains are currently failing for some users. Our team is investigating.",
+     "created_at": "2026-12-01T17:52:06Z",
+     "display_at": "2026-12-01T17:52:06Z",
+     "incident_id": "01M8SBRF7F32GH8S9KSK30NT6S",
+     "status": "investigating",
+     "updated_at": "2026-12-01T17:52:06Z"
+    }
+   ]
+  },
+  {
+   "id": "01M8RV0S7V11XADKN4MH0XAY9H",
+   "name": "Users are seeing messages to the Lovable agent fail",
+   "status": "resolved",
+   "created_at": "2026-12-01T12:59:33Z",
+   "updated_at": "2026-12-01T13:07:45Z",
+   "resolved_at": "2026-12-01T13:07:45Z",
+   "impact": "minor",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K",
+   "incident_updates": [
+    {
+     "id": "01M8RVFSZGSTC1HKF67G8S0HT4",
+     "body": "This incident has been resolved.",
+     "created_at": "2026-12-01T13:07:45Z",
+     "display_at": "2026-12-01T13:07:45Z",
+     "incident_id": "01M8RV0S7V11XADKN4MH0XAY9H",
+     "status": "resolved",
+     "updated_at": "2026-12-01T13:07:45Z"
+    },
+    {
+     "id": "01M8RV0S7VHP9VSDKA5FHZR8GK",
+     "body": "Some users are seeing messages to the Lovable agent fail, and some projects may not load in the editor. We have identified the cause and applied a fix, and we are seeing recovery. We continue to monitor.",
+     "created_at": "2026-12-01T12:59:33Z",
+     "display_at": "2026-12-01T12:59:33Z",
+     "incident_id": "01M8RV0S7V11XADKN4MH0XAY9H",
+     "status": "identified",
+     "updated_at": "2026-12-01T12:59:33Z"
+    }
+   ]
+  },
+  {
+   "id": "01M8CACADM4DX3QKXX9R6PXYXG",
+   "name": "Domain features are not working for some users",
+   "status": "resolved",
+   "created_at": "2026-11-26T16:17:52Z",
+   "updated_at": "2026-11-26T16:53:29Z",
+   "resolved_at": "2026-11-26T16:53:29Z",
+   "impact": "none",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K",
+   "incident_updates": [
+    {
+     "id": "01M8CCDH1JWM5NMQ35KSWJCWM8",
+     "body": "This incident has been resolved.",
+     "created_at": "2026-11-26T16:53:29Z",
+     "display_at": "2026-11-26T16:53:29Z",
+     "incident_id": "01M8CACADM4DX3QKXX9R6PXYXG",
+     "status": "resolved",
+     "updated_at": "2026-11-26T16:53:29Z"
+    },
+    {
+     "id": "01M8CACADMJFB1M0GQ6QQDWPFM",
+     "body": "Some domain features are not working for some users right now. Adding an email domain or removing a custom domain may fail, and newly connected domains may stay in \u201cSetting up\u201d longer than usual. This is caused by an outage at one of our providers (<https://www.cloudflarestatus.com/incidents/xiqj67vl5pqm>). Our team is monitoring it and will post an update as service recovers.",
+     "created_at": "2026-11-26T16:17:52Z",
+     "display_at": "2026-11-26T16:17:52Z",
+     "incident_id": "01M8CACADM4DX3QKXX9R6PXYXG",
+     "status": "monitoring",
+     "updated_at": "2026-11-26T16:17:52Z"
+    }
+   ]
+  },
+  {
+   "id": "01M7WWN25ZB1G2EBRE035KJYV1",
+   "name": "Intermittent errors for some users",
+   "status": "resolved",
+   "created_at": "2026-11-20T16:29:22Z",
+   "updated_at": "2026-11-20T21:23:44Z",
+   "resolved_at": "2026-11-20T21:23:44Z",
+   "impact": "minor",
+   "page_id": "01JQBEWCQN9J7C608YRSWCFC8K",
+   "incident_updates": [
+    {
+     "id": "01M7XDG2114V48R9ZYK4DT6VD4",
+     "body": "The issue is resolved",
+     "created_at": "2026-11-20T21:23:44Z",
+     "display_at": "2026-11-20T21:23:44Z",
+     "incident_id": "01M7WWN25ZB1G2EBRE035KJYV1",
+     "status": "resolved",
+     "updated_at": "2026-11-20T21:23:44Z"
+    },
+    {
+     "id": "01M7WWN25ZBWQ9CZ1KY8EERJ5D",
+     "body": "Some users may see occasional errors when using Lovable, including when sending messages in chat. Our team is investigating and working on a fix.",
+     "created_at": "2026-11-20T16:29:22Z",
+     "display_at": "2026-11-20T16:29:22Z",
+     "incident_id": "01M7WWN25ZB1G2EBRE035KJYV1",
+     "status": "investigating",
+     "updated_at": "2026-11-20T16:29:22Z"
+    }
+   ]
+  }
+ ]
+}
