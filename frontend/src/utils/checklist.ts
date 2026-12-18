@@ -17,6 +17,16 @@ export const filterChecklist = <T extends ChecklistOption>(options: T[], query: 
   });
 };
 
+/**
+ * Puts the options in `pinned` first, both groups in their own order. The
+ * picker pins what was selected when it opened, not the live selection, so a
+ * row never jumps away from the pointer when it is ticked.
+ */
+export const pinnedFirst = <T extends ChecklistOption>(options: T[], pinned: ReadonlySet<string>): T[] => {
+  if (pinned.size === 0) return options;
+  return [...options.filter((o) => pinned.has(o.value)), ...options.filter((o) => !pinned.has(o.value))];
+};
+
 /** How many of the shown options are selected: drives the "all shown" checkbox (checked / mixed / empty). */
 export const shownSelection = (selected: string[], shown: ChecklistOption[]): "all" | "some" | "none" => {
   if (shown.length === 0) return "none";

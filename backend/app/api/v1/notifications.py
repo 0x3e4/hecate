@@ -16,6 +16,7 @@ from app.schemas.notification import (
     NotificationTestResponse,
 )
 from app.services.notification_service import NotificationService, get_notification_service
+from app.services.service_events import SERVICE_RULE_EVENTS
 from app.services.system_notifications import SYSTEM_EVENTS
 
 router = APIRouter()
@@ -116,7 +117,7 @@ async def remove_channel(
 
 # --- Notification Rules CRUD ---
 
-VALID_RULE_TYPES = {"event", "saved_search", "vendor", "product", "dql", "scan", "inventory", "sca_malware_alert", "system"}
+VALID_RULE_TYPES = {"event", "saved_search", "vendor", "product", "dql", "scan", "inventory", "sca_malware_alert", "system", "service"}
 
 
 def _check_rule(payload: NotificationRuleCreate) -> None:
@@ -124,6 +125,12 @@ def _check_rule(payload: NotificationRuleCreate) -> None:
         raise HTTPException(
             status_code=400, detail=f"Invalid rule_type. Must be one of: {', '.join(sorted(VALID_RULE_TYPES))}",
         )
+    if payload.rule_type == "service":
+        unknown = set(payload.event_types) - set(SERVICE_RULE_EVENTS)
+        if not payload.event_types or unknown:
+            raise HTTPException(
+                status_code=400, detail=f"A service rule needs eventTypes from: {', '.join(SERVICE_RULE_EVENTS)}",
+            )
     if payload.rule_type == "system":
         unknown = set(payload.event_types) - set(SYSTEM_EVENTS)
         if not payload.event_types or unknown:
@@ -188,7 +195,7 @@ async def delete_rule(
 
 VALID_EVENT_KEYS = {
     "new_vulnerabilities", "scan_completed", "scan_failed", "sync_failed", "watch_rule_match", "inventory_match",
-    "sca_malware_alert", *SYSTEM_EVENTS,
+    "sca_malware_alert", *SYSTEM_EVENTS, "service_event",
 }
 
 

@@ -71,6 +71,7 @@ nav:
       - Search & Query Builder: guide/search.md
       - Advisories: guide/cert.md
       - Environment Inventory: guide/inventory.md
+      - Followed Services: guide/services.md
       - AI Analysis & Attack Paths: guide/ai-analysis.md
       - Statistics & Changelog: guide/statistics.md
       - Preferences & Profile: guide/preferences.md

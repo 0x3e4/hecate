@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearShown, filterChecklist, selectShown, sharedValue, shownSelection, toggleValue } from "./checklist";
+import { clearShown, filterChecklist, pinnedFirst, selectShown, sharedValue, shownSelection, toggleValue } from "./checklist";
 
 const options = [
   { value: "1", label: "log01.example.com", hint: "dmz" },
@@ -54,5 +54,15 @@ describe("sharedValue", () => {
     expect(sharedValue(["prod", "staging"])).toBeNull();
     expect(sharedValue([null, undefined, " "])).toBeNull();
     expect(sharedValue([])).toBeNull();
+  });
+});
+
+describe("pinnedFirst", () => {
+  it("moves the pinned options up and keeps both groups in order", () => {
+    expect(pinnedFirst(options, new Set(["3", "2"])).map((o) => o.value)).toEqual(["2", "3", "1"]);
+  });
+
+  it("leaves the order alone without pins", () => {
+    expect(pinnedFirst(options, new Set())).toBe(options);
   });
 });

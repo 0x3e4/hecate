@@ -150,6 +150,21 @@ below), and changing a rule's type starts it again. Through the API the rule is 
 `systemGroups`, `systemExposure` (`internet` or `internal`) and `scanSeverityThreshold` for the lowest
 severity.
 
+### Followed service rules
+
+A *Followed service* rule watches the SaaS services of the [inventory's Services tab](../guide/services.md).
+Tick what it reports: **Incidents**, **Maintenances**, **Security notices** and **Named in a CERT
+advisory**. Incidents and maintenances are sent at start and end by default, or at start only, or on
+every status update; **Incidents from** sets the lowest impact (an incident without one counts as
+minor), and incidents that only touch components you don't follow are never sent. **Security notices
+from** sets the lowest severity. The rule can name its services (none = all) or cover only those
+marked business critical. At most ten messages per rule and check; the event key is `service_event`.
+Through the API the rule is `ruleType: "service"` with `eventTypes` (at least one of
+`service_incident`, `service_maintenance`, `service_security`, `service_mention`), `serviceIds`,
+`serviceCriticalOnly`, `serviceMinImpact` (`minor`, `major`, `critical`), `serviceNotifyOn`
+(`start_end`, `start`, `every`) and `scanSeverityThreshold` for security notices. A service's first
+read only records what is already there, so following a service never floods a channel.
+
 ### The anti-storm bootstrap
 
 The first time a watch rule (or any rule that scans for new matches) is evaluated, it does **not** send
@@ -182,9 +197,9 @@ The **Tag** decides which rules a template applies to. Resolution is layered: He
 template whose tag exactly matches the rule's Apprise tag, then falls back to a template tagged `all`, and
 finally to the built-in default if neither exists. So a template tagged `slack` overrides messages sent to
 your Slack channel, while a template tagged `all` becomes your global default for that event. Templates are
-keyed by **event** — the ten event keys are `new_vulnerabilities`, `scan_completed`, `scan_failed`,
-`sync_failed`, `watch_rule_match`, `inventory_match`, `sca_malware_alert`, `system_findings`, `system_stale`
-and `system_retired` — and several rule types feed
+keyed by **event** — the eleven event keys are `new_vulnerabilities`, `scan_completed`, `scan_failed`,
+`sync_failed`, `watch_rule_match`, `inventory_match`, `sca_malware_alert`, `system_findings`, `system_stale`,
+`system_retired` and `service_event` — and several rule types feed
 the same event key (every watch rule renders through `watch_rule_match`, for instance).
 
 Each saved template appears in a table with its event, tag, a preview of the title and body, and **Edit** /

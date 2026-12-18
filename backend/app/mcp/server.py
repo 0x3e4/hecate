@@ -45,6 +45,7 @@ def create_mcp_server() -> FastMCP:
     from app.mcp.tools.inventory_systems import register as register_inventory_systems
     from app.mcp.tools.vex import register as register_vex
     from app.mcp.tools.packages import register as register_packages
+    from app.mcp.tools.services import register as register_services
 
     register_vulnerabilities(mcp)
     register_cpe(mcp)
@@ -56,6 +57,7 @@ def create_mcp_server() -> FastMCP:
     register_inventory_systems(mcp)
     register_vex(mcp)
     register_packages(mcp)
+    register_services(mcp)
 
     return mcp
 

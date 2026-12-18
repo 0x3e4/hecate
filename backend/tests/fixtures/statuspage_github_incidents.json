@@ -1,0 +1,560 @@
+{
+ "page": {
+  "id": "kctbh9vrtdwd",
+  "name": "GitHub",
+  "url": "https://www.githubstatus.com",
+  "time_zone": "Etc/UTC",
+  "updated_at": "2026-12-18T16:54:26.724Z"
+ },
+ "incidents": [
+  {
+   "id": "0vblkkm11jp4",
+   "name": "Incident with GitHub Services",
+   "status": "resolved",
+   "created_at": "2026-12-17T16:00:00.000Z",
+   "updated_at": "2026-12-17T17:10:45.111Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-12-17T16:00:00.000Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/bnq8nqh1cvg9",
+   "started_at": "2026-12-17T17:10:45.037Z",
+   "page_id": "kctbh9vrtdwd",
+   "incident_updates": [
+    {
+     "id": "c5nmc22pnmlf",
+     "status": "resolved",
+     "body": "On December 17, 2026, between 15:58 and 16:06 UTC, a transient database infrastructure failure caused elevated error rates on github.com. During this time, users may have seen failed API requests, Git LFS errors, and failures on github.com.\n\nThe affected databases have been restored to a healthy state, and all services have recovered.",
+     "incident_id": "0vblkkm11jp4",
+     "created_at": "2026-12-17T17:10:45.101Z",
+     "updated_at": "2026-12-17T17:10:45.101Z",
+     "display_at": "2026-12-17T16:00:00.000Z",
+     "affected_components": null,
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [],
+   "reminder_intervals": null
+  },
+  {
+   "id": "d3qyz0m9fr1n",
+   "name": "Disruption with some GitHub services due to Docker outage",
+   "status": "resolved",
+   "created_at": "2026-12-16T21:05:45.256Z",
+   "updated_at": "2026-12-16T21:48:33.920Z",
+   "monitoring_at": "2026-12-16T21:41:35.701Z",
+   "resolved_at": "2026-12-16T21:48:33.892Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/hg6l0hwynzn8",
+   "started_at": "2026-12-16T21:05:45.246Z",
+   "page_id": "kctbh9vrtdwd",
+   "incident_updates": [
+    {
+     "id": "cpmxwg6g3mcb",
+     "status": "resolved",
+     "body": "This incident has been resolved. Thank you for your patience and understanding as we addressed this issue. A detailed root cause analysis will be shared as soon as it is available.",
+     "incident_id": "d3qyz0m9fr1n",
+     "created_at": "2026-12-16T21:48:33.892Z",
+     "updated_at": "2026-12-16T21:48:33.892Z",
+     "display_at": "2026-12-16T21:48:33.892Z",
+     "affected_components": null,
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "tctvbqkxy4dx",
+     "status": "monitoring",
+     "body": "The degradation has been mitigated. We are monitoring to ensure stability.",
+     "incident_id": "d3qyz0m9fr1n",
+     "created_at": "2026-12-16T21:41:35.701Z",
+     "updated_at": "2026-12-16T21:41:35.701Z",
+     "display_at": "2026-12-16T21:41:35.701Z",
+     "affected_components": null,
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [],
+   "reminder_intervals": null
+  },
+  {
+   "id": "3frb6d8ttxj6",
+   "name": "Incident with Webhooks",
+   "status": "resolved",
+   "created_at": "2026-12-13T19:13:26.121Z",
+   "updated_at": "2026-12-14T21:37:28.104Z",
+   "monitoring_at": "2026-12-13T19:30:35.093Z",
+   "resolved_at": "2026-12-13T21:00:32.457Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/33nzwkgs8tkx",
+   "started_at": "2026-12-13T19:13:26.110Z",
+   "page_id": "kctbh9vrtdwd",
+   "incident_updates": [
+    {
+     "id": "0p8fzytsdbbb",
+     "status": "resolved",
+     "body": "On December 13, 2026, from 17:25 through 19:23 UTC, some requests to the webhooks REST API were slow or failed. About 0.54% of requests to the webhooks REST API failed during this period, with a peak one-minute failure rate of 1.65%. Webhook delivery itself was not affected. The requests were slowed by degraded read performance in one region of our cloud database provider. We mitigated the impact by moving reads to a healthy region. We are working to improve our regional failure detection and failover process to reduce time to mitigation.",
+     "incident_id": "3frb6d8ttxj6",
+     "created_at": "2026-12-13T21:00:32.457Z",
+     "updated_at": "2026-12-14T21:37:28.100Z",
+     "display_at": "2026-12-13T21:00:32.457Z",
+     "affected_components": [
+      {
+       "code": "4230lsnqdsld",
+       "name": "Webhooks",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "qvv2xmxly0y6",
+     "status": "monitoring",
+     "body": "We have performed a system failover which has mitigated the degradation affecting Webhooks, and are monitoring for any residual impact or regressions.",
+     "incident_id": "3frb6d8ttxj6",
+     "created_at": "2026-12-13T19:47:00.821Z",
+     "updated_at": "2026-12-13T19:47:30.593Z",
+     "display_at": "2026-12-13T19:47:00.821Z",
+     "affected_components": [
+      {
+       "code": "4230lsnqdsld",
+       "name": "Webhooks",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "4230lsnqdsld",
+     "name": "Webhooks",
+     "status": "operational",
+     "created_at": "2019-11-13T18:00:24.256Z",
+     "updated_at": "2026-12-13T19:30:35.050Z",
+     "position": 2,
+     "description": "Real time HTTP callbacks of user-generated and system events",
+     "showcase": true,
+     "start_date": null,
+     "group_id": null,
+     "page_id": "kctbh9vrtdwd",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "t1q0vzcsl87y",
+   "name": "Incident with Copilot",
+   "status": "resolved",
+   "created_at": "2026-12-10T18:01:50.840Z",
+   "updated_at": "2026-12-11T19:07:08.735Z",
+   "monitoring_at": "2026-12-10T19:00:32.185Z",
+   "resolved_at": "2026-12-10T19:00:35.538Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/1c77lncpsvrs",
+   "started_at": "2026-12-10T18:01:50.831Z",
+   "page_id": "kctbh9vrtdwd",
+   "incident_updates": [
+    {
+     "id": "7hm041dftxft",
+     "status": "resolved",
+     "body": "On December 10, 2026, beginning at 16:50 UTC, some GitHub Copilot users could not see or select models normally available in their editors, Copilot CLI, and Copilot apps. A problem loading the settings that determine model availability caused Copilot to show incomplete model lists. Between 16:50 and 18:04 UTC, the Copilot API error rate averaged 0.62% and peaked at 1.75%. Copilot editors and apps depend on successful Copilot API calls to get their model list and failure to do so will result in retrieving an incomplete model list. <br /><br />We redirected affected traffic and changed how Copilot retrieves these settings, restoring the settings service by 18:04 UTC. Some editors and apps continued showing saved, incomplete model lists for up to 30 minutes afterward at 18:34 UTC because the Copilot API cached incomplete model lists. Restarting the affected editor or app helped models reappear sooner. <br /><br />We are changing how Copilot apps and editors refresh available models so missing models reappear sooner after service is restored. We are also exploring ways to keep the last successfully loaded model list available for longer, reducing disruption when settings are temporarily unavailable. We continue to investigate the underlying cause and identify changes to prevent similar disruptions.",
+     "incident_id": "t1q0vzcsl87y",
+     "created_at": "2026-12-10T19:00:35.538Z",
+     "updated_at": "2026-12-11T19:07:08.730Z",
+     "display_at": "2026-12-10T19:00:35.538Z",
+     "affected_components": [
+      {
+       "code": "pjmpxvq2cmr2",
+       "name": "Copilot",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "9sj61jhgqjkl",
+     "status": "monitoring",
+     "body": "Copilot is operating normally.",
+     "incident_id": "t1q0vzcsl87y",
+     "created_at": "2026-12-10T19:00:32.185Z",
+     "updated_at": "2026-12-10T19:00:32.185Z",
+     "display_at": "2026-12-10T19:00:32.185Z",
+     "affected_components": [
+      {
+       "code": "pjmpxvq2cmr2",
+       "name": "Copilot",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "pjmpxvq2cmr2",
+     "name": "Copilot",
+     "status": "operational",
+     "created_at": "2022-06-21T16:04:33.017Z",
+     "updated_at": "2026-12-10T19:00:32.123Z",
+     "position": 10,
+     "description": null,
+     "showcase": true,
+     "start_date": "2022-06-21",
+     "group_id": null,
+     "page_id": "kctbh9vrtdwd",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "07jlls0lbzmr",
+   "name": "Disruption with some GitHub services",
+   "status": "resolved",
+   "created_at": "2026-12-10T17:16:56.537Z",
+   "updated_at": "2026-12-11T21:08:25.346Z",
+   "monitoring_at": "2026-12-10T17:28:16.221Z",
+   "resolved_at": "2026-12-10T17:32:26.784Z",
+   "impact": "critical",
+   "shortlink": "https://stspg.io/63dlnl09zxzw",
+   "started_at": "2026-12-10T17:16:56.528Z",
+   "page_id": "kctbh9vrtdwd",
+   "incident_updates": [
+    {
+     "id": "g0jdlwt23287",
+     "status": "resolved",
+     "body": "On December 10, 2026, between 17:04 and 17:17 UTC, some requests to GitHub.com and the GitHub API failed. During this time, nearly all attempts to submit pull request reviews and comments on GitHub.com failed, and about half of Git LFS API requests and OAuth token requests failed. 5.8% of pull request API requests, 4.3% of GitHub Actions API requests and 0.2% of Issues requests returned errors. Overall, 1.7% of requests to GitHub.com returned errors. Git operations were not affected.<br /><br />An update to tools on our database servers was redeployed several times in a short period. Because of a specific difference in how our database servers in one cloud region are configured, each redeploy of a tools package briefly slowed their operating system disks. On one database cluster in this region, each slowdown caused the proxy that manages its database connections to back up. At the same time, that proxy was handling many more new connections than usual. An internal service that provides Copilot settings had lost access to its cache and slowed down, so requests to GitHub.com that call it hit our request timeout, which restarts the worker process handling the request. As those processes came back, they reconnected to our databases, and a routine deployment rolling out at the same time added more connections. The proxy backed up three times within five minutes. It recovered the first two times but not the third. We mitigated the incident by failing over that database cluster at 17:17 UTC.<br /><br />We are fixing how tools are deployed to our database servers so that repeated deployments no longer slow their disks, and we are investigating why the Copilot settings service lost access to its cache. We are also reviewing how deployments and autoscaling add new database connections while our systems are recovering from an incident like this one.",
+     "incident_id": "07jlls0lbzmr",
+     "created_at": "2026-12-10T17:32:26.784Z",
+     "updated_at": "2026-12-11T21:08:25.341Z",
+     "display_at": "2026-12-10T17:32:26.784Z",
+     "affected_components": [
+      {
+       "code": "kr09ddfgbfsf",
+       "name": "Issues",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "br0l2tvcx85d",
+       "name": "Actions",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "hhtssxt0f5v2",
+       "name": "Pull Requests",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "781pt99r3lfx",
+     "status": "monitoring",
+     "body": "A database failover resolved the issue, the issue is resolved. The RCA will contain more details.",
+     "incident_id": "07jlls0lbzmr",
+     "created_at": "2026-12-10T17:31:41.627Z",
+     "updated_at": "2026-12-10T17:31:41.627Z",
+     "display_at": "2026-12-10T17:31:41.627Z",
+     "affected_components": [
+      {
+       "code": "kr09ddfgbfsf",
+       "name": "Issues",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "br0l2tvcx85d",
+       "name": "Actions",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "hhtssxt0f5v2",
+       "name": "Pull Requests",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "kr09ddfgbfsf",
+     "name": "Issues",
+     "status": "operational",
+     "created_at": "2017-01-31T20:01:46.638Z",
+     "updated_at": "2026-12-10T17:28:16.098Z",
+     "position": 5,
+     "description": "Requests for Issues on GitHub.com",
+     "showcase": true,
+     "start_date": null,
+     "group_id": null,
+     "page_id": "kctbh9vrtdwd",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "hhtssxt0f5v2",
+     "name": "Pull Requests",
+     "status": "operational",
+     "created_at": "2020-09-02T15:39:06.329Z",
+     "updated_at": "2026-12-10T17:28:16.135Z",
+     "position": 6,
+     "description": "Requests for Pull Requests on GitHub.com",
+     "showcase": true,
+     "start_date": null,
+     "group_id": null,
+     "page_id": "kctbh9vrtdwd",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "br0l2tvcx85d",
+     "name": "Actions",
+     "status": "operational",
+     "created_at": "2019-11-13T18:02:19.432Z",
+     "updated_at": "2026-12-10T17:28:16.168Z",
+     "position": 7,
+     "description": "Workflows, Compute and Orchestration for GitHub Actions",
+     "showcase": true,
+     "start_date": null,
+     "group_id": null,
+     "page_id": "kctbh9vrtdwd",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "b88q5hs9vljn",
+   "name": "Incident with Multiple GitHub Services",
+   "status": "resolved",
+   "created_at": "2026-12-10T16:00:00.000Z",
+   "updated_at": "2026-12-15T14:33:07.497Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-12-10T16:00:00.000Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/hq5y3z9g58bs",
+   "started_at": "2026-12-10T16:00:00.000Z",
+   "page_id": "kctbh9vrtdwd",
+   "incident_updates": [
+    {
+     "id": "x7ddd2z4v79m",
+     "status": "resolved",
+     "body": "On December 10, 2026, between 15:47 and 15:51 UTC, users experienced errors across GitHub.com, the REST and GraphQL APIs, Git operations over HTTPS, GitHub Actions, GitHub Pages, and package registries. On average, 18% of API requests and 25% of web requests failed, peaking at 60% and 65% respectively at 15:48 UTC. About 0.16% of Actions workflow runs failed to start or complete.\n\nA brief network disruption in one of our regions overloaded the internal DNS service in several of our application clusters. Services in those clusters could not reach their dependencies until DNS recovered. Service recovered automatically by 15:51 UTC.\n\nWe have since increased the capacity of our internal DNS service in the affected region and enabled it to scale based on memory pressure. We are also reducing how much DNS traffic our applications generate during network disruptions and improving our alerting so we detect this failure faster.",
+     "incident_id": "b88q5hs9vljn",
+     "created_at": "2026-12-10T16:44:29.486Z",
+     "updated_at": "2026-12-15T14:33:07.321Z",
+     "display_at": "2026-12-10T16:00:00.000Z",
+     "affected_components": null,
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [],
+   "reminder_intervals": null
+  },
+  {
+   "id": "53t083fsgv4t",
+   "name": "Disruption with GitHub Actions",
+   "status": "resolved",
+   "created_at": "2026-12-07T19:29:21.279Z",
+   "updated_at": "2026-12-12T01:22:26.017Z",
+   "monitoring_at": "2026-12-07T19:56:00.543Z",
+   "resolved_at": "2026-12-07T20:09:21.968Z",
+   "impact": "critical",
+   "shortlink": "https://stspg.io/cnznxb68y8n8",
+   "started_at": "2026-12-07T19:29:21.272Z",
+   "page_id": "kctbh9vrtdwd",
+   "incident_updates": [
+    {
+     "id": "jmhf005qh915",
+     "status": "resolved",
+     "body": "On December 7, 2026, from 19:11 to 19:59 UTC, GitHub Actions and GitHub Pages experienced degraded performance on github.com. Most new Actions workflow runs could not be queued until 19:33 UTC. Between 19:11 and 19:55 UTC, 13.82% of recorded workflow runs were delayed and 0.06% failed with infrastructure errors. GitHub Pages deployment volume fell by about 96% between 19:12 and 19:33 UTC, but existing sites remained available. <br /><br />A database routing component that Actions uses to create workflow runs stalled and left database transactions open. Each new workflow run writes to more than one database partition. As a result, a brief lock on one partition caused database connections across all partitions to fill up. Automatic retries kept those connections in use after the original problem cleared. We restored service by temporarily slowing the processing of incoming workflow events, then gradually increasing the rate as the backlog cleared. We\u2019ve since shortened database transaction timeouts and changed how Actions handles failed writes to reduce load during similar disruptions.",
+     "incident_id": "53t083fsgv4t",
+     "created_at": "2026-12-07T20:09:21.968Z",
+     "updated_at": "2026-12-12T01:22:26.011Z",
+     "display_at": "2026-12-07T20:09:21.968Z",
+     "affected_components": [
+      {
+       "code": "vg70hn9s2tyj",
+       "name": "Pages",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "br0l2tvcx85d",
+       "name": "Actions",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "ynvdfj7pxvj4",
+     "status": "monitoring",
+     "body": "The issue affecting GitHub Actions and GitHub Pages on GitHub.com has been mitigated, and services have returned to normal operation. We are continuing to monitor to confirm stability before resolving the incident.",
+     "incident_id": "53t083fsgv4t",
+     "created_at": "2026-12-07T19:58:12.343Z",
+     "updated_at": "2026-12-07T19:58:12.343Z",
+     "display_at": "2026-12-07T19:58:12.343Z",
+     "affected_components": [
+      {
+       "code": "vg70hn9s2tyj",
+       "name": "Pages",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "br0l2tvcx85d",
+       "name": "Actions",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "br0l2tvcx85d",
+     "name": "Actions",
+     "status": "operational",
+     "created_at": "2019-11-13T18:02:19.432Z",
+     "updated_at": "2026-12-10T17:28:16.168Z",
+     "position": 7,
+     "description": "Workflows, Compute and Orchestration for GitHub Actions",
+     "showcase": true,
+     "start_date": null,
+     "group_id": null,
+     "page_id": "kctbh9vrtdwd",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "vg70hn9s2tyj",
+     "name": "Pages",
+     "status": "operational",
+     "created_at": "2017-01-31T20:04:33.923Z",
+     "updated_at": "2026-12-07T19:56:00.492Z",
+     "position": 9,
+     "description": "Frontend application and API servers for Pages builds",
+     "showcase": true,
+     "start_date": null,
+     "group_id": null,
+     "page_id": "kctbh9vrtdwd",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "v78mpshn6902",
+   "name": "Incident with Actions",
+   "status": "resolved",
+   "created_at": "2026-12-04T01:00:28.085Z",
+   "updated_at": "2026-12-08T19:47:24.660Z",
+   "monitoring_at": "2026-12-04T01:37:23.514Z",
+   "resolved_at": "2026-12-04T02:30:11.506Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/ty2lj8g7ps5q",
+   "started_at": "2026-12-04T01:00:28.078Z",
+   "page_id": "kctbh9vrtdwd",
+   "incident_updates": [
+    {
+     "id": "l03qbr5vf11w",
+     "status": "resolved",
+     "body": "On December 4, 2026, between 00:25 UTC and 01:37 UTC, GitHub Actions, Copilot agent sessions, and code search experienced degraded availability on github.com. In GitHub Actions, an average of 11.85% of workflow runs experienced start delays (peaking at 33.91%), 0.01% failed with infrastructure errors (peaking at 0.07%), some REST API job-detail requests timed out, and workflow logs appeared stale until about 02:40 UTC (resolved at 02:30 UTC). For Copilot agent sessions, live session updates frequently failed to load, with 9.25% of service requests failing on average (peaking at 15.58%) between 00:25 and 01:31 UTC. For code search, about 2.8% of searches failed between 00:25 and 01:30 UTC, mostly GraphQL API searches. <br /> <br />The disruption occurred after routing changes during network gateway maintenance triggered aggressive cache client reconnections across multiple services, exceeding a shared cross-region gateway's connection limit and causing timeouts. <br /> <br />We mitigated the incident by disabling recent cross-region cache routing changes and shifting affected traffic away from that gateway. We have since moved high-volume Actions cache traffic to a higher-capacity network path and are hardening cache retry limits, alerting, and failover playbooks across affected services to prevent recurrence.",
+     "incident_id": "v78mpshn6902",
+     "created_at": "2026-12-04T02:30:11.506Z",
+     "updated_at": "2026-12-08T19:47:24.653Z",
+     "display_at": "2026-12-04T02:30:11.506Z",
+     "affected_components": [
+      {
+       "code": "br0l2tvcx85d",
+       "name": "Actions",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "b1wwfx7nzny9",
+     "status": "monitoring",
+     "body": "All service have recovered and are operational. Users may observe stale Actions logs while the system processes a backlog.",
+     "incident_id": "v78mpshn6902",
+     "created_at": "2026-12-04T01:37:57.062Z",
+     "updated_at": "2026-12-04T01:37:57.062Z",
+     "display_at": "2026-12-04T01:37:57.062Z",
+     "affected_components": [
+      {
+       "code": "br0l2tvcx85d",
+       "name": "Actions",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "br0l2tvcx85d",
+     "name": "Actions",
+     "status": "operational",
+     "created_at": "2019-11-13T18:02:19.432Z",
+     "updated_at": "2026-12-10T17:28:16.168Z",
+     "position": 7,
+     "description": "Workflows, Compute and Orchestration for GitHub Actions",
+     "showcase": true,
+     "start_date": null,
+     "group_id": null,
+     "page_id": "kctbh9vrtdwd",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  }
+ ]
+}

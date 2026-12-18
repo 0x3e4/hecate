@@ -16,6 +16,7 @@ from app.api.v1 import (
     cpe,
     cwe,
     events,
+    followed_services,
     inventory,
     inventory_list_sources,
     inventory_systems,
@@ -98,6 +99,10 @@ api_router.include_router(
 )
 api_router.include_router(
     inventory_systems.router, prefix="/inventory/systems", tags=["inventory"], dependencies=_editor_write
+)
+# Before the inventory router too, for the same reason.
+api_router.include_router(
+    followed_services.router, prefix="/inventory/services", tags=["inventory"], dependencies=_editor_write
 )
 api_router.include_router(inventory.router, prefix="/inventory", tags=["inventory"], dependencies=_editor_write)
 api_router.include_router(events.router, prefix="/events", tags=["events"])

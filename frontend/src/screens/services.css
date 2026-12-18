@@ -1,0 +1,80 @@
+/* Followed services (SaaS): Inventory → Services, the Advisories page's "Your services",
+   the dashboard rows. Loaded by InventoryServicesPanel, which both pages import. */
+/* Services (SaaS): state words take the outage colours, never the severity ones */
+.service-state { display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.service-state::before { content: ""; inline-size: 0.55em; block-size: 0.55em; border: 1.5px solid currentColor; border-radius: 50%; flex: none; }
+.service-state.is-operational { color: var(--color-success); }
+.service-state.is-operational::before, .service-state.is-critical::before, .service-state.is-major::before { background: currentColor; }
+.service-state.is-maintenance { color: var(--color-info); }
+.service-state.is-minor { color: var(--color-ink); }
+.service-state.is-minor::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.service-state.is-major, .service-state.is-critical { color: var(--color-error); }
+.service-state.is-unknown { color: var(--color-muted); font-weight: 400; }
+.service-state.is-over { color: var(--color-muted); font-weight: 400; }
+.services-sub { display: block; margin-top: var(--space-3xs); color: var(--color-muted); font-size: var(--text-xs); }
+.services-critical { margin-inline-start: var(--space-xs); vertical-align: middle; }
+.services-notice { max-width: 34ch; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.services-chips { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.services-error { color: var(--color-error); }
+.services-spin { animation: spinner-turn 0.9s linear infinite; }
+
+.services-detail { padding: var(--space-sm) 0 0 calc(1rem + var(--space-2xs)); }
+.services-detail h3 { margin: 0 0 var(--space-xs); font-size: var(--text-sm); letter-spacing: 0; }
+.services-detail-history { flex: 2 1 32rem; min-width: 0; }
+.services-detail-sources { flex: 1 1 18rem; min-width: 0; }
+.services-events { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+.services-event { display: grid; grid-template-columns: 9.5rem 9rem minmax(0, 1fr); gap: var(--space-2xs) var(--space-sm); align-items: baseline; font-size: var(--text-sm); }
+.services-event-when { color: var(--color-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.services-event-label { color: var(--color-ink-2); font-size: var(--text-sm); }
+.services-event-title { color: var(--color-ink); font-weight: 600; overflow-wrap: anywhere; }
+a.services-event-title { color: var(--color-link); }
+a.services-event-title svg { display: inline; inline-size: 0.8em; block-size: 0.8em; margin-inline-start: var(--space-2xs); vertical-align: -0.05em; }
+.services-event-meta { display: block; color: var(--color-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
+.services-event-update { display: -webkit-box; margin: var(--space-2xs) 0 0; overflow: hidden; color: var(--color-ink-2); font-size: var(--text-sm); -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.services-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2xs) var(--space-sm); margin: 0; font-size: var(--text-sm); }
+.services-kv dt { color: var(--color-muted); }
+.services-kv dd { margin: 0; color: var(--color-ink-2); overflow-wrap: anywhere; }
+.services-kv-row { display: contents; }
+
+.inventory-field.services-catalog { margin: 0; padding: 0; border: 0; }
+.services-catalog-list { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.services-catalog-item { min-height: var(--control-height); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-rule-strong); border-radius: var(--radius-control); background: transparent; color: var(--color-ink-2); font-size: var(--text-sm); cursor: pointer; }
+.services-catalog-item:hover { background: var(--overlay-2); color: var(--color-ink); }
+.services-catalog-item[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-ink); background: var(--overlay-2); }
+.services-url-row { display: flex; gap: var(--space-xs); }
+.services-url-row .inventory-input { flex: 1; min-width: 0; }
+.inventory-field.services-feeds { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; padding: 0; border: 0; }
+.services-feed { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto; gap: var(--space-xs); align-items: center; }
+.services-feed-result { grid-column: 1 / -1; margin: 0; }
+.services-add-feed { align-self: flex-start; }
+.inventory-field.services-critical-field { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-xs); color: var(--color-ink-2); font-size: var(--text-sm); }
+
+@container (max-width: 48rem) {
+  .services-event { grid-template-columns: minmax(0, 1fr) auto; }
+  .services-event-when { grid-row: 1; }
+  .services-event-kind { grid-row: 1; justify-self: end; }
+  .services-event-body { grid-column: 1 / -1; }
+  .services-detail { padding-inline-start: 0; }
+}
+@media (max-width: 40rem) {
+  .services-feed { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .services-feed > input:first-child { grid-column: 1 / -1; }
+}
+.inventory-services { container-type: inline-size; }
+.services-table td { vertical-align: baseline; }
+/* Narrow: each service a card; name and actions on the first line, state and sources below */
+@container (max-width: 60rem) {
+  .services-table .services-state-cell, .services-table .services-notice, .services-table .services-sources { flex-basis: 100%; max-width: none; }
+  .services-table .services-state-cell .services-sub { display: inline; margin-inline-start: var(--space-xs); }
+  .services-table td:empty, .services-table td:has(> .inventory-systems-none:only-child) { display: none; }
+  .services-table .inventory-cell-meta { display: none; }
+}
+.services-event-service { display: block; color: var(--color-ink-2); font-size: var(--text-xs); font-weight: 600; }
+.cert-services-more, .services-more { margin-top: var(--space-sm); }
+.services-critical-field input { flex: none; width: auto; margin: 0; }
+/* Dashboard, Needs attention: a state word is longer than a severity word */
+.dashboard-triage-row.dashboard-triage-row--service { grid-template-columns: 8rem minmax(0, 1fr) auto; }
+.dashboard-triage-row--service .service-state { white-space: normal; }
+@media (max-width: 40rem) {
+  .dashboard-triage-row.dashboard-triage-row--service { grid-template-columns: 6.5rem minmax(0, 1fr); }
+}

@@ -71,6 +71,7 @@ import { useServerConfig } from "../server-config/context";
 import { BusyLabel, EmptyState, PageHeader, Section } from "../ui/primitives";
 import { tabPillStyle } from "../ui/TabPill";
 import type {
+  FollowedService,
   NotificationChannel,
   NotificationEventKey,
   NotificationStatusResponse,
@@ -96,6 +97,13 @@ import {
   systemRuleDescription,
   systemRuleEvents,
 } from "../utils/systemRules";
+import {
+  SERVICE_RULE_EVENTS,
+  serviceEventLabel,
+  serviceRuleDescription,
+  serviceRuleEvents,
+} from "../utils/serviceRules";
+import { fetchFollowedServices } from "../api/services";
 import { syncProgressView } from "../utils/syncProgress";
 
 type StatusTone = "ok" | "error" | "info" | "muted";
@@ -332,6 +340,11 @@ const SystemSettings = () => {
   const [scanTargets, setScanTargets] = useState<ScanTarget[]>([]);
   const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
   const [inventorySystems, setInventorySystems] = useState<InventorySystem[]>([]);
+  const [followedServices, setFollowedServices] = useState<FollowedService[]>([]);
+  const [formServiceIds, setFormServiceIds] = useState<string[]>([]);
+  const [formServiceCriticalOnly, setFormServiceCriticalOnly] = useState(false);
+  const [formServiceMinImpact, setFormServiceMinImpact] = useState<"" | "minor" | "major" | "critical">("");
+  const [formServiceNotifyOn, setFormServiceNotifyOn] = useState<"start_end" | "every" | "start">("start_end");
 
   // Channel management state
   const [channels, setChannels] = useState<NotificationChannel[]>([]);
@@ -428,6 +441,10 @@ const SystemSettings = () => {
     setFormSystemIds([]);
     setFormSystemGroups([]);
     setFormSystemExposure("");
+    setFormServiceIds([]);
+    setFormServiceCriticalOnly(false);
+    setFormServiceMinImpact("");
+    setFormServiceNotifyOn("start_end");
     setEditingRule(null);
   };
 
@@ -449,6 +466,10 @@ const SystemSettings = () => {
       setFormSystemIds(rule.systemIds || []);
       setFormSystemGroups(rule.systemGroups || []);
       setFormSystemExposure(rule.systemExposure || "");
+      setFormServiceIds(rule.serviceIds || []);
+      setFormServiceCriticalOnly(Boolean(rule.serviceCriticalOnly));
+      setFormServiceMinImpact(rule.serviceMinImpact || "");
+      setFormServiceNotifyOn(rule.serviceNotifyOn || "start_end");
     } else {
       resetRuleForm();
     }
@@ -469,13 +490,16 @@ const SystemSettings = () => {
             ? formEventTypes.filter((e) => !e.startsWith("system_"))
             : formType === "system"
               ? systemRuleEvents(formEventTypes)
-              : [],
+              : formType === "service"
+                ? serviceRuleEvents(formEventTypes)
+                : [],
         savedSearchId: formType === "saved_search" ? formSavedSearchId || null : null,
         vendorSlug: formType === "vendor" ? formVendorSlug || null : null,
         productSlug: formType === "product" ? formProductSlug || null : null,
         dqlQuery: formType === "dql" ? formDqlQuery || null : null,
         scanSeverityThreshold:
-          formType === "scan" || formType === "sca_malware_alert" || formType === "system"
+          formType === "scan" || formType === "sca_malware_alert" || formType === "system" ||
+          (formType === "service" && formEventTypes.includes("service_security"))
             ? formScanSeverityThreshold || null
             : null,
         scanTargetFilter:
@@ -486,6 +510,10 @@ const SystemSettings = () => {
         systemIds: formType === "system" && formSystemIds.length ? formSystemIds : null,
         systemGroups: formType === "system" && formSystemGroups.length ? formSystemGroups : null,
         systemExposure: formType === "system" && formSystemExposure ? formSystemExposure : null,
+        serviceIds: formType === "service" && formServiceIds.length ? formServiceIds : null,
+        serviceCriticalOnly: formType === "service" ? formServiceCriticalOnly : null,
+        serviceMinImpact: formType === "service" && formServiceMinImpact ? formServiceMinImpact : null,
+        serviceNotifyOn: formType === "service" ? formServiceNotifyOn : null,
       };
       if (editingRule) {
         await updateNotificationRule(editingRule.id, payload);
@@ -557,6 +585,7 @@ const SystemSettings = () => {
       case "inventory": return t("Inventory", "Inventar");
       case "sca_malware_alert": return t("SCA Malware Alert", "SCA-Malware-Alarm");
       case "system": return t("Inventory system", "Inventar-System");
+      case "service": return t("Followed service", "Gefolgter Dienst");
     }
   };
 
@@ -591,6 +620,7 @@ const SystemSettings = () => {
         return t(`${ids.length} item(s)`, `${ids.length} Eintrag/Einträge`);
       }
       case "system": return systemRuleDescription(rule, inventorySystems, t);
+      case "service": return serviceRuleDescription(rule, followedServices, t);
     }
   };
 
@@ -607,6 +637,7 @@ const SystemSettings = () => {
     { value: "system_findings", label: "System: New Findings" },
     { value: "system_stale", label: "System: Stopped Reporting" },
     { value: "system_retired", label: "System: Retired by a List" },
+    { value: "service_event", label: "Followed Service" },
   ];
 
   const TEMPLATE_PLACEHOLDERS: Record<NotificationEventKey, { scalars: string; loops?: { label: string; fields: string }[] }> = {
@@ -658,6 +689,9 @@ const SystemSettings = () => {
         { label: "systems_list", fields: "{name}, {kind}, {exposure}, {environment}, {owner}, {groups}, {last_report}" },
       ],
     },
+    service_event: {
+      scalars: "{icon}, {rule_name}, {service}, {kind}, {label}, {change}, {title}, {status}, {impact}, {severity}, {components}, {cves}, {origin}, {url}, {latest_update}, {since}, {time}",
+    },
     system_retired: {
       scalars: "{icon}, {rule_name}, {source}, {count}, {noun}, {time}",
       loops: [
@@ -698,6 +732,10 @@ const SystemSettings = () => {
     system_findings: {
       title: "{icon} Hecate — {count} new {noun} on {system}",
       body: "System: {system}\nNew findings: {count} (C:{critical} H:{high} M:{medium} L:{low})\n{#each findings_list}\n{id} — {severity} — {package} {version}\n{/each}\nTime: {time}",
+    },
+    service_event: {
+      title: "{icon} {service}: {label}",
+      body: "{title}\nStatus: {status} · Components: {components}\n{latest_update}\nSince {since} · {url}\nRule: {rule_name}",
     },
     system_stale: {
       title: "{icon} Hecate — {count} {noun} stopped reporting",
@@ -1017,6 +1055,7 @@ const SystemSettings = () => {
     void fetchScanTargets({ limit: 200 }).then((r) => setScanTargets(r.items)).catch(() => {});
     void fetchInventoryItems().then((r) => setInventoryItems(r.items)).catch(() => {});
     void fetchInventorySystems().then((r) => setInventorySystems(r.items)).catch(() => {});
+    void fetchFollowedServices().then((r) => setFollowedServices(r.items)).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -1631,6 +1670,7 @@ const SystemSettings = () => {
                 <option value="inventory">{t("Inventory", "Inventar")}</option>
                 <option value="sca_malware_alert">{t("SCA Malware Alert", "SCA-Malware-Alarm")}</option>
                 <option value="system">{t("Inventory system", "Inventar-System")}</option>
+                <option value="service">{t("Followed service", "Gefolgter Dienst")}</option>
               </select>
             </Setting>
             <Setting
@@ -1893,6 +1933,99 @@ const SystemSettings = () => {
               </>
             )}
 
+            {formType === "service" && (
+              <>
+                <Setting
+                  label={t("When", "Wann")}
+                  help={<DocsLink path="guide/services/#notifications">{t("What each one sends", "Was jeweils gesendet wird")}</DocsLink>}
+                >
+                  {SERVICE_RULE_EVENTS.map((evt) => (
+                    <label key={evt} className="system-check">
+                      <input type="checkbox" checked={formEventTypes.includes(evt)} onChange={() => toggleEventType(evt)} />
+                      <span>{serviceEventLabel(evt, t)}</span>
+                    </label>
+                  ))}
+                </Setting>
+                {formEventTypes.includes("service_incident") && (
+                  <Setting label={t("Incidents from", "Störungen ab")} htmlFor="system-rule-service-impact">
+                    <select
+                      id="system-rule-service-impact"
+                      className="system-input"
+                      value={formServiceMinImpact}
+                      onChange={(e) => setFormServiceMinImpact(e.target.value as "" | "minor" | "major" | "critical")}
+                    >
+                      <option value="">{t("Any impact", "Jeder Auswirkung")}</option>
+                      <option value="minor">{t("Minor", "Gering")}</option>
+                      <option value="major">{t("Major", "Erheblich")}</option>
+                      <option value="critical">{t("Critical", "Kritisch")}</option>
+                    </select>
+                  </Setting>
+                )}
+                {(formEventTypes.includes("service_incident") || formEventTypes.includes("service_maintenance")) && (
+                  <Setting label={t("Send", "Senden")} htmlFor="system-rule-service-notify">
+                    <select
+                      id="system-rule-service-notify"
+                      className="system-input"
+                      value={formServiceNotifyOn}
+                      onChange={(e) => setFormServiceNotifyOn(e.target.value as "start_end" | "every" | "start")}
+                    >
+                      <option value="start_end">{t("At start and end", "Bei Beginn und Ende")}</option>
+                      <option value="start">{t("At start only", "Nur bei Beginn")}</option>
+                      <option value="every">{t("On every update", "Bei jeder Aktualisierung")}</option>
+                    </select>
+                  </Setting>
+                )}
+                {formEventTypes.includes("service_security") && (
+                  <Setting label={t("Security notices from", "Sicherheitsmeldungen ab")} htmlFor="system-rule-service-severity">
+                    <select
+                      id="system-rule-service-severity"
+                      className="system-input"
+                      value={formScanSeverityThreshold}
+                      onChange={(e) => setFormScanSeverityThreshold(e.target.value)}
+                    >
+                      <option value="">{t("Any severity", "Jedem Schweregrad")}</option>
+                      <option value="critical">{t("Critical", "Kritisch")}</option>
+                      <option value="high">{t("High", "Hoch")}</option>
+                      <option value="medium">{t("Medium", "Mittel")}</option>
+                      <option value="low">{t("Low", "Niedrig")}</option>
+                    </select>
+                  </Setting>
+                )}
+                <Setting label={t("Only business-critical services", "Nur geschäftskritische Dienste")} htmlFor="system-rule-service-critical">
+                  <input
+                    id="system-rule-service-critical"
+                    type="checkbox"
+                    checked={formServiceCriticalOnly}
+                    onChange={() => setFormServiceCriticalOnly(!formServiceCriticalOnly)}
+                  />
+                </Setting>
+                <Setting
+                  label={t("Services", "Dienste")}
+                  help={t("None selected: every service you follow.", "Keiner gewählt: alle gefolgten Dienste.")}
+                  htmlFor={followedServices.length ? "system-rule-services" : undefined}
+                >
+                  {followedServices.length === 0 ? (
+                    <p className="system-setting-note">
+                      {t("You follow no services yet (Inventory → Services).", "Sie folgen noch keinem Dienst (Inventar → Dienste).")}
+                    </p>
+                  ) : (
+                    <select
+                      id="system-rule-services"
+                      className="system-input system-input--wide"
+                      multiple
+                      value={formServiceIds}
+                      onChange={(e) => setFormServiceIds(Array.from(e.target.selectedOptions).map((o) => o.value))}
+                      size={Math.min(8, Math.max(3, followedServices.length))}
+                    >
+                      {[...followedServices].sort((a, b) => a.name.localeCompare(b.name)).map((svc) => (
+                        <option key={svc.id} value={svc.id}>{svc.name}</option>
+                      ))}
+                    </select>
+                  )}
+                </Setting>
+              </>
+            )}
+
             <Setting label={t("Enabled", "Aktiviert")} htmlFor="system-rule-enabled">
               <input
                 id="system-rule-enabled"
@@ -1903,7 +2036,7 @@ const SystemSettings = () => {
             </Setting>
 
             <div className="system-form-actions">
-              <button type="button" className="btn btn-primary" onClick={() => void handleSaveRule()} disabled={ruleSaving || !formName.trim() || (formType === "system" && systemRuleEvents(formEventTypes).length === 0)} aria-busy={ruleSaving || undefined}>
+              <button type="button" className="btn btn-primary" onClick={() => void handleSaveRule()} disabled={ruleSaving || !formName.trim() || (formType === "system" && systemRuleEvents(formEventTypes).length === 0) || (formType === "service" && serviceRuleEvents(formEventTypes).length === 0)} aria-busy={ruleSaving || undefined}>
                 <BusyLabel busy={ruleSaving}>
                   {editingRule ? t("Update Rule", "Regel aktualisieren") : t("Create Rule", "Regel erstellen")}
                 </BusyLabel>

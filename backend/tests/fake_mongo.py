@@ -1,7 +1,7 @@
 """A tiny in-memory stand-in for a Motor collection (only what the tests use).
 
 Supports equality (``None`` also matches a missing field), ``$ne``, ``$in``,
-``$nin``, ``$regex``, ``$type: "string"``, ``$or`` and ``$and`` in filters (a scalar condition
+``$nin``, ``$regex``, ``$type: "string"``, ``$gt`` / ``$gte`` / ``$lt`` / ``$lte``, ``$or`` and ``$and`` in filters (a scalar condition
 matches an element of an array field, as in MongoDB), ``$set`` / ``$unset`` / ``$pull`` / ``$addToSet`` updates, ``find`` with
 ``limit``, ``find_one``, ``insert_one`` (``unique`` fields raise ``DuplicateKeyError``),
 ``insert_many``, ``delete_one`` / ``delete_many``, ``update_one`` / ``update_many``, ``replace_one``
@@ -28,6 +28,14 @@ def _any_in(value: Any, arg: Any) -> bool:
     return any(_equals(value, a) for a in arg)
 
 
+_COMPARE = {
+    "$gt": lambda value, arg: value > arg,
+    "$gte": lambda value, arg: value >= arg,
+    "$lt": lambda value, arg: value < arg,
+    "$lte": lambda value, arg: value <= arg,
+}
+
+
 def _matches_value(value: Any, cond: Any) -> bool:
     if isinstance(cond, dict) and any(k.startswith("$") for k in cond):
         for op, arg in cond.items():
@@ -40,6 +48,8 @@ def _matches_value(value: Any, cond: Any) -> bool:
             if op == "$regex" and not (isinstance(value, str) and re.search(arg, value)):
                 return False
             if op == "$type" and not (arg == "string" and isinstance(value, str)):
+                return False
+            if op in _COMPARE and (value is None or not _COMPARE[op](value, arg)):
                 return False
         return True
     return _equals(value, cond)
