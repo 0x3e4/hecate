@@ -103,6 +103,8 @@ inventory items:
   first. A fix text shared by every product is shown once.
 - **[Fix first](fix-first.md)** and **Only my stack** count CSAF matches like any other inventory
   match.
+- **[Followed services](services.md#vendor-advisories-csaf)**: a service can read a source as its
+  security notices, matched on product names (MSRC for Microsoft 365 and Azure, Cisco for Webex).
 
 ![Vendor statements on CVE-2021-1368: Cisco's advisory, the shared fix text, and the NX-OS build of "Core switches" marked as yours](../img/hecate-csaf-statements.png)
 

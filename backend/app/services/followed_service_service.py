@@ -33,6 +33,10 @@ from app.schemas.followed_service import (
     FollowedServiceUpdateRequest,
     ServiceCatalogEntry,
     ServiceComponentState,
+    ServiceCsafCheckRequest,
+    ServiceCsafCheckResponse,
+    ServiceCsafSourceOption,
+    ServiceCsafState,
     ServiceDetectRequest,
     ServiceDetectResponse,
     ServiceEventResponse,
@@ -45,6 +49,9 @@ from app.services.service_events import (
     MENTION_BOOTSTRAP,
     Change,
     category_matches,
+    csaf_event_docs,
+    csaf_matches,
+    csaf_terms,
     current_state,
     diff_events,
     ended_events,
@@ -70,6 +77,8 @@ log = structlog.get_logger()
 CATALOG_PATH = Path(__file__).resolve().parent.parent / "data" / "saas_catalog.json"
 WINDOW = timedelta(days=30)
 _SEVERITY_ORDER = ("critical", "high", "medium", "low")
+# A CSAF document stored while a read ran is picked up by the next one.
+_CSAF_OVERLAP = timedelta(minutes=10)
 
 __all__ = ["FollowedServiceService", "ServiceNameTaken", "get_followed_service_service", "load_catalog"]
 
@@ -197,6 +206,14 @@ class FollowedServiceService:
                 ServiceFeedState(url=f["url"], category=f.get("category"), **_feed_state(feeds_state.get(f["url"])))
                 for f in doc.get("security_feeds") or []
             ],
+            csaf_sources=[
+                ServiceCsafState(
+                    source_id=link["source_id"],
+                    products=link.get("products") or [],
+                    **_csaf_state((doc.get("csaf_state") or {}).get(link["source_id"])),
+                )
+                for link in doc.get("csaf_sources") or []
+            ],
             open_events=[_event_response(e, names, now) for e in ordered if is_open(e, now) and e.get("affects_followed", True)],
             # Soonest first: the next maintenance is the one to plan for.
             upcoming_events=[
@@ -228,6 +245,7 @@ class FollowedServiceService:
             "name_key": name_key(payload.name),
             "components": [],
             "security_feeds": [],
+            "csaf_sources": [],
             "terms": [],
             "critical": False,
             **fields,
@@ -262,9 +280,21 @@ class FollowedServiceService:
             fields["state"] = "unknown"
         if "components" in fields:
             await self._refresh_affects(service_id, fields["components"])
+        csaf_changed = False
+        if "csaf_sources" in fields:
+            # A link that is gone or looks for other products is read again from scratch, silently.
+            before = {link["source_id"]: link.get("products") or [] for link in existing.get("csaf_sources") or []}
+            after = {link["source_id"]: link.get("products") or [] for link in fields["csaf_sources"]}
+            state = dict(existing.get("csaf_state") or {})
+            for source_id, products in before.items():
+                if after.get(source_id) != products:
+                    await self.events.delete_for_service(service_id, f"csaf:{source_id}")
+                    state.pop(source_id, None)
+            fields["csaf_state"] = {sid: value for sid, value in state.items() if sid in after}
+            csaf_changed = before != after
         fields["updated_at"] = datetime.now(UTC)
         await self.services.update(service_id, fields, unset)
-        if source_changed or "security_feeds" in fields:
+        if source_changed or "security_feeds" in fields or csaf_changed:
             await self._poll_quietly(service_id)
         return await self.get_service(service_id)
 
@@ -309,6 +339,16 @@ class FollowedServiceService:
                 if url not in {f["url"] for f in feeds}:
                     feeds.append({"url": url, "category": feed.category})
             fields["security_feeds"] = feeds
+        if "csaf_sources" in sent or not partial:
+            links: list[dict[str, Any]] = []
+            wanted = payload.csaf_sources or []
+            known = await _csaf_source_names() if wanted else {}
+            for link in wanted:
+                if link.source_id not in known:
+                    raise SourceError("invalid", "That CSAF source does not exist (any more).")
+                if link.source_id not in {entry["source_id"] for entry in links}:
+                    links.append({"source_id": link.source_id, "products": link.products})
+            fields["csaf_sources"] = links
         return fields
 
     async def _guard(self, url: str) -> None:
@@ -360,6 +400,42 @@ class FollowedServiceService:
             return ServiceDetectResponse(ok=False, kind=payload.kind, error_kind=exc.kind, error=exc.message)
         finally:
             await client.close()
+
+    async def csaf_source_options(self) -> list[ServiceCsafSourceOption]:
+        from app.services.csaf_service import PRESETS, get_csaf_service
+
+        csaf = get_csaf_service()
+        presets = {_bare_url(p.url): p.id for p in PRESETS}
+        return [
+            ServiceCsafSourceOption(
+                id=source.id, name=source.name, publisher=source.publisher,
+                preset_id=presets.get(_bare_url(source.url)), documents=source.documents,
+            )
+            for source in await csaf.list_sources()
+        ]
+
+    async def check_csaf(self, payload: ServiceCsafCheckRequest) -> ServiceCsafCheckResponse:
+        """How many stored documents of the source name the products. Reads nothing from the network."""
+        from app.services.csaf_service import get_csaf_service
+
+        names = await _csaf_source_names()
+        if payload.source_id not in names:
+            return ServiceCsafCheckResponse(ok=False, error="That CSAF source does not exist (any more).")
+        repository = await get_csaf_service().documents()
+        documents = await _csaf_window(repository, payload.source_id, None, datetime.now(UTC))
+        entries = await repository.entries_of(d["_id"] for d in documents)
+        matched = csaf_matches(entries, csaf_terms({"products": payload.products}, {"name": payload.name or ""}))
+        hit = {str(e.get("doc_id")) for e in matched}
+        counts = Counter(str(e.get("product") or "") for e in matched)
+        counts.pop("", None)
+        latest = next((d for d in documents if str(d["_id"]) in hit), None)
+        return ServiceCsafCheckResponse(
+            ok=True,
+            documents=len(documents),
+            matching=len(hit),
+            products=[name for name, _ in counts.most_common(15)],
+            latest_title=latest.get("title") if latest else None,
+        )
 
     # ------------------------------------------------------------------
     # Watching
@@ -492,7 +568,11 @@ class FollowedServiceService:
             feeds_state[feed["url"]] = state
         fields["feeds_state"] = feeds_state
 
-        mention_changes = await self._mentions(doc, advisories, now)
+        csaf_state = await self._read_csaf(doc, now, written, notify)
+        if csaf_state is not None:
+            fields["csaf_state"] = csaf_state
+
+        mention_changes = await self._mentions(doc, advisories, now, {**doc, **fields})
         written += mention_changes
         if doc.get("mentions_checked_at") is not None:
             notify += mention_changes
@@ -512,14 +592,82 @@ class FollowedServiceService:
         marks = [_aware(d.get("mentions_checked_at")) or now - MENTION_BOOTSTRAP for d in docs]
         return await _load_advisories(min(marks))
 
+    async def _read_csaf(
+        self,
+        doc: dict[str, Any],
+        now: datetime,
+        written: list[tuple[dict[str, Any], Change]],
+        notify: list[tuple[dict[str, Any], Change]],
+    ) -> dict[str, Any] | None:
+        """Turn the service's CSAF sources into security notices. Local reads only, fail-soft per source."""
+        links = doc.get("csaf_sources") or []
+        if not links:
+            return None
+        from app.services.csaf_service import get_csaf_service
+
+        service_id = str(doc["_id"])
+        state_all = dict(doc.get("csaf_state") or {})
+        try:
+            names = await _csaf_source_names()
+            repository = await get_csaf_service().documents()
+        except Exception:  # noqa: BLE001 - read again next round
+            log.warning("followed_services.csaf_unavailable", service=doc.get("name"), exc_info=True)
+            return state_all
+        for link in links:
+            source_id = link["source_id"]
+            state = dict(state_all.get(source_id) or {})
+            if source_id not in names:
+                state.update(error_kind="missing", source_name=state.get("source_name"))
+                state_all[source_id] = state
+                continue
+            checked = _aware(state.get("checked_at"))
+            bootstrap = checked is None
+            try:
+                documents = await _csaf_window(repository, source_id, None if bootstrap else checked - _CSAF_OVERLAP, now)
+                entries = await repository.entries_of(d["_id"] for d in documents)
+            except Exception:  # noqa: BLE001
+                log.warning("followed_services.csaf_read_failed", service=doc.get("name"), exc_info=True)
+                state.update(error_kind="unavailable")
+                state_all[source_id] = state
+                continue
+            incoming = csaf_event_docs(doc, source_id, names[source_id], documents, entries, csaf_terms(link, doc), now)
+            unknown = {c for d in incoming if not d.get("severity") for c in d["cve_ids"]}
+            if unknown:
+                severities = await _cve_severities(unknown)
+                for event in incoming:
+                    if not event.get("severity"):
+                        event["severity"] = _worst_severity(event["cve_ids"], severities)
+            existing = await self.events.by_service(service_id, f"csaf:{source_id}")
+            changes = diff_events(existing, incoming, now)
+            await self.events.save([d for d, _ in changes])
+            written += changes
+            if not bootstrap:
+                notify += changes
+            state.update(
+                checked_at=now, error_kind=None, source_name=names[source_id],
+                items=len({*existing, *(d["_id"] for d, _ in changes)}),
+            )
+            state_all[source_id] = state
+        return state_all
+
     async def _mentions(
-        self, doc: dict[str, Any], advisories: list[dict[str, Any]] | None, now: datetime
+        self,
+        doc: dict[str, Any],
+        advisories: list[dict[str, Any]] | None,
+        now: datetime,
+        current: dict[str, Any] | None = None,
     ) -> list[tuple[dict[str, Any], Change]]:
         since = _aware(doc.get("mentions_checked_at")) or now - MENTION_BOOTSTRAP
         if advisories is None:
             advisories = await _load_advisories(since)
         fresh = [a for a in advisories if (_aware(a.get("first_seen_at")) or now) > since]
-        found = mentions(doc, fresh)
+        # A CSAF source the service reads is its own: those documents are notices, not mentions.
+        own = [
+            str(value.get("source_name"))
+            for value in ((current or doc).get("csaf_state") or {}).values()
+            if value.get("source_name")
+        ]
+        found = mentions(doc, fresh, own)
         if not found:
             return []
         existing = await self.events.by_service(str(doc["_id"]), "mention")
@@ -536,6 +684,37 @@ def _feed_state(state: dict[str, Any] | None) -> dict[str, Any]:
         "error": state.get("error"),
         "items": state.get("items"),
     }
+
+
+def _csaf_state(state: dict[str, Any] | None) -> dict[str, Any]:
+    state = state or {}
+    return {
+        "source_name": state.get("source_name"),
+        "checked_at": state.get("checked_at"),
+        "error_kind": state.get("error_kind"),
+        "items": state.get("items"),
+    }
+
+
+def _bare_url(url: str | None) -> str:
+    return (url or "").strip().rstrip("/").casefold()
+
+
+async def _csaf_source_names() -> dict[str, str]:
+    from app.services.csaf_service import get_csaf_service
+
+    return {str(s["_id"]): s["name"] for s in await (await get_csaf_service().sources()).list_all()}
+
+
+async def _csaf_window(repository: Any, source_id: str, stored_after: datetime | None, now: datetime) -> list[dict[str, Any]]:
+    """Documents of a source released within the event retention, stored after ``stored_after`` if given."""
+    horizon = now - timedelta(days=settings.services_event_retention_days)
+    documents = await repository.stored_since(source_id, stored_after or datetime(1970, 1, 1, tzinfo=UTC))
+    return [
+        d for d in documents
+        if (_aware(d.get("current_release")) or _aware(d.get("updated_at")) or now) >= horizon
+        and d.get("category") != "csaf_vex"
+    ]
 
 
 async def _load_advisories(since: datetime) -> list[dict[str, Any]]:

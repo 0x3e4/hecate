@@ -97,3 +97,10 @@ a.services-event-title svg { display: inline; inline-size: 0.8em; block-size: 0.
 @media (max-width: 40rem) {
   .services-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm) var(--space-md); }
 }
+
+/* CSAF source of a service: source | products | Check | remove, like a feed row. */
+.services-csaf { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto auto; }
+@media (max-width: 40rem) {
+  .services-csaf { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .services-csaf > select { grid-column: 1 / -1; }
+}

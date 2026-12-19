@@ -64,6 +64,10 @@ Google Cloud, Okta, Zscaler. Any other service works the same way by hand.
     those CVEs that Hecate knows, and a notice that names a CVE also joins the
     [Advisories](cert.md) page as a vendor advisory, so it merges into the topic of that CVE.
 
+**Vendor advisories (CSAF)**
+:   A [CSAF source](csaf.md) that admins set up on System → Data can also feed the service's security
+    notices; see [below](#vendor-advisories-csaf).
+
 **Look for in CERT advisories**
 :   Words searched for, whole words only, in the titles of the advisories from the configured CERT,
     vendor and community feeds. Empty means the name. `GitHub` matches *"jetons GitHub"* but not
@@ -97,6 +101,33 @@ named (*not a component you follow* where that applies), maintenances, security 
 CVEs and severity, and the CERT advisories that named the service. Finished incidents keep their word
 but lose their colour. Next to it, **Sources** shows each address, when it was last read and why the
 last read failed, if it did. Events are kept for 180 days.
+
+## Vendor advisories (CSAF)
+
+Some vendors publish their advisories as CSAF documents with a product tree, Microsoft's MSRC above
+all. A service can read up to three of the [CSAF sources](csaf.md) configured on **System → Data**:
+pick the source and give the product names to look for, separated by commas. Each document of that
+source that makes a statement about one of those products (affected, fixed or under investigation,
+not *not affected*) becomes a security notice of the service, with the CVEs of those products, the
+worst severity the document gives them and the product names it matched. A product name matches as
+whole words anywhere in the document's product name: `Teams` matches *Microsoft Teams for Desktop*,
+`Entra ID` matches *Microsoft Entra ID*. No product names means the words of **Look for in CERT
+advisories**, else the service's name.
+
+![A CSAF source in the follow dialog: MSRC with the Microsoft 365 products, and what Check found](../img/hecate-service-csaf.png)
+
+**Check** counts the stored documents of the source that name the products and lists the product
+names that matched, so a name that is too wide (`Microsoft 365` also covers the desktop *Microsoft
+365 Apps*) or matches nothing shows before saving. When you pick **Microsoft 365** or **Microsoft
+Azure** from the known services and MSRC is a configured source, the products are filled in.
+
+Hecate reads nothing from the network for this: the documents are the ones the CSAF source already
+stored, read again after each of its syncs. The first read is stored without notification, like a
+feed's. A changed product list starts that source over, silently. Advisories of a source the service
+reads this way are not reported a second time as *mentions*. Removing the CSAF source on System → Data
+marks it *removed* on the service.
+
+Editors pick from the configured sources by name; the source addresses stay with the admins.
 
 ## On other pages
 
@@ -142,7 +173,7 @@ A status page on the internal network (a self-hosted Cachet or Upptime) needs th
 ## API and MCP
 
 The routes live under `/api/v1/inventory/services` (`GET` list, `GET /catalog`, `POST /detect`,
-`GET /events`, `POST` follow, `GET`/`PUT`/`DELETE /{id}`, `POST /{id}/check`, `GET /{id}/events`); see
+`GET /events`, `GET /csaf-sources`, `POST /csaf-check`, `POST` follow, `GET`/`PUT`/`DELETE /{id}`, `POST /{id}/check`, `GET /{id}/events`); see
 the in-app API page. Over MCP, `list_followed_services` and `get_service_events` read them; following
 a service stays in the web UI, since it makes the backend fetch the addresses it is given. Followed
 services are part of the inventory backup (System → General), without their history.

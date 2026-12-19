@@ -52,6 +52,20 @@ def _groups(*values: Any) -> tuple[str, ...]:
     return tuple(out)
 
 
+def _group_paths(group: Any) -> list[str]:
+    """"prod/dmz/web" -> ["prod", "prod/dmz", "prod/dmz/web"]."""
+    parts = [p.strip() for p in str(group or "").split("/") if p.strip()]
+    return ["/".join(parts[: i + 1]) for i in range(len(parts))]
+
+
+def _first_spelling(values: set[str]) -> list[str]:
+    """Sorted, one spelling per name (case ignored)."""
+    seen: dict[str, str] = {}
+    for value in sorted(values):
+        seen.setdefault(value.casefold(), value)
+    return sorted(seen.values(), key=str.casefold)
+
+
 def _parse_date(value: Any) -> datetime | None:
     if isinstance(value, datetime):
         return _aware(value)
@@ -375,6 +389,51 @@ class RemediationService:
         for doc in docs:
             doc["state"] = state_of(doc, now)
         return total, docs, await self.stats()
+
+    async def policy_context(self) -> dict[str, Any]:
+        """What the deadline editor offers: open items per rule (as last synced), known groups and environments.
+
+        Groups come with their parent paths, since a rule pattern matches a group
+        and everything below it. Every part fails soft.
+        """
+        rule_items: dict[str, int] = {}
+        default_items = 0
+        try:
+            cursor = (await self.collection()).find({"status": "open"}, {"rule_id": 1}).max_time_ms(10000)
+            async for doc in cursor:
+                if doc.get("rule_id"):
+                    rule_items[doc["rule_id"]] = rule_items.get(doc["rule_id"], 0) + 1
+                else:
+                    default_items += 1
+        except Exception:  # noqa: BLE001
+            log.warning("remediation.context_counts_failed", exc_info=True)
+        groups: set[str] = set()
+        environments: set[str] = set()
+        try:
+            database = await get_database()
+            async for doc in database[settings.mongo_scan_targets_collection].find(
+                {"group": {"$nin": [None, ""]}, "retired_at": None}, {"group": 1}
+            ).max_time_ms(5000):
+                groups.update(_group_paths(doc.get("group")))
+            async for doc in database[settings.mongo_inventory_systems_collection].find(
+                {"retired_at": None}, {"groups": 1, "environment": 1}
+            ).max_time_ms(5000):
+                for group in doc.get("groups") or []:
+                    groups.update(_group_paths(group))
+                if doc.get("environment"):
+                    environments.add(str(doc["environment"]).strip())
+            async for doc in database[settings.mongo_environment_inventory_collection].find(
+                {"environment": {"$nin": [None, ""]}}, {"environment": 1}
+            ).max_time_ms(5000):
+                environments.add(str(doc["environment"]).strip())
+        except Exception:  # noqa: BLE001
+            log.warning("remediation.context_names_failed", exc_info=True)
+        return {
+            "rule_items": rule_items,
+            "default_items": default_items,
+            "groups": _first_spelling(groups)[:300],
+            "environments": _first_spelling(environments - {""})[:100],
+        }
 
     async def stats(self) -> dict[str, int]:
         collection = await self.collection()

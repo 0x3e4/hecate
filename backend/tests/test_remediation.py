@@ -288,3 +288,31 @@ async def test_policy_route_saves_audits_and_resyncs(monkeypatch: pytest.MonkeyP
     assert result.internet_step_up is False and result.rules[0].days.critical == 3 and result.rules[0].id
     assert events[0][0] == "remediation_policy_updated" and events[0][1]["after"]["rules"][0]["name"] == "DMZ"
     assert synced == [True]
+
+
+async def test_policy_context_counts_rules_and_offers_groups_with_parents(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import settings
+
+    items = FakeCollection()
+    for key, rule_id, status in (("a", "r1", "open"), ("b", "r1", "open"), ("c", None, "open"), ("d", "r1", "resolved")):
+        await items.insert_one({"_id": key, "rule_id": rule_id, "status": status})
+    targets, systems, inventory = FakeCollection(), FakeCollection(), FakeCollection()
+    await targets.insert_one({"_id": "t1", "group": "prod/dmz", "retired_at": None})
+    await targets.insert_one({"_id": "t2", "group": "old", "retired_at": NOW})
+    await systems.insert_one({"_id": "s1", "groups": ["Kunde-A/dmz", "PROD"], "environment": "prod", "retired_at": None})
+    await inventory.insert_one({"_id": "i1", "environment": "staging"})
+    database = {
+        settings.mongo_scan_targets_collection: targets,
+        settings.mongo_inventory_systems_collection: systems,
+        settings.mongo_environment_inventory_collection: inventory,
+    }
+
+    async def fake_db() -> dict[str, Any]:
+        return database
+
+    monkeypatch.setattr(rs, "get_database", fake_db)
+    context = await rs.RemediationService(items).policy_context()
+    assert context["rule_items"] == {"r1": 2} and context["default_items"] == 1
+    # One spelling per name; patterns match case-insensitively anyway.
+    assert [g.casefold() for g in context["groups"]] == ["kunde-a", "kunde-a/dmz", "prod", "prod/dmz"]
+    assert context["environments"] == ["prod", "staging"]

@@ -663,3 +663,151 @@ async def test_microsoft_incident_ends_when_its_post_is_back_to_available(
     await svc.poll(created.id)
     assert [c for _, c in sent] == ["resolved"]
     assert (await svc.get_service(created.id)).state == "operational"
+
+
+# ---------------------------------------------------------------------------
+# CSAF sources as security notices
+# ---------------------------------------------------------------------------
+
+from app.schemas.followed_service import ServiceCsafCheckRequest  # noqa: E402
+from app.services import csaf_service  # noqa: E402
+from app.services.service_events import csaf_event_docs, csaf_matches  # noqa: E402
+
+
+def _csaf_entry(doc_id: str, product: str, status: str = "affected", cve: str = "CVE-2026-10",
+                severity: str | None = "high") -> dict[str, Any]:
+    return {"doc_id": doc_id, "product": product, "status": status, "cve": cve, "severity": severity}
+
+
+def test_csaf_matches_whole_words_and_skips_not_affected() -> None:
+    entries = [
+        _csaf_entry("d1", "Microsoft Teams for Desktop"),
+        _csaf_entry("d1", "Microsoft Teams Rooms", status="not_affected"),
+        _csaf_entry("d2", "Steamship Manager"),  # "Teams" inside a word does not count
+        _csaf_entry("d3", "Microsoft Entra ID", status="under_investigation"),
+    ]
+    found = csaf_matches(entries, ["Teams", "Entra ID"])
+    assert [(e["doc_id"], e["product"]) for e in found] == [
+        ("d1", "Microsoft Teams for Desktop"), ("d3", "Microsoft Entra ID"),
+    ]
+    assert csaf_matches(entries, [""]) == []
+
+
+def test_csaf_event_docs_one_notice_per_document() -> None:
+    initial = NOW - timedelta(days=5)
+    documents = [
+        {"_id": "s1|ADV-1", "tracking_id": "ADV-1", "title": "Teams spoofing", "url": "https://msrc.example/ADV-1",
+         "initial_release": initial, "current_release": NOW},
+        {"_id": "s1|ADV-2", "tracking_id": "ADV-2", "title": "Windows only", "initial_release": NOW,
+         "current_release": NOW},
+    ]
+    entries = [
+        _csaf_entry("s1|ADV-1", "Microsoft Teams for Mac", severity="medium", cve="CVE-2026-2"),
+        _csaf_entry("s1|ADV-1", "Microsoft Teams for Desktop", severity="critical", cve="CVE-2026-1"),
+        _csaf_entry("s1|ADV-1", "Microsoft Teams Classic", status="fixed", severity="low", cve="CVE-2026-1"),
+        _csaf_entry("s1|ADV-2", "Windows 11"),
+    ]
+    docs = csaf_event_docs({"_id": "svc"}, "s1", "MSRC", documents, entries, ["Teams"], NOW)
+    assert len(docs) == 1
+    doc = docs[0]
+    assert doc["_id"] == "svc|csaf:s1|s1|ADV-1" and doc["source"] == "csaf:s1" and doc["kind"] == "security"
+    # Severity: worst of the affected statements only.
+    assert doc["severity"] == "critical"
+    assert doc["components"] == ["Microsoft Teams Classic", "Microsoft Teams for Desktop", "Microsoft Teams for Mac"]
+    assert doc["cve_ids"] == ["CVE-2026-1", "CVE-2026-2"]
+    assert doc["origin"] == "CSAF: MSRC" and doc["sort_at"] == initial
+    assert doc["latest_update"] == f"ADV-1, revised {NOW.date().isoformat()}"
+
+
+def test_mentions_skip_the_services_own_csaf_feed() -> None:
+    advisories = [{"_id": "a", "feed": "MSRC", "title": "Microsoft Teams spoofing"},
+                  {"_id": "b", "feed": "CERT-FR", "title": "Vulnérabilité dans Microsoft Teams"}]
+    found = mentions({"name": "Teams"}, advisories, own_feeds=["msrc"])
+    assert [a["_id"] for a in found] == ["b"]
+
+
+async def _csaf_source(name: str = "MSRC") -> str:
+    repo = await csaf_service.get_csaf_service().sources()
+    source_id = f"src-{name.lower()}"
+    await repo.insert({"_id": source_id, "name": name, "name_key": name.casefold(),
+                       "url": "https://msrc.microsoft.com/csaf/advisories/"})
+    return source_id
+
+
+async def _csaf_document(source_id: str, tracking: str, products: list[str], *, stored: datetime) -> None:
+    repo = await csaf_service.get_csaf_service().documents()
+    await repo.save(
+        {"_id": f"{source_id}|{tracking}", "source_id": source_id, "tracking_id": tracking, "title": f"{tracking} advisory",
+         "category": "csaf_security_advisory", "initial_release": stored, "current_release": stored,
+         "updated_at": stored},
+        [{"cve": "CVE-2026-1", "status": "affected", "product": p, "severity": "high"} for p in products],
+    )
+
+
+async def test_csaf_source_first_read_silent_then_new_document_notifies(
+    service: tuple[FollowedServiceService, list[Any]],
+) -> None:
+    svc, sent = service
+    source_id = await _csaf_source()
+    await _csaf_document(source_id, "ADV-1", ["Microsoft Teams for Desktop"], stored=datetime.now(UTC) - timedelta(days=2))
+    await _csaf_document(source_id, "ADV-2", ["Windows 11"], stored=datetime.now(UTC) - timedelta(days=2))
+    created = await svc.create_service(FollowedServiceCreateRequest(
+        name="Microsoft 365", csafSources=[{"sourceId": source_id, "products": ["Teams"]}],
+    ))
+    assert sent == []
+    link = created.csaf_sources[0]
+    assert (link.source_name, link.items, link.products) == ("MSRC", 1, ["Teams"])
+    assert created.last_security is not None and created.last_security.title == "ADV-1 advisory"
+
+    await _csaf_document(source_id, "ADV-3", ["Microsoft Teams for Mac"], stored=datetime.now(UTC))
+    await svc.poll(created.id)
+    assert [(d["title"], d["severity"], c) for d, c in sent] == [("ADV-3 advisory", "high", "new")]
+
+
+async def test_changing_csaf_products_starts_over_silently(service: tuple[FollowedServiceService, list[Any]]) -> None:
+    svc, sent = service
+    source_id = await _csaf_source()
+    await _csaf_document(source_id, "ADV-1", ["Microsoft Teams for Desktop"], stored=datetime.now(UTC))
+    await _csaf_document(source_id, "ADV-2", ["Microsoft Entra ID"], stored=datetime.now(UTC))
+    created = await svc.create_service(FollowedServiceCreateRequest(
+        name="M365", csafSources=[{"sourceId": source_id, "products": ["Teams"]}],
+    ))
+    updated = await svc.update_service(created.id, FollowedServiceUpdateRequest(
+        csafSources=[{"sourceId": source_id, "products": ["Entra ID"]}],
+    ))
+    assert updated is not None and sent == []
+    titles = {e.title for e in await svc.list_events(service_id=created.id)}
+    assert titles == {"ADV-2 advisory"}
+
+    removed = await svc.update_service(created.id, FollowedServiceUpdateRequest(csafSources=[]))
+    assert removed is not None and removed.csaf_sources == []
+    assert await svc.list_events(service_id=created.id) == []
+
+
+async def test_unknown_csaf_source_is_refused_and_a_removed_one_is_marked(
+    service: tuple[FollowedServiceService, list[Any]],
+) -> None:
+    svc, _ = service
+    with pytest.raises(SourceError):
+        await svc.create_service(FollowedServiceCreateRequest(name="X", csafSources=[{"sourceId": "nope"}]))
+    source_id = await _csaf_source()
+    created = await svc.create_service(FollowedServiceCreateRequest(name="X", csafSources=[{"sourceId": source_id}]))
+    await (await csaf_service.get_csaf_service().sources()).delete(source_id)
+    await svc.poll(created.id)
+    state = (await svc.get_service(created.id)).csaf_sources[0]
+    assert state.error_kind == "missing" and state.source_name == "MSRC"
+
+
+async def test_csaf_check_counts_matching_documents_and_names_products(
+    service: tuple[FollowedServiceService, list[Any]],
+) -> None:
+    svc, _ = service
+    source_id = await _csaf_source()
+    await _csaf_document(source_id, "ADV-1", ["Microsoft Teams for Desktop", "Microsoft Teams for Mac"], stored=NOW)
+    await _csaf_document(source_id, "ADV-2", ["Windows 11"], stored=NOW)
+    result = await svc.check_csaf(ServiceCsafCheckRequest(sourceId=source_id, products=[], name="Teams"))
+    assert (result.ok, result.documents, result.matching) == (True, 2, 1)
+    assert set(result.products) == {"Microsoft Teams for Desktop", "Microsoft Teams for Mac"}
+    assert not (await svc.check_csaf(ServiceCsafCheckRequest(sourceId="nope"))).ok
+    options = await svc.csaf_source_options()
+    assert [(o.name, o.preset_id) for o in options] == [("MSRC", "microsoft")]

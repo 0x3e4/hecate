@@ -80,6 +80,17 @@ export const fetchRemediation = async (query: RemediationQuery, signal?: AbortSi
 export const fetchRemediationPolicy = async (): Promise<RemediationPolicy> =>
   (await api.get<RemediationPolicy>("/v1/remediation/policy")).data;
 
+/** Help for the deadline editor; counts follow the saved policy as of the last sync. */
+export interface RemediationPolicyContext {
+  ruleItems: Record<string, number>;
+  defaultItems: number;
+  groups: string[];
+  environments: string[];
+}
+
+export const fetchRemediationPolicyContext = async (): Promise<RemediationPolicyContext> =>
+  (await api.get<RemediationPolicyContext>("/v1/remediation/policy/context")).data;
+
 export const updateRemediationPolicy = async (policy: RemediationPolicy): Promise<RemediationPolicy> =>
   (await api.put<RemediationPolicy>("/v1/remediation/policy", policy)).data;
 

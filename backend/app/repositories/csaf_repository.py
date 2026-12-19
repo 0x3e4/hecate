@@ -72,6 +72,7 @@ class CsafDocumentRepository:
         await documents.create_index([("source_id", ASCENDING), ("current_release", DESCENDING)])
         await documents.create_index([("cve_ids", ASCENDING)])
         await documents.create_index([("updated_at", ASCENDING)])
+        await documents.create_index([("source_id", ASCENDING), ("updated_at", DESCENDING)])
         await entries.create_index([("keys", ASCENDING)])
         await entries.create_index([("cve", ASCENDING)])
         await entries.create_index([("doc_id", ASCENDING)])
@@ -113,6 +114,26 @@ class CsafDocumentRepository:
             return {}
         cursor = self.documents.find({"_id": {"$in": ids}}, {"cve_ids": 0})
         return {doc["_id"]: doc async for doc in cursor}
+
+    async def stored_since(self, source_id: str, since: datetime, limit: int = 2000) -> list[dict[str, Any]]:
+        """Documents of one source that Hecate stored (or replaced) after ``since``, newest first."""
+        cursor = self.documents.find(
+            {"source_id": source_id, "updated_at": {"$gt": since}},
+            {"title": 1, "url": 1, "json_url": 1, "tracking_id": 1, "initial_release": 1,
+             "current_release": 1, "category": 1, "updated_at": 1},
+        ).sort("updated_at", DESCENDING)
+        return [doc async for doc in cursor.limit(limit).max_time_ms(10000)]
+
+    async def entries_of(self, doc_ids: Iterable[str], limit: int = 100000) -> list[dict[str, Any]]:
+        """The product statements of these documents, without the match keys."""
+        ids = sorted(set(doc_ids))
+        if not ids:
+            return []
+        cursor = self.entries.find(
+            {"doc_id": {"$in": ids}},
+            {"doc_id": 1, "cve": 1, "status": 1, "product": 1, "severity": 1},
+        )
+        return [doc async for doc in cursor.limit(limit).max_time_ms(15000)]
 
     async def count_by_source(self, source_ids: Iterable[str]) -> dict[str, int]:
         return {sid: await self.documents.count_documents({"source_id": sid}) for sid in source_ids}

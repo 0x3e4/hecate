@@ -130,6 +130,79 @@ def mention_event_doc(service: dict[str, Any], advisory: dict[str, Any], now: da
     }
 
 
+CSAF_MAX_PRODUCTS = 10
+_CSAF_SEVERITIES = ("critical", "high", "medium", "low")
+
+
+def csaf_terms(link: dict[str, Any], service: dict[str, Any]) -> list[str]:
+    """What a CSAF link looks for in product names: its own products, else the service's terms or name."""
+    return list(link.get("products") or service.get("terms") or [service.get("name") or ""])
+
+
+def csaf_matches(entries: Iterable[dict[str, Any]], terms: Iterable[str]) -> list[dict[str, Any]]:
+    """Statements about a product whose name contains one of the terms as whole words.
+
+    A product listed as not affected is no news; affected, fixed and under
+    investigation are.
+    """
+    patterns = term_patterns(terms)
+    if not patterns:
+        return []
+    return [
+        entry
+        for entry in entries
+        if entry.get("status") != "not_affected" and any(p.search(str(entry.get("product") or "")) for p in patterns)
+    ]
+
+
+def csaf_event_docs(
+    service: dict[str, Any],
+    source_id: str,
+    source_name: str,
+    documents: Iterable[dict[str, Any]],
+    entries: Iterable[dict[str, Any]],
+    terms: Iterable[str],
+    now: datetime,
+) -> list[dict[str, Any]]:
+    """One security notice per CSAF document that makes a statement about the service's products."""
+    by_document: dict[str, list[dict[str, Any]]] = {}
+    for entry in csaf_matches(entries, terms):
+        by_document.setdefault(str(entry.get("doc_id")), []).append(entry)
+    docs: list[dict[str, Any]] = []
+    for document in documents:
+        matched = by_document.get(str(document["_id"]))
+        if not matched:
+            continue
+        initial = document.get("initial_release") or document.get("current_release") or now
+        current = document.get("current_release") or initial
+        products = sorted({str(e.get("product") or "") for e in matched} - {""}, key=str.casefold)
+        severities = {e.get("severity") for e in matched if e.get("status") == "affected"}
+        tracking = str(document.get("tracking_id") or "")
+        revised = current.date() != initial.date() if isinstance(current, datetime) and isinstance(initial, datetime) else False
+        docs.append({
+            "_id": event_id(str(service["_id"]), f"csaf:{source_id}", str(document["_id"])),
+            "service_id": str(service["_id"]),
+            "source": f"csaf:{source_id}",
+            "kind": "security",
+            "title": document.get("title") or tracking or "Untitled",
+            "url": document.get("url") or document.get("json_url"),
+            "status": None,
+            "impact": None,
+            "severity": next((s for s in _CSAF_SEVERITIES if s in severities), None),
+            "components": products[:CSAF_MAX_PRODUCTS],
+            "cve_ids": sorted({str(e.get("cve")) for e in matched if e.get("cve")})[:50],
+            "origin": f"CSAF: {source_name}",
+            "started_at": initial,
+            "updated_at": current,
+            "resolved_at": None,
+            "sort_at": initial,
+            "latest_update": f"{tracking}, revised {current.date().isoformat()}" if revised else tracking,
+            "resolved": True,
+            "affects_followed": True,
+        })
+    return docs
+
+
 def _fingerprint(doc: dict[str, Any]) -> tuple[Any, ...]:
     return tuple(str(doc.get(key)) for key in _FINGERPRINT)
 
@@ -248,12 +321,18 @@ def term_patterns(terms: Iterable[str]) -> list[re.Pattern[str]]:
     return patterns
 
 
-def mentions(service: dict[str, Any], advisories: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
-    """CERT, vendor and community advisories whose title names one of the service's terms."""
+def mentions(
+    service: dict[str, Any], advisories: Iterable[dict[str, Any]], own_feeds: Iterable[str] = ()
+) -> list[dict[str, Any]]:
+    """CERT, vendor and community advisories whose title names one of the service's terms.
+
+    ``own_feeds``: feeds the service already reads as security notices (its CSAF
+    sources), so the same advisory is not reported twice.
+    """
     patterns = term_patterns(service.get("terms") or [service.get("name") or ""])
     if not patterns:
         return []
-    own = {str(service.get("name") or "").casefold()}
+    own = {str(service.get("name") or "").casefold(), *(str(f).casefold() for f in own_feeds)}
     return [
         advisory
         for advisory in advisories

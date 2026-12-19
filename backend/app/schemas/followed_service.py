@@ -36,6 +36,33 @@ class ServiceSecurityFeed(BaseModel):
         return value.strip() or None if value else None
 
 
+class ServiceCsafLink(BaseModel):
+    """A CSAF source (System → Data) read as security notices of this service."""
+
+    source_id: str = Field(min_length=1, max_length=60, alias="sourceId", serialization_alias="sourceId")
+    products: list[str] = Field(
+        default_factory=list,
+        description="Product names looked for in the documents' product trees, whole words; "
+        "empty = the service's terms, else its name.",
+    )
+    model_config = {"populate_by_name": True}
+
+    @field_validator("products")
+    @classmethod
+    def _products(cls, value: list[str]) -> list[str]:
+        return _clean_list(value, 20, 100) or []
+
+
+class ServiceCsafState(ServiceCsafLink):
+    source_name: str | None = Field(
+        default=None, alias="sourceName", serialization_alias="sourceName",
+        description="None when the CSAF source was removed.",
+    )
+    checked_at: UtcDatetime | None = Field(default=None, alias="checkedAt", serialization_alias="checkedAt")
+    error_kind: str | None = Field(default=None, alias="errorKind", serialization_alias="errorKind")
+    items: int | None = Field(default=None, description="Documents that name the products, in the retention window.")
+
+
 class _ServiceFields(BaseModel):
     catalog_id: str | None = Field(default=None, max_length=60, alias="catalogId", serialization_alias="catalogId")
     vendor: str | None = Field(default=None, max_length=100)
@@ -48,6 +75,9 @@ class _ServiceFields(BaseModel):
     )
     security_feeds: list[ServiceSecurityFeed] | None = Field(
         default=None, max_length=5, alias="securityFeeds", serialization_alias="securityFeeds"
+    )
+    csaf_sources: list[ServiceCsafLink] | None = Field(
+        default=None, max_length=3, alias="csafSources", serialization_alias="csafSources"
     )
     terms: list[str] | None = Field(
         default=None, description="Words looked for in CERT advisory titles; empty = the service name."
@@ -154,6 +184,9 @@ class FollowedServiceResponse(BaseModel):
     status_error_kind: str | None = Field(default=None, alias="statusErrorKind", serialization_alias="statusErrorKind")
     status_error: str | None = Field(default=None, alias="statusError", serialization_alias="statusError")
     feeds: list[ServiceFeedState] = Field(default_factory=list)
+    csaf_sources: list[ServiceCsafState] = Field(
+        default_factory=list, alias="csafSources", serialization_alias="csafSources"
+    )
     open_events: list[ServiceEventResponse] = Field(
         default_factory=list, alias="openEvents", serialization_alias="openEvents"
     )
@@ -187,6 +220,11 @@ class ServiceCatalogStatus(BaseModel):
     adapter: StatusAdapter
 
 
+class ServiceCatalogCsaf(BaseModel):
+    preset: str = Field(description="Id of a CSAF provider preset; used when that source is configured.")
+    products: list[str] = Field(default_factory=list)
+
+
 class ServiceCatalogEntry(BaseModel):
     id: str
     name: str
@@ -196,6 +234,7 @@ class ServiceCatalogEntry(BaseModel):
         default_factory=list, alias="securityFeeds", serialization_alias="securityFeeds"
     )
     terms: list[str] = Field(default_factory=list)
+    csaf: ServiceCatalogCsaf | None = None
     note: str | None = None
     model_config = {"populate_by_name": True}
 
@@ -232,3 +271,32 @@ class ServiceDetectResponse(BaseModel):
 class ServiceEventListResponse(BaseModel):
     items: list[ServiceEventResponse]
     total: int
+
+
+class ServiceCsafSourceOption(BaseModel):
+    """A configured CSAF source a service can read (no address: editors only pick)."""
+
+    id: str
+    name: str
+    publisher: str | None = None
+    preset_id: str | None = Field(default=None, alias="presetId", serialization_alias="presetId")
+    documents: int = 0
+    model_config = {"populate_by_name": True}
+
+
+class ServiceCsafSourceListResponse(BaseModel):
+    items: list[ServiceCsafSourceOption]
+
+
+class ServiceCsafCheckRequest(ServiceCsafLink):
+    name: str | None = Field(default=None, max_length=100, description="The service's name, used when no products are given.")
+
+
+class ServiceCsafCheckResponse(BaseModel):
+    ok: bool
+    error: str | None = None
+    documents: int = Field(default=0, description="Stored documents of the source in the retention window.")
+    matching: int = Field(default=0, description="Of those, documents that name the products.")
+    products: list[str] = Field(default_factory=list, description="Product names that matched, most frequent first.")
+    latest_title: str | None = Field(default=None, alias="latestTitle", serialization_alias="latestTitle")
+    model_config = {"populate_by_name": True}

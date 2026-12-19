@@ -336,6 +336,10 @@ class BackupService:
                 "status_adapter": parsed.status_adapter if status_url else None,
                 "components": parsed.components or [],
                 "security_feeds": feeds,
+                # A source id the target instance lacks shows as "removed" on the service.
+                "csaf_sources": [
+                    {"source_id": link.source_id, "products": link.products} for link in parsed.csaf_sources or []
+                ],
                 "terms": parsed.terms or [],
                 "owner": parsed.owner,
                 "notes": parsed.notes,
@@ -531,7 +535,7 @@ class BackupService:
 # Stored fields of an inventory system that a backup carries (besides id and groups).
 _SERVICE_FIELDS = (
     "name", "catalog_id", "vendor", "status_url", "status_adapter", "components", "security_feeds",
-    "terms", "owner", "notes", "critical",
+    "csaf_sources", "terms", "owner", "notes", "critical",
 )
 _SYSTEM_FIELDS = ("name", "kind", "exposure", "environment", "owner", "notes", "link", "source", "target_id")
 

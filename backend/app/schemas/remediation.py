@@ -110,3 +110,16 @@ class RemediationRefreshResponse(BaseModel):
     written: int
     resolved: int
     seconds: float
+
+
+class RemediationPolicyContext(BaseModel):
+    """Help for the deadline editor; counts reflect the saved policy as of the last sync."""
+
+    rule_items: dict[str, int] = Field(
+        default_factory=dict, alias="ruleItems", serialization_alias="ruleItems",
+        description="Open items whose deadline a rule set, by rule id.",
+    )
+    default_items: int = Field(default=0, alias="defaultItems", serialization_alias="defaultItems")
+    groups: list[str] = Field(default_factory=list, description="Groups of targets and systems, with parent paths.")
+    environments: list[str] = Field(default_factory=list)
+    model_config = {"populate_by_name": True}

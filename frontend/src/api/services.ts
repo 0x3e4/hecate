@@ -3,6 +3,9 @@ import type {
   FollowedService,
   FollowedServiceListResponse,
   ServiceCatalogEntry,
+  ServiceCsafCheckResult,
+  ServiceCsafLink,
+  ServiceCsafSourceOption,
   ServiceDetectResult,
   ServiceEventKind,
   ServiceEventListResponse,
@@ -19,6 +22,7 @@ export interface FollowedServiceInput {
   statusAdapter?: ServiceStatusAdapter | null;
   components?: string[];
   securityFeeds?: ServiceSecurityFeed[];
+  csafSources?: ServiceCsafLink[];
   terms?: string[];
   owner?: string | null;
   notes?: string | null;
@@ -43,6 +47,18 @@ export const detectServiceSource = async (
 ): Promise<ServiceDetectResult> =>
   (await api.post<ServiceDetectResult>(`${BASE}/detect`, { url, kind, category: category || null }, { timeout: 60_000 }))
     .data;
+
+/** The configured CSAF sources a service can read (names only). */
+export const fetchServiceCsafSources = async (): Promise<ServiceCsafSourceOption[]> =>
+  (await api.get<{ items: ServiceCsafSourceOption[] }>(`${BASE}/csaf-sources`)).data.items;
+
+/** How many stored documents of a CSAF source name the products; reads nothing from the network. */
+export const checkServiceCsaf = async (
+  sourceId: string,
+  products: string[],
+  name: string,
+): Promise<ServiceCsafCheckResult> =>
+  (await api.post<ServiceCsafCheckResult>(`${BASE}/csaf-check`, { sourceId, products, name: name || null })).data;
 
 export const followService = async (input: FollowedServiceInput & { name: string }): Promise<FollowedService> =>
   (await api.post<FollowedService>(BASE, input, { timeout: 60_000 })).data;

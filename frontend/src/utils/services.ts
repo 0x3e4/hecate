@@ -2,6 +2,7 @@ import type { FollowedServiceInput } from "../api/services";
 import type {
   FollowedService,
   ServiceCatalogEntry,
+  ServiceCsafSourceOption,
   ServiceEvent,
   ServiceSecurityFeed,
   ServiceState,
@@ -138,6 +139,9 @@ export const sourceLabels = (service: FollowedService, t: Translate): string[] =
   for (const feed of service.securityFeeds) {
     labels.push(feed.category ? `${hostOf(feed.url)}: ${feed.category}` : t("Security feed", "Sicherheitsfeed"));
   }
+  for (const link of service.csafSources ?? []) {
+    labels.push(`CSAF: ${link.sourceName ?? t("removed source", "entfernte Quelle")}`);
+  }
   labels.push(t("CERT mentions", "CERT-Erwähnungen"));
   return labels;
 };
@@ -164,6 +168,8 @@ export interface ServiceForm {
   statusAdapter: ServiceStatusAdapter | null;
   components: string[];
   securityFeeds: ServiceSecurityFeed[];
+  /** Products as typed (comma-separated). */
+  csafSources: { sourceId: string; products: string }[];
   terms: string;
   owner: string;
   notes: string;
@@ -172,11 +178,21 @@ export interface ServiceForm {
 
 export const EMPTY_SERVICE_FORM: ServiceForm = {
   name: "", catalogId: null, vendor: "", statusUrl: "", statusAdapter: null, components: [],
-  securityFeeds: [], terms: "", owner: "", notes: "", critical: false,
+  securityFeeds: [], csafSources: [], terms: "", owner: "", notes: "", critical: false,
 };
 
-export const formFromCatalog = (entry: ServiceCatalogEntry): ServiceForm => ({
+/**
+ * The form for a catalogue entry. Its CSAF products are only filled in when a
+ * configured source comes from the entry's provider preset.
+ */
+export const formFromCatalog = (entry: ServiceCatalogEntry, csafSources: ServiceCsafSourceOption[] = []): ServiceForm => ({
   ...EMPTY_SERVICE_FORM,
+  csafSources: entry.csaf
+    ? csafSources
+      .filter((source) => source.presetId === entry.csaf?.preset)
+      .slice(0, 1)
+      .map((source) => ({ sourceId: source.id, products: entry.csaf?.products.join(", ") ?? "" }))
+    : [],
   name: entry.name,
   catalogId: entry.id,
   vendor: entry.vendor ?? "",
@@ -194,6 +210,7 @@ export const formFromService = (service: FollowedService): ServiceForm => ({
   statusAdapter: service.statusAdapter ?? null,
   components: [...service.components],
   securityFeeds: service.securityFeeds.map((feed) => ({ url: feed.url, category: feed.category ?? null })),
+  csafSources: (service.csafSources ?? []).map((link) => ({ sourceId: link.sourceId, products: link.products.join(", ") })),
   terms: service.terms.join(", "),
   owner: service.owner ?? "",
   notes: service.notes ?? "",
@@ -213,6 +230,9 @@ export const inputFromForm = (form: ServiceForm): FollowedServiceInput & { name:
     securityFeeds: form.securityFeeds
       .map((feed) => ({ url: feed.url.trim(), category: feed.category?.trim() || null }))
       .filter((feed) => feed.url),
+    csafSources: form.csafSources
+      .filter((link) => link.sourceId)
+      .map((link) => ({ sourceId: link.sourceId, products: parseList(link.products) })),
     terms: parseList(form.terms),
     owner: form.owner.trim() || null,
     notes: form.notes.trim() || null,

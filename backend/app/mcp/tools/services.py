@@ -44,7 +44,7 @@ def register(mcp: FastMCP) -> None:
         Each service has `state` from its public status page (`operational`,
         `maintenance`, `minor`, `major`, `critical`, `unknown` when no status page
         is readable), `openEvents` (incidents and maintenances going on now),
-        `upcomingEvents`, `lastSecurity` (newest security notice from its feeds),
+        `upcomingEvents`, `lastSecurity` (newest security notice from its feeds or CSAF sources),
         `security30d` / `mentions30d` (notices and CERT advisories naming it in 30
         days), `critical` (business critical), `owner` and the components followed.
 

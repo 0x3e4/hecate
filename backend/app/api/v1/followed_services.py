@@ -16,6 +16,9 @@ from app.schemas.followed_service import (
     FollowedServiceResponse,
     FollowedServiceUpdateRequest,
     ServiceCatalogResponse,
+    ServiceCsafCheckRequest,
+    ServiceCsafCheckResponse,
+    ServiceCsafSourceListResponse,
     ServiceDetectRequest,
     ServiceDetectResponse,
     ServiceEventKind,
@@ -51,6 +54,21 @@ async def service_catalog() -> ServiceCatalogResponse:
 async def detect_source(payload: ServiceDetectRequest) -> ServiceDetectResponse:
     """Read a status page or security feed once and say how Hecate would read it. Saves nothing."""
     return await (await get_followed_service_service()).detect(payload)
+
+
+@router.get("/csaf-sources", response_model=ServiceCsafSourceListResponse)
+async def csaf_sources() -> ServiceCsafSourceListResponse:
+    """The CSAF sources configured on System → Data, for a service to read as security notices.
+
+    Name and publisher only: the addresses stay with the admins.
+    """
+    return ServiceCsafSourceListResponse(items=await (await get_followed_service_service()).csaf_source_options())
+
+
+@router.post("/csaf-check", response_model=ServiceCsafCheckResponse)
+async def check_csaf_products(payload: ServiceCsafCheckRequest) -> ServiceCsafCheckResponse:
+    """How many stored documents of a CSAF source name the products. Saves nothing, fetches nothing."""
+    return await (await get_followed_service_service()).check_csaf(payload)
 
 
 @router.get("/events", response_model=ServiceEventListResponse)

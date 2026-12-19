@@ -44,34 +44,46 @@ Every item has an urgency, and the urgency sets the deadline, counted from when 
 
 ## Deadlines
 
-Admins set the days on **System → Policies → Fix-first deadlines**: the default days per urgency,
-whether internet-facing items move one step up, and **rules for groups**. New deadlines apply to
-every open item at once; the change lands in the audit log with the old and new values.
+Admins set the days on **System → Policies → Fix-first deadlines**. It is one table: the rules
+first, in the order they are checked, and **Everything else** last, which holds the default days.
+New deadlines apply to every open item at once; the change lands in the audit log with the old and
+new values.
 
-![System → Policies: the default days, the internet switch, and two rules, "Customer DMZ" and "Production"](../img/hecate-fix-first-rules.png)
+![System → Policies: the deadline table with the rules "Customer DMZ" and "Production" and the default row](../img/hecate-fix-first-rules.png)
+
+Each row shows its five day counts: *Exploited*, *Critical*, *High*, *Medium*, *Low*. A dashed cell
+is left to the default and shows the default's number; type a number to set it for that rule, clear
+it to hand it back. Under each rule's name a line says whom it is for and how many open items it set
+the deadline of at the last rebuild, so a pattern that matches nothing shows up as *0 open items*.
+
+The switch under the table moves internet-facing items to the next tighter deadline (a *High* item
+gets the *Critical* days). It applies after the rule, and admins can switch it off.
 
 ### Rules for groups
 
 A rule gives a group of targets and systems its own days, for example three days for critical
-findings in a customer DMZ, or more time for a test environment. A rule has a name, one or more
-conditions and the days it changes:
+findings in a customer DMZ, or more time for a test environment. **Add rule** adds a row and opens
+its conditions; a click on a rule's name opens or closes them:
 
 **Groups**
-:   Group patterns, separated by commas. A scan target's *App* group and the groups of the inventory
-    systems an item is linked to count. A group covers what is below it: `prod` also matches
-    `prod/dmz/web`. `*` and `?` are wildcards (`customer-*`, `*/dmz`).
+:   Group patterns. Type one and press Enter or a comma; the field offers the groups Hecate knows,
+    with their parent paths. A scan target's *App* group and the groups of the inventory systems an
+    item is linked to count. A group covers what is below it: `prod` also matches `prod/dmz/web`.
+    `*` and `?` are wildcards (`customer-*`, `*/dmz`).
 
 **Environments**
 :   The environment of the inventory item (prod, staging, dev) or of the linked system, compared
-    without case.
+    without case; the field offers the ones in use.
 
 **Exposure**
 :   *Internet-facing* or *Internal*, as set on the target or system. An item whose exposure nobody
     set matches neither.
 
 Every condition the rule sets must hold. The rules are checked from the top, and the **first rule
-that fits** decides; move a narrower rule above a wider one. A day field left empty keeps the default
-for that urgency. Each item on the Fix first page names the rule that set its deadline.
+that fits** decides; move a narrower rule above a wider one with the arrows. Each item on the Fix
+first page names the rule that set its deadline. A row that cannot be saved (no name, no condition,
+a day count outside 1 to 3650) is marked, and **Save** waits until it is fixed; **Discard** goes back
+to the saved deadlines.
 
 ## Working with the list
 
@@ -96,6 +108,7 @@ figures to a channel.
 | --- | --- | --- |
 | `GET` | `/api/v1/remediation?state=open\|overdue\|due_soon\|resolved&tier=&source=scan\|inventory&search=&limit=&offset=` | The list and its figures |
 | `GET` | `/api/v1/remediation/policy` | Default days, `internetStepUp` and `rules` |
+| `GET` | `/api/v1/remediation/policy/context` | Open items per rule (`ruleItems`, `defaultItems`) and the known `groups` and `environments` |
 | `PUT` | `/api/v1/remediation/policy` | Change them (admin) |
 | `POST` | `/api/v1/remediation/refresh` | Rebuild now (editor) |
 

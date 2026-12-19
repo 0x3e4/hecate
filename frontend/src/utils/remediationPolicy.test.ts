@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import type { RemediationPolicy } from "../api/remediation";
-import { draftFromPolicy, emptyRule, moveRule, policyFromDraft, ruleProblems, samePolicy, splitList } from "./remediationPolicy";
+import {
+  addTokens,
+  cleanGroup,
+  draftFromPolicy,
+  effectiveDays,
+  emptyRule,
+  moveRule,
+  policyFromDraft,
+  ruleProblems,
+  samePolicy,
+  splitList,
+} from "./remediationPolicy";
 
 const policy: RemediationPolicy = {
   days: { kev: 7, critical: 15, high: 30, medium: 90, low: 180 },
@@ -20,11 +31,29 @@ describe("remediation policy draft", () => {
     expect(samePolicy(back, policy)).toBe(true);
   });
 
+  it("treats a rule day the server sends as null like one left out", () => {
+    const fromServer = { ...policy, rules: [{ ...policy.rules[0], days: { kev: null, critical: 3, high: null } }] };
+    expect(samePolicy(policyFromDraft(draftFromPolicy(fromServer)), fromServer)).toBe(true);
+  });
+
   it("leaves empty rule days out and trims group slashes", () => {
     const draft = draftFromPolicy(policy);
-    draft.rules[0].groups = "/prod/dmz/, dev";
+    draft.rules[0].groups = ["/prod/dmz/", "dev", "PROD/DMZ"];
     draft.rules[0].days.high = "7";
     expect(policyFromDraft(draft)?.rules[0]).toMatchObject({ groups: ["prod/dmz", "dev"], days: { critical: 3, high: 7 } });
+  });
+
+  it("adds typed or pasted tokens once", () => {
+    expect(addTokens(["prod"], "dev, PROD; /dmz/", cleanGroup)).toEqual(["prod", "dev", "dmz"]);
+    expect(addTokens([], " , ")).toEqual([]);
+  });
+
+  it("takes a tier's days from the rule, else the default", () => {
+    const draft = draftFromPolicy(policy);
+    expect(effectiveDays(draft.rules[0], draft.days, "critical")).toBe(3);
+    expect(effectiveDays(draft.rules[0], draft.days, "high")).toBe(30);
+    draft.rules[0].days.high = "x";
+    expect(effectiveDays(draft.rules[0], draft.days, "high")).toBeNull();
   });
 
   it("names what is missing in a rule", () => {

@@ -3,9 +3,11 @@ import { LuChevronRight, LuExternalLink, LuPencil, LuPlus, LuRefreshCw, LuTrash2
 
 import {
   checkFollowedService,
+  checkServiceCsaf,
   detectServiceSource,
   fetchFollowedService,
   fetchServiceCatalog,
+  fetchServiceCsafSources,
   fetchServiceHistory,
   followService,
   unfollowService,
@@ -16,6 +18,8 @@ import type {
   FollowedService,
   ServiceCatalogEntry,
   ServiceComponentState,
+  ServiceCsafCheckResult,
+  ServiceCsafSourceOption,
   ServiceDetectResult,
   ServiceEvent,
   ServiceState,
@@ -34,6 +38,7 @@ import {
   hostOf,
   inputFromForm,
   matchesServiceFilters,
+  parseList,
   safeHref,
   serviceStats,
   sortServices,
@@ -80,10 +85,12 @@ export const EventLine = ({ event, showService = false }: { event: ServiceEvent;
   const meta: string[] = [];
   const resolvedAt = event.resolvedAt && event.kind === "incident" ? event.resolvedAt : null;
   if (event.status && !resolvedAt) meta.push(eventStatusLabel(event.status, t));
-  if (event.components.length) meta.push(event.components.join(", "));
+  if (event.components.length) {
+    meta.push(event.components.slice(0, 3).join(", ") + (event.components.length > 3 ? ` +${event.components.length - 3}` : ""));
+  }
   if (event.kind === "incident" && !event.affectsFollowed) meta.push(t("not a component you follow", "keine gefolgte Komponente"));
   if (event.cveIds.length) meta.push(event.cveIds.slice(0, 4).join(", ") + (event.cveIds.length > 4 ? " …" : ""));
-  if (event.kind === "mention" && event.origin) meta.push(event.origin);
+  if ((event.kind === "mention" || event.origin?.startsWith("CSAF: ")) && event.origin) meta.push(event.origin);
   if (resolvedAt) meta.push(t(`resolved ${formatDateTime(resolvedAt)}`, `behoben ${formatDateTime(resolvedAt)}`));
   const when = event.startedAt ?? event.firstSeenAt;
   return (
@@ -199,6 +206,27 @@ const ServiceDetail = ({ service }: { service: FollowedService }) => {
                 {feed.category && <> · {t(`only “${feed.category}”`, `nur „${feed.category}“`)}</>}
                 {feed.checkedAt && <> · {t("read", "gelesen")} {formatDateTime(feed.checkedAt)}</>}
                 {feed.errorKind && <span className="services-error"> · {sourceError(feed.errorKind, feed.error, t)}</span>}
+              </dd>
+            </div>
+          ))}
+          {(service.csafSources ?? []).map((link) => (
+            <div key={link.sourceId} className="services-kv-row">
+              <dt>CSAF</dt>
+              <dd>
+                {link.sourceName ?? t("removed source", "entfernte Quelle")}
+                {" · "}
+                {(link.products.length ? link.products : service.terms.length ? service.terms : [service.name]).join(", ")}
+                {link.checkedAt && (
+                  <> · {t(`${link.items ?? 0} documents`, `${link.items ?? 0} Dokumente`)}, {t("read", "gelesen")} {formatDateTime(link.checkedAt)}</>
+                )}
+                {link.errorKind && (
+                  <span className="services-error">
+                    {" · "}
+                    {link.errorKind === "missing"
+                      ? t("the CSAF source was removed", "die CSAF-Quelle wurde entfernt")
+                      : t("could not be read", "konnte nicht gelesen werden")}
+                  </span>
+                )}
               </dd>
             </div>
           ))}
@@ -496,6 +524,22 @@ export const InventoryServicesPanel = ({
 };
 
 type DetectState = { busy: boolean; result?: ServiceDetectResult; error?: string };
+type CsafCheckState = { busy: boolean; result?: ServiceCsafCheckResult; error?: string };
+
+const csafCheckText = (result: ServiceCsafCheckResult, t: Translate): string => {
+  if (!result.ok) return result.error ?? t("The check failed.", "Die Prüfung ist fehlgeschlagen.");
+  if (!result.matching) {
+    return t(
+      `None of ${result.documents} stored documents names these products.`,
+      `Keines von ${result.documents} gespeicherten Dokumenten nennt diese Produkte.`,
+    );
+  }
+  const products = result.products.slice(0, 6).join(", ") + (result.products.length > 6 ? " …" : "");
+  return t(
+    `${result.matching} of ${result.documents} documents: ${products}. Latest: ${result.latestTitle ?? "–"}`,
+    `${result.matching} von ${result.documents} Dokumenten: ${products}. Neuestes: ${result.latestTitle ?? "–"}`,
+  );
+};
 
 /** Follow a service or change one: catalogue, status page, components, security feeds, terms. */
 const ServiceDialog = ({
@@ -516,8 +560,14 @@ const ServiceDialog = ({
   const [pageComponents, setPageComponents] = useState<ServiceComponentState[]>([]);
   const [statusCheck, setStatusCheck] = useState<DetectState>({ busy: false });
   const [feedChecks, setFeedChecks] = useState<Record<number, DetectState>>({});
+  const [csafOptions, setCsafOptions] = useState<ServiceCsafSourceOption[] | null>(null);
+  const [csafChecks, setCsafChecks] = useState<Record<number, CsafCheckState>>({});
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchServiceCsafSources().then(setCsafOptions).catch(() => setCsafOptions([]));
+  }, []);
 
   useEffect(() => {
     if (editing !== "new") {
@@ -533,9 +583,10 @@ const ServiceDialog = ({
   const offered = catalog.filter((entry) => !followedCatalog.has(entry.id));
 
   const pick = (entry: ServiceCatalogEntry) => {
-    setForm({ ...formFromCatalog(entry), owner: form.owner, notes: form.notes, critical: form.critical });
+    setForm({ ...formFromCatalog(entry, csafOptions ?? []), owner: form.owner, notes: form.notes, critical: form.critical });
     setStatusCheck({ busy: false });
     setFeedChecks({});
+    setCsafChecks({});
     setPageComponents([]);
     if (entry.status) void detectStatus(entry.status.url);
   };
@@ -579,6 +630,27 @@ const ServiceDialog = ({
       ...current,
       securityFeeds: current.securityFeeds.map((feed, i) => (i === index ? { ...feed, ...patch } : feed)),
     }));
+
+  const setCsaf = (index: number, patch: Partial<{ sourceId: string; products: string }>) => {
+    setForm((current) => ({
+      ...current,
+      csafSources: current.csafSources.map((link, i) => (i === index ? { ...link, ...patch } : link)),
+    }));
+    setCsafChecks((c) => ({ ...c, [index]: { busy: false } }));
+  };
+
+  const checkCsaf = async (index: number) => {
+    const link = form.csafSources[index];
+    if (!link?.sourceId) return;
+    setCsafChecks((c) => ({ ...c, [index]: { busy: true } }));
+    try {
+      const products = parseList(link.products);
+      const result = await checkServiceCsaf(link.sourceId, products.length ? products : parseList(form.terms), form.name.trim());
+      setCsafChecks((c) => ({ ...c, [index]: { busy: false, result } }));
+    } catch (err) {
+      setCsafChecks((c) => ({ ...c, [index]: { busy: false, error: describeError(err).detail || "" } }));
+    }
+  };
 
   const save = async () => {
     const input = inputFromForm(form);
@@ -818,6 +890,88 @@ const ServiceDialog = ({
               >
                 <LuPlus aria-hidden="true" />
                 {t("Add feed", "Feed hinzufügen")}
+              </button>
+            )}
+          </fieldset>
+
+          <fieldset className="inventory-field inventory-field--full services-feeds">
+            <legend className="inventory-label">{t("Vendor advisories (CSAF)", "Herstellermeldungen (CSAF)")}</legend>
+            {csafOptions !== null && csafOptions.length === 0 && form.csafSources.length === 0 && (
+              <p className="inventory-systems-hint">
+                {t(
+                  "No CSAF source is set up yet. Admins add them on System → Data.",
+                  "Noch keine CSAF-Quelle eingerichtet. Admins fügen sie unter System → Daten hinzu.",
+                )}{" "}
+                <DocsLink path="guide/services/#vendor-advisories-csaf">{t("How it works", "So funktioniert es")}</DocsLink>
+              </p>
+            )}
+            {form.csafSources.map((link, index) => {
+              const check = csafChecks[index];
+              const known = csafOptions?.some((o) => o.id === link.sourceId) ?? true;
+              return (
+                <div key={index} className="services-feed services-csaf">
+                  <select
+                    className="inventory-input"
+                    aria-label={t(`CSAF source ${index + 1}`, `CSAF-Quelle ${index + 1}`)}
+                    value={link.sourceId}
+                    onChange={(e) => setCsaf(index, { sourceId: e.target.value })}
+                  >
+                    <option value="">{t("Choose a source…", "Quelle wählen…")}</option>
+                    {!known && <option value={link.sourceId}>{t("removed source", "entfernte Quelle")}</option>}
+                    {(csafOptions ?? []).map((option) => (
+                      <option key={option.id} value={option.id}>{option.name}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    className="inventory-input"
+                    aria-label={t(`Products in CSAF source ${index + 1}`, `Produkte in CSAF-Quelle ${index + 1}`)}
+                    value={link.products}
+                    placeholder={parseList(form.terms).join(", ") || form.name || t("Products", "Produkte")}
+                    onChange={(e) => setCsaf(index, { products: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => void checkCsaf(index)}
+                    disabled={!link.sourceId || check?.busy}
+                    aria-busy={check?.busy || undefined}
+                  >
+                    <BusyLabel busy={Boolean(check?.busy)}>{t("Check", "Prüfen")}</BusyLabel>
+                  </button>
+                  <IconButton
+                    label={t(`Remove CSAF source ${index + 1}`, `CSAF-Quelle ${index + 1} entfernen`)}
+                    onClick={() => {
+                      setForm({ ...form, csafSources: form.csafSources.filter((_, i) => i !== index) });
+                      setCsafChecks({});
+                    }}
+                  >
+                    <LuTrash2 aria-hidden="true" />
+                  </IconButton>
+                  {(check?.result || check?.error) && (
+                    <p className="inventory-systems-hint services-feed-result" role="status">
+                      {check.result ? csafCheckText(check.result, t) : check.error}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+            {form.csafSources.length > 0 && (
+              <p className="inventory-systems-hint">
+                {t(
+                  "Product names, comma-separated, whole words. Empty: the words below, else the name.",
+                  "Produktnamen, durch Komma getrennt, ganze Wörter. Leer: die Wörter unten, sonst der Name.",
+                )}
+              </p>
+            )}
+            {form.csafSources.length < 3 && (csafOptions?.length ?? 0) > 0 && (
+              <button
+                type="button"
+                className="btn services-add-feed"
+                onClick={() => setForm({ ...form, csafSources: [...form.csafSources, { sourceId: csafOptions?.[0]?.id ?? "", products: "" }] })}
+              >
+                <LuPlus aria-hidden="true" />
+                {t("Add CSAF source", "CSAF-Quelle hinzufügen")}
               </button>
             )}
           </fieldset>

@@ -24,7 +24,7 @@ const event = (overrides: Partial<ServiceEvent>): ServiceEvent => ({
 });
 
 const service = (overrides: Partial<FollowedService>): FollowedService => ({
-  id: overrides.name ?? "s", name: "s", components: [], securityFeeds: [], terms: [], critical: false,
+  id: overrides.name ?? "s", name: "s", components: [], securityFeeds: [], csafSources: [], terms: [], critical: false,
   state: "operational", feeds: [], openEvents: [], upcomingEvents: [], security30d: 0, mentions30d: 0,
   ...overrides,
 });
@@ -99,6 +99,21 @@ describe("form", () => {
     expect(input.components).toEqual([]);
   });
 
+  it("takes a catalogue entry's CSAF products only when its provider is a configured source", () => {
+    const entry = {
+      id: "microsoft-365", name: "Microsoft 365", securityFeeds: [], terms: [],
+      csaf: { preset: "microsoft", products: ["Teams", "Entra ID"] },
+    };
+    expect(formFromCatalog(entry, []).csafSources).toEqual([]);
+    const form = formFromCatalog(entry, [
+      { id: "src-cisco", name: "Cisco", presetId: "cisco", documents: 3 },
+      { id: "src-msrc", name: "MSRC", presetId: "microsoft", documents: 9 },
+    ]);
+    expect(form.csafSources).toEqual([{ sourceId: "src-msrc", products: "Teams, Entra ID" }]);
+    const input = inputFromForm({ ...form, csafSources: [...form.csafSources, { sourceId: "", products: "x" }] });
+    expect(input.csafSources).toEqual([{ sourceId: "src-msrc", products: ["Teams", "Entra ID"] }]);
+  });
+
   it("splits a list on commas and lines without repeats", () => {
     expect(parseList("GitHub, github.com\nGITHUB,, ")).toEqual(["GitHub", "github.com"]);
   });
@@ -109,6 +124,8 @@ describe("form", () => {
       securityFeeds: [{ url: "https://blog.github.com/feed/", category: "Security" }],
     }), t);
     expect(labels).toEqual(["Status page", "blog.github.com: Security", "CERT mentions"]);
+    expect(sourceLabels(service({ csafSources: [{ sourceId: "x", products: [], sourceName: "MSRC" }] }), t))
+      .toEqual(["CSAF: MSRC", "CERT mentions"]);
   });
 });
 

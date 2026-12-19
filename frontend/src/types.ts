@@ -1732,6 +1732,38 @@ export interface ServiceSecurityFeed {
   category?: string | null;
 }
 
+/** A CSAF source (System → Data) a service reads as security notices. */
+export interface ServiceCsafLink {
+  sourceId: string;
+  /** Product names looked for in the documents, whole words; empty = the service's terms, else its name. */
+  products: string[];
+}
+
+export interface ServiceCsafState extends ServiceCsafLink {
+  /** Null when the CSAF source was removed. */
+  sourceName?: string | null;
+  checkedAt?: string | null;
+  errorKind?: string | null;
+  items?: number | null;
+}
+
+export interface ServiceCsafSourceOption {
+  id: string;
+  name: string;
+  publisher?: string | null;
+  presetId?: string | null;
+  documents: number;
+}
+
+export interface ServiceCsafCheckResult {
+  ok: boolean;
+  error?: string | null;
+  documents: number;
+  matching: number;
+  products: string[];
+  latestTitle?: string | null;
+}
+
 export interface ServiceFeedState {
   url: string;
   category?: string | null;
@@ -1779,6 +1811,7 @@ export interface FollowedService {
   statusAdapter?: ServiceStatusAdapter | null;
   components: string[];
   securityFeeds: ServiceSecurityFeed[];
+  csafSources: ServiceCsafState[];
   terms: string[];
   owner?: string | null;
   notes?: string | null;
@@ -1812,6 +1845,8 @@ export interface ServiceCatalogEntry {
   status?: { url: string; adapter: ServiceStatusAdapter } | null;
   securityFeeds: ServiceSecurityFeed[];
   terms: string[];
+  /** CSAF products to read when the named provider preset is configured as a source. */
+  csaf?: { preset: string; products: string[] } | null;
   note?: string | null;
 }
 

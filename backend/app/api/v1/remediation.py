@@ -10,6 +10,7 @@ from app.schemas.remediation import (
     RemediationItemResponse,
     RemediationListResponse,
     RemediationPolicy,
+    RemediationPolicyContext,
     RemediationRefreshResponse,
     RemediationStats,
 )
@@ -79,6 +80,12 @@ def _policy_response(policy: dict[str, Any]) -> RemediationPolicy:
 @router.get("/policy", response_model=RemediationPolicy)
 async def read_policy() -> RemediationPolicy:
     return _policy_response(await get_policy())
+
+
+@router.get("/policy/context", response_model=RemediationPolicyContext)
+async def read_policy_context() -> RemediationPolicyContext:
+    """Open items per rule and the known groups and environments, for the deadline editor."""
+    return RemediationPolicyContext(**await get_remediation_service().policy_context())
 
 
 @router.put("/policy", response_model=RemediationPolicy, dependencies=[Depends(require_admin_write)])

@@ -11,8 +11,8 @@ export interface RuleDraft {
   key: string;
   id: string | null;
   name: string;
-  groups: string;
-  environments: string;
+  groups: string[];
+  environments: string[];
   exposure: "" | "internet" | "internal";
   days: DaysDraft;
 }
@@ -38,6 +38,19 @@ export const splitList = (value: string): string[] => {
   return out;
 };
 
+/** The list with the comma-separated values of ``text`` added (duplicates ignored, case aside). */
+export const addTokens = (list: string[], text: string, clean: (value: string) => string = (v) => v): string[] => {
+  const out = [...list];
+  for (const raw of splitList(text)) {
+    const value = clean(raw);
+    if (value && !out.some((o) => o.toLowerCase() === value.toLowerCase())) out.push(value);
+  }
+  return out;
+};
+
+/** A group pattern as stored: no leading or trailing slash. */
+export const cleanGroup = (value: string): string => value.trim().replace(/^\/+|\/+$/g, "");
+
 const daysDraft = (days: Partial<Record<RemediationTier, number | null>>): DaysDraft =>
   Object.fromEntries(TIERS.map((tier) => [tier, days[tier] == null ? "" : String(days[tier])])) as DaysDraft;
 
@@ -45,8 +58,8 @@ export const emptyRule = (): RuleDraft => ({
   key: nextKey(),
   id: null,
   name: "",
-  groups: "",
-  environments: "",
+  groups: [],
+  environments: [],
   exposure: "",
   days: daysDraft({}),
 });
@@ -58,8 +71,8 @@ export const draftFromPolicy = (policy: RemediationPolicy): PolicyDraft => ({
     key: nextKey(),
     id: rule.id,
     name: rule.name,
-    groups: rule.groups.join(", "),
-    environments: rule.environments.join(", "),
+    groups: [...rule.groups],
+    environments: [...rule.environments],
     exposure: rule.exposure ?? "",
     days: daysDraft(rule.days),
   })),
@@ -76,7 +89,7 @@ const parseDays = (value: string): number | null => {
 export const ruleProblems = (rule: RuleDraft): RuleProblem[] => {
   const problems: RuleProblem[] = [];
   if (!rule.name.trim()) problems.push("name");
-  if (!splitList(rule.groups).length && !splitList(rule.environments).length && !rule.exposure) problems.push("condition");
+  if (!rule.groups.length && !rule.environments.length && !rule.exposure) problems.push("condition");
   if (TIERS.some((tier) => Number.isNaN(parseDays(rule.days[tier])))) problems.push("days");
   return problems;
 };
@@ -93,8 +106,8 @@ export const policyFromDraft = (draft: PolicyDraft): RemediationPolicy | null =>
   const rules: RemediationRule[] = draft.rules.map((rule) => ({
     id: rule.id,
     name: rule.name.trim(),
-    groups: splitList(rule.groups).map((g) => g.replace(/^\/+|\/+$/g, "")).filter(Boolean),
-    environments: splitList(rule.environments),
+    groups: addTokens([], rule.groups.join(","), cleanGroup),
+    environments: addTokens([], rule.environments.join(",")),
     exposure: rule.exposure || null,
     days: Object.fromEntries(
       TIERS.flatMap((tier) => {
@@ -113,7 +126,17 @@ export const policyFromDraft = (draft: PolicyDraft): RemediationPolicy | null =>
 /** Same content? Keys and server ids aside, for the Save button. */
 export const samePolicy = (a: RemediationPolicy | null, b: RemediationPolicy | null): boolean => {
   if (!a || !b) return false;
-  const strip = (p: RemediationPolicy) => ({ ...p, rules: p.rules.map((rule) => ({ ...rule, id: null })) });
+  // The server sends a rule's unset days as null; the draft leaves them out.
+  const days = (d: Partial<Record<RemediationTier, number | null>>) =>
+    TIERS.filter((tier) => d[tier] != null).map((tier) => [tier, d[tier]]);
+  const strip = (p: RemediationPolicy) => ({
+    days: days(p.days),
+    internetStepUp: p.internetStepUp,
+    rules: p.rules.map((rule) => ({
+      name: rule.name, groups: rule.groups, environments: rule.environments, exposure: rule.exposure ?? null,
+      days: days(rule.days),
+    })),
+  });
   return JSON.stringify(strip(a)) === JSON.stringify(strip(b));
 };
 
@@ -123,4 +146,12 @@ export const moveRule = (rules: RuleDraft[], index: number, by: -1 | 1): RuleDra
   const next = [...rules];
   [next[index], next[target]] = [next[target], next[index]];
   return next;
+};
+
+/** The days a tier gets under a rule: its own value, else the default (null while either is no number). */
+export const effectiveDays = (rule: RuleDraft, defaults: DaysDraft, tier: RemediationTier): number | null => {
+  const own = parseDays(rule.days[tier]);
+  if (own !== null) return Number.isNaN(own) ? null : own;
+  const fallback = parseDays(defaults[tier]);
+  return fallback === null || Number.isNaN(fallback) ? null : fallback;
 };
