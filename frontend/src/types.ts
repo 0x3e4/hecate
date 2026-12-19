@@ -1418,7 +1418,7 @@ export interface NotificationTestResponse {
 
 export type NotificationRuleType = "event" | "saved_search" | "vendor" | "product" | "dql" | "scan" | "inventory" | "sca_malware_alert" | "system" | "service";
 
-/** What a `service` rule watches on the followed services (Inventory → Services). */
+/** What a `service` rule watches on the followed services (Services page). */
 export type ServiceRuleEvent = "service_incident" | "service_maintenance" | "service_security" | "service_mention";
 
 /** What a `system` rule watches: a system that stopped reporting, new findings in a report, systems a system list retired. */
@@ -1709,10 +1709,10 @@ export interface VexRuleApplyResult {
 }
 
 // ---------------------------------------------------------------------------
-// Followed services (Inventory → Services)
+// Followed services (Services page)
 // ---------------------------------------------------------------------------
 
-export type ServiceStatusAdapter = "statuspage" | "feed";
+export type ServiceStatusAdapter = "statuspage" | "feed" | "microsoft";
 export type ServiceState = "operational" | "maintenance" | "minor" | "major" | "critical" | "unknown";
 export type ServiceEventKind = "incident" | "maintenance" | "security" | "mention";
 

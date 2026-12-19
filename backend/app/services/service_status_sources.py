@@ -7,6 +7,10 @@ Two status adapters cover the services checked so far:
   the same API without maintenances; their maintenances come from ``/feed.rss``.
 * ``feed``: an RSS or Atom history (Datadog, AWS, Azure, Slack, Zscaler). Status
   is read from the text of each item, impact is unknown.
+* ``microsoft``: Microsoft's public status pages on ``status.cloud.microsoft``
+  (Microsoft 365, Power Platform). Their ``/api/posts`` JSON holds one post per
+  page and one per consumer service, each with a status word; there is no
+  history, so an incident ends when its post is back to "Available".
 
 Everything that leaves this module is plain text. A status page and a feed are
 remote input: URLs are checked against private addresses before every request,
@@ -34,8 +38,8 @@ from app.utils.strings import has_control_chars
 
 log = structlog.get_logger()
 
-StatusAdapter = Literal["statuspage", "feed"]
-STATUS_ADAPTERS: tuple[str, ...] = ("statuspage", "feed")
+StatusAdapter = Literal["statuspage", "feed", "microsoft"]
+STATUS_ADAPTERS: tuple[str, ...] = ("statuspage", "feed", "microsoft")
 
 # Statuspage summaries of large services (Cloudflare: hundreds of PoPs) reach 200 KB,
 # Zscaler's trust feed 800 KB, Datadog's config 1.8 MB.
@@ -119,6 +123,9 @@ class StatusReading:
     indicator: str | None
     components: tuple[StatusComponent, ...] = ()
     events: tuple[StatusEvent, ...] = ()
+    # The source lists every open event and keeps no history (Microsoft): a stored
+    # open incident missing from the reading is over.
+    lists_all_open: bool = False
 
 
 @dataclass(frozen=True)
@@ -279,6 +286,114 @@ def parse_status_feed(items: list[CertAdvisoryItem]) -> list[StatusEvent]:
     return events
 
 
+# ---------------------------------------------------------------------------
+# Microsoft (status.cloud.microsoft)
+# ---------------------------------------------------------------------------
+
+MICROSOFT_HOST = "status.cloud.microsoft"
+# Page path -> (admin-center post, admin-center component name, page name, consumer list).
+MICROSOFT_PAGES: dict[str, tuple[str, str, str, bool]] = {
+    "m365": ("mac", "Microsoft 365 admin center", "Microsoft 365", True),
+    "ppac": ("ppac", "Power Platform admin center", "Power Platform", False),
+}
+# Status words of the page's own script; anything else reads as a disruption.
+_MICROSOFT_OK = frozenset({"available", "operational"})
+_MICROSOFT_RESTORED = "service restored"
+_MICROSOFT_UNKNOWN = "unknown"
+
+
+def is_microsoft_status_url(url: str) -> bool:
+    host = (urlsplit(url).hostname or "").lower()
+    return host == MICROSOFT_HOST
+
+
+def microsoft_page(url: str) -> str:
+    """The page a status.cloud.microsoft address shows: ``m365`` unless the path names another."""
+    segments = [s for s in urlsplit(url).path.lower().split("/") if s]
+    return segments[0] if segments and segments[0] in MICROSOFT_PAGES else "m365"
+
+
+def _microsoft_date(value: Any) -> datetime | None:
+    parsed = _date(value)
+    # Posts without an incident carry 0001-01-01.
+    return parsed if parsed and parsed.year > 2000 else None
+
+
+def _microsoft_component_status(word: str) -> str:
+    if word in _MICROSOFT_OK or word == _MICROSOFT_RESTORED:
+        return "operational"
+    if word == _MICROSOFT_UNKNOWN or not word:
+        return ""
+    # "Service degradation" is the only other word the page knows. It is posted when
+    # admins cannot reach Service health at all, so it counts as a partial outage.
+    return "partial_outage"
+
+
+def _microsoft_post(
+    raw: Any, name: str, page_url: str
+) -> tuple[StatusComponent, StatusEvent | None] | None:
+    if not isinstance(raw, dict):
+        return None
+    word = str(raw.get("Status") or "").strip().lower()[:40]
+    component = StatusComponent(id=name[:100], name=name, status=_microsoft_component_status(word))
+    if word in _MICROSOFT_OK or word == _MICROSOFT_UNKNOWN or not word:
+        return component, None
+    restored = word == _MICROSOFT_RESTORED
+    updated = _microsoft_date(raw.get("LastUpdatedTime"))
+    started = _microsoft_date(raw.get("AuthoredDateTime")) or _microsoft_date(raw.get("InternalDateTime")) or updated
+    workload = _text(raw.get("ServiceWorkloadName"), 100) or name
+    external = str(raw.get("Id") or "")[:100] or f"{workload}|{started.isoformat() if started else 'open'}"
+    title = _text(raw.get("Title"), MAX_TITLE_CHARS) or f"{raw.get('Status') or 'Disruption'} on {name}"
+    event = StatusEvent(
+        external_id=external,
+        kind="incident",
+        title=title[:MAX_TITLE_CHARS],
+        status="resolved" if restored else "investigating",
+        impact="major",
+        components=(name,),
+        started_at=started,
+        updated_at=updated,
+        resolved_at=updated if restored else None,
+        url=page_url,
+        latest_update=_text(raw.get("Message"), MAX_UPDATE_CHARS),
+    )
+    return component, event
+
+
+def parse_microsoft_status(
+    admin_post: Any, consumer: Any, page: str, page_url: str
+) -> StatusReading:
+    """The admin-center post and, for Microsoft 365, the consumer services as one reading."""
+    if page not in MICROSOFT_PAGES:
+        raise SourceError("invalid", f"Unknown Microsoft status page {page!r}.")
+    _, admin_name, page_name, _ = MICROSOFT_PAGES[page]
+    if not isinstance(admin_post, dict) or "Status" not in admin_post:
+        raise SourceError("invalid", "The Microsoft status page did not answer with a status post.")
+    entries: list[tuple[StatusComponent, StatusEvent | None]] = []
+    first = _microsoft_post(admin_post, admin_name, page_url)
+    if first:
+        entries.append(first)
+    if consumer is not None:
+        if not isinstance(consumer, list):
+            raise SourceError("invalid", "The Microsoft status page did not list its services.")
+        for raw in consumer[:MAX_COMPONENTS]:
+            name = _text(raw.get("ServiceDisplayName"), 200) if isinstance(raw, dict) else ""
+            parsed = _microsoft_post(raw, name, page_url) if name else None
+            if parsed:
+                entries.append(parsed)
+    components = tuple(c for c, _ in entries)
+    impacts = [COMPONENT_IMPACT.get(c.status) for c in components if c.status]
+    indicator = next((level for level in reversed(IMPACTS) if level in impacts), "none" if impacts else None)
+    return StatusReading(
+        adapter="microsoft",
+        page_name=page_name,
+        indicator=indicator,
+        components=components,
+        events=tuple(e for _, e in entries if e is not None),
+        lists_all_open=True,
+    )
+
+
 class _AlternateLinks(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -386,6 +501,8 @@ class ServiceSourceClient:
             return StatusReading(adapter="feed", page_name=None, indicator=None, events=tuple(
                 parse_status_feed(await self.read_feed(url))
             ))
+        if adapter == "microsoft":
+            return await self._read_microsoft(url)
         if adapter != "statuspage":
             raise SourceError("invalid", f"Unknown status adapter {adapter!r}.")
         base = origin(url)
@@ -395,6 +512,17 @@ class ServiceSourceClient:
         return StatusReading(
             adapter="statuspage", page_name=page_name, indicator=indicator, components=components, events=tuple(events)
         )
+
+    async def _read_microsoft(self, url: str) -> StatusReading:
+        if not is_microsoft_status_url(url):
+            raise SourceError("invalid", f"Only {MICROSOFT_HOST} pages are read this way.")
+        page = microsoft_page(url)
+        post, _, _, consumer = MICROSOFT_PAGES[page]
+        base = origin(url)
+        page_url = f"{base}/{page}"
+        admin_post = await self.get_json(f"{base}/api/posts/{post}")
+        services = await self.get_json(f"{base}/api/posts/m365Consumer") if consumer else None
+        return parse_microsoft_status(admin_post, services, page, page_url)
 
     async def _maintenances(self, base: str) -> list[StatusEvent]:
         """Statuspage lists maintenances in the API; incident.io only in its feed. Fail-soft either way."""
@@ -413,6 +541,11 @@ class ServiceSourceClient:
     async def detect(self, url: str) -> Detection:
         """Find out which adapter reads ``url`` and read it once."""
         url = check_url(url)
+        if is_microsoft_status_url(url):
+            # The page is a script; its posts API is what it shows.
+            page_url = f"{origin(url)}/{microsoft_page(url)}"
+            reading = await self.read_status("microsoft", page_url)
+            return Detection("microsoft", page_url, "Microsoft status page", reading)
         headers, body = await self.get(url)
         if looks_like_feed(body):
             try:

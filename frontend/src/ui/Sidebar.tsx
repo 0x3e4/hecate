@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { LuLayoutDashboard, LuRadioTower,
-  LuShieldAlert, LuWrench, LuBrain, LuLogs, LuFileChartColumnIncreasing, LuHistory, LuSettings, LuChevronLeft, LuChevronRight, LuScanLine, LuX, LuBookOpen, LuBox, LuHeart, LuLogIn, LuUser, LuSlidersHorizontal, LuLockOpen } from "react-icons/lu";
+  LuShieldAlert, LuWrench, LuBrain, LuLogs, LuFileChartColumnIncreasing, LuHistory, LuSettings, LuChevronLeft, LuChevronRight, LuScanLine, LuX, LuBookOpen, LuBox, LuHeart, LuLogIn, LuUser, LuSlidersHorizontal, LuLockOpen, LuCloud } from "react-icons/lu";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { version } from "../../package.json";
@@ -60,6 +60,7 @@ const buildNavSections = (
     titleEn: "Environment", titleDe: "Umgebung",
     items: [
       { to: "/inventory", label: "Inventory", icon: LuBox },
+      { to: "/services", label: "Services", icon: LuCloud },
     ],
   },
   {
@@ -172,6 +173,7 @@ export const Sidebar = ({ collapsed, onToggleCollapse, mobileMenuOpen, onMobileM
     "/changelog": "Changelog",
     "/audit": "Audit-Log",
     "/inventory": "Inventar",
+    "/services": "Dienste",
     "/scans": "SCA",
     "/malware-feed": "Malware-Feed",
     "/advisories": "Meldungen",

@@ -1,7 +1,8 @@
 """Followed services: status page and feed parsing, detection, events, notifications.
 
 Fixtures are trimmed real answers of 2026-12-18: GitHub (Atlassian Statuspage)
-and Lovable (incident.io, Statuspage-compatible API without maintenances).
+and Lovable (incident.io, Statuspage-compatible API without maintenances); of
+2026-12-19: Microsoft 365 (status.cloud.microsoft posts API, all services up).
 """
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ from app.services.service_events import (
     category_matches,
     current_state,
     diff_events,
+    ended_events,
     is_open,
     mentions,
     rule_matches,
@@ -37,6 +39,8 @@ from app.services.service_status_sources import (
     alternate_feed_links,
     check_url,
     feed_item_status,
+    microsoft_page,
+    parse_microsoft_status,
     parse_status_feed,
     parse_statuspage_events,
     parse_statuspage_summary,
@@ -558,3 +562,104 @@ async def test_upcoming_maintenances_soonest_first(service: tuple[FollowedServic
         name="Cloudflare", statusUrl="https://www.cloudflarestatus.com", statusAdapter="statuspage",
     ))
     assert [e.title for e in created.upcoming_events] == ["DFW", "IAD"]
+
+
+# ---------------------------------------------------------------------------
+# Microsoft (status.cloud.microsoft)
+# ---------------------------------------------------------------------------
+
+M365 = "https://status.cloud.microsoft"
+
+
+def test_microsoft_all_up_reads_components_and_no_events() -> None:
+    reading = parse_microsoft_status(
+        _json("microsoft_status_mac.json"), _json("microsoft_status_m365consumer.json"), "m365", f"{M365}/m365"
+    )
+    names = [c.name for c in reading.components]
+    assert names[0] == "Microsoft 365 admin center" and "Outlook.com" in names and "OneDrive" in names
+    assert len(names) == 11
+    assert {c.status for c in reading.components} == {"operational"}
+    assert reading.indicator == "none" and reading.events == () and reading.lists_all_open
+    assert reading.page_name == "Microsoft 365"
+
+
+def test_microsoft_degradation_is_an_open_incident_and_restored_resolves() -> None:
+    services = _json("microsoft_status_m365consumer.json")
+    services[8] = {**services[8], "Id": None, "Status": "Service degradation", "Title": "",
+                   "AuthoredDateTime": "2026-12-19T07:00:00+00:00", "Message": "<p>Users can't <b>sign in</b>.</p>"}
+    admin = {**_json("microsoft_status_mac.json"), "Status": "Service degradation", "Title": "Admin center down"}
+    reading = parse_microsoft_status(admin, services, "m365", f"{M365}/m365")
+    assert reading.indicator == "major"
+    by_name = {e.components[0]: e for e in reading.events}
+    outlook = by_name["Outlook.com"]
+    assert outlook.title == "Service degradation on Outlook.com" and outlook.impact == "major"
+    assert outlook.status == "investigating" and not outlook.resolved
+    assert outlook.external_id == "Outlook.com|2026-12-19T07:00:00+00:00"
+    assert outlook.latest_update.startswith("Users can't sign in") and "<" not in outlook.latest_update
+    assert by_name["Microsoft 365 admin center"].external_id == "55b5ed48-149a-4fb9-b6d6-d0dafc3e59aa"
+    assert by_name["Microsoft 365 admin center"].title == "Admin center down"
+    assert all(e.url == f"{M365}/m365" for e in reading.events)
+
+    services[8] = {**services[8], "Status": "Service restored"}
+    restored = parse_microsoft_status(_json("microsoft_status_mac.json"), services, "m365", f"{M365}/m365")
+    event = restored.events[0]
+    assert event.resolved and event.resolved_at is not None and restored.indicator == "none"
+
+
+def test_microsoft_refuses_other_answers_and_picks_the_page() -> None:
+    with pytest.raises(SourceError):
+        parse_microsoft_status({"value": []}, [], "m365", M365)
+    with pytest.raises(SourceError):
+        parse_microsoft_status(_json("microsoft_status_mac.json"), {"x": 1}, "m365", M365)
+    assert microsoft_page(f"{M365}/m365/referrer=serviceStatusRedirect") == "m365"
+    assert microsoft_page(f"{M365}/ppac") == "ppac"
+    assert microsoft_page(M365) == "m365"
+
+
+async def test_detect_microsoft_status_page() -> None:
+    client = _client({
+        f"{M365}/api/posts/mac": httpx.Response(200, json=_json("microsoft_status_mac.json")),
+        f"{M365}/api/posts/m365Consumer": httpx.Response(200, json=_json("microsoft_status_m365consumer.json")),
+    })
+    detection = await client.detect(f"{M365}/m365/referrer=serviceStatusRedirect")
+    assert detection.adapter == "microsoft" and detection.url == f"{M365}/m365"
+    assert len(detection.reading.components) == 11
+
+
+def test_ended_events_resolves_incidents_a_complete_reading_drops() -> None:
+    doc = {"_id": "svc"}
+    open_doc = status_event_doc(doc, _event(external_id="a"), NOW)
+    still = status_event_doc(doc, _event(external_id="b"), NOW)
+    done = {**status_event_doc(doc, _event(external_id="c"), NOW), "resolved": True}
+    existing = {d["_id"]: d for d in (open_doc, still, done)}
+    ended = ended_events(existing, [still], NOW)
+    assert [d["_id"] for d in ended] == [open_doc["_id"]]
+    assert ended[0]["resolved"] and ended[0]["status"] == "resolved" and ended[0]["resolved_at"] == NOW
+
+
+async def test_microsoft_incident_ends_when_its_post_is_back_to_available(
+    service: tuple[FollowedServiceService, list[Any]],
+) -> None:
+    svc, sent = service
+    up = parse_microsoft_status(
+        _json("microsoft_status_mac.json"), _json("microsoft_status_m365consumer.json"), "m365", f"{M365}/m365"
+    )
+    _FakeSources.reading = up
+    created = await svc.create_service(FollowedServiceCreateRequest(
+        name="Microsoft 365", statusUrl=f"{M365}/m365/referrer=serviceStatusRedirect", statusAdapter="statuspage",
+    ))
+    assert created.state == "operational" and created.status_adapter == "microsoft"
+    assert created.status_url == f"{M365}/m365"
+
+    services = _json("microsoft_status_m365consumer.json")
+    services[8] = {**services[8], "Status": "Service degradation", "AuthoredDateTime": "2026-12-19T07:00:00+00:00"}
+    _FakeSources.reading = parse_microsoft_status(_json("microsoft_status_mac.json"), services, "m365", f"{M365}/m365")
+    await svc.poll(created.id)
+    assert [c for _, c in sent] == ["new"]
+    assert (await svc.get_service(created.id)).state == "major"
+
+    sent.clear()
+    _FakeSources.reading = up
+    await svc.poll(created.id)
+    assert [c for _, c in sent] == ["resolved"]
+    assert (await svc.get_service(created.id)).state == "operational"

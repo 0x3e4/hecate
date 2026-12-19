@@ -152,7 +152,7 @@ severity.
 
 ### Followed service rules
 
-A *Followed service* rule watches the SaaS services of the [inventory's Services tab](../guide/services.md).
+A *Followed service* rule watches the SaaS services of the [Services page](../guide/services.md).
 Tick what it reports: **Incidents**, **Maintenances**, **Security notices** and **Named in a CERT
 advisory**. Incidents and maintenances are sent at start and end by default, or at start only, or on
 every status update; **Incidents from** sets the lowest impact (an incident without one counts as

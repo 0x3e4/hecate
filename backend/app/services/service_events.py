@@ -151,6 +151,23 @@ def diff_events(
     return changes
 
 
+def ended_events(
+    existing: dict[str, dict[str, Any]], incoming: Iterable[dict[str, Any]], now: datetime
+) -> list[dict[str, Any]]:
+    """Stored open incidents a complete reading no longer lists, marked resolved now.
+
+    Only for sources that list every open event and keep no history (Microsoft's
+    posts go back to "Available" and the incident is gone).
+    """
+    listed = {doc["_id"] for doc in incoming}
+    ended: list[dict[str, Any]] = []
+    for doc in existing.values():
+        if doc["_id"] in listed or doc.get("kind") != "incident" or doc.get("resolved"):
+            continue
+        ended.append({**doc, "status": "resolved", "resolved": True, "resolved_at": now, "updated_at": now})
+    return ended
+
+
 def is_open(event: dict[str, Any], now: datetime) -> bool:
     """An incident or maintenance still going on. Feed incidents lapse after ``FEED_OPEN_WINDOW``."""
     if event.get("kind") not in ("incident", "maintenance") or event.get("resolved"):

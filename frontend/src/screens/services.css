@@ -1,5 +1,5 @@
-/* Followed services (SaaS): Inventory → Services, the Advisories page's "Your services",
-   the dashboard rows. Loaded by InventoryServicesPanel, which both pages import. */
+/* Followed services (SaaS): the Services page and the dashboard rows.
+   Loaded by InventoryServicesPanel, which both pages import. */
 /* Services (SaaS): state words take the outage colours, never the severity ones */
 .service-state { display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
 .service-state::before { content: ""; inline-size: 0.55em; block-size: 0.55em; border: 1.5px solid currentColor; border-radius: 50%; flex: none; }
@@ -77,4 +77,23 @@ a.services-event-title svg { display: inline; inline-size: 0.8em; block-size: 0.
 .dashboard-triage-row--service .service-state { white-space: normal; }
 @media (max-width: 40rem) {
   .dashboard-triage-row.dashboard-triage-row--service { grid-template-columns: 6.5rem minmax(0, 1fr); }
+}
+/* Services page: the event list gets its own container so its narrow layout applies there too */
+.services-news { container-type: inline-size; }
+.services-news-filters { margin-bottom: var(--space-sm); }
+.services-notice-label { display: none; }
+@container (max-width: 60rem) {
+  /* Without the column headers the notice needs its name. */
+  .services-table .services-notice-label { display: block; margin-bottom: var(--space-3xs); color: var(--color-muted); font-size: var(--text-xs); }
+}
+/* Phone: the actions stay beside the name, the source chips move into the expansion */
+@container (max-width: 36rem) {
+  .services-table .inventory-item-row > .inventory-cell-name { flex: 1 1 0; }
+  .services-table .inventory-item-row > .inventory-cell-actions { order: -1; flex-basis: auto; margin-top: 0; }
+  .services-table .services-sources { display: none; }
+  /* The tag takes its own line, lined up with the name's text */
+  .services-table .services-critical { display: table; margin: var(--space-3xs) 0 0 var(--inventory-indent); }
+}
+@media (max-width: 40rem) {
+  .services-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm) var(--space-md); }
 }

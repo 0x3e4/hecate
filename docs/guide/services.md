@@ -1,7 +1,7 @@
 # Followed Services
 
-The inventory's **Services** tab is for software you don't run yourself: GitHub, Slack, your identity
-provider, the cloud. You can't scan them and they have no version to match, but they still break and
+The **Services** page (`/services`, sidebar group **Environment**) is for software you don't run
+yourself: GitHub, Slack, Microsoft 365, your identity provider, the cloud. You can't scan them and they have no version to match, but they still break and
 still publish security notices. Follow a service and Hecate reads three things for it:
 
 - its **public status page**: what is broken right now, planned maintenance, and the history of both;
@@ -12,16 +12,22 @@ still publish security notices. Follow a service and Hecate reads three things f
 Services belong to the whole instance, like the rest of the inventory. Adding, changing and removing them
 takes the editor role (or the system password) and lands in the audit log.
 
-![Inventory → Services: each service with its state now, its latest security notice and its sources; GitHub expanded with its history](../img/hecate-inventory-services.png)
+The page lists the services you follow with their state now, and under them **What happened**: the
+incidents, running maintenances, security notices and CERT mentions of all of them, newest first. Pick
+a kind (planned and finished maintenance only show under **Maintenance**) and a period of up to 180
+days. On a phone each service becomes a card with its actions next to the name; its sources are in
+the row's expansion.
+
+![The Services page: each service with its state now and its latest security notice, Microsoft 365 expanded, and below it what happened at all of them](../img/hecate-services.png)
 
 ## Following a service
 
 **Follow service** opens the dialog. The row of **known services** at the top fills everything in for
 a service whose sources have been checked: GitHub, Lovable, OpenAI, Claude, Cloudflare, Zoom, Snowflake,
-1Password, Jira and Confluence Cloud, Vercel, Stripe, Slack, Datadog, AWS, Azure, Google Cloud, Okta,
-Zscaler. Any other service works the same way by hand.
+1Password, Jira and Confluence Cloud, Vercel, Stripe, Slack, Datadog, AWS, Microsoft 365, Azure,
+Google Cloud, Okta, Zscaler. Any other service works the same way by hand.
 
-![The follow dialog for GitHub: status page, the components followed, the blog feed limited to "Security"](../img/hecate-inventory-services-follow.png)
+![The follow dialog for GitHub: status page, the components followed, the blog feed limited to "Security"](../img/hecate-services-follow.png)
 
 **Status page**
 :   The address of the public status page, or of its RSS/Atom feed. **Detect** finds out what it is:
@@ -33,6 +39,13 @@ Zscaler. Any other service works the same way by hand.
     - a page with only a feed (Slack, Datadog, AWS, Azure, Zscaler) gives incidents and their status
       words. A feed has no overall state, so an incident counts as open while its last entry is less
       than three days old and does not say *resolved*.
+    - Microsoft's own status pages on `status.cloud.microsoft` (`/m365` for Microsoft 365, `/ppac` for
+      the Power Platform admin center) are scripts; Hecate reads the posts behind them. Microsoft 365
+      gives the admin center and the consumer services (Outlook.com, OneDrive, Teams Free, Copilot and
+      others) as components. Microsoft only posts there when an outage keeps admins out of **Service
+      health** in the Microsoft 365 admin center, so the page is quiet most of the time; your tenant's
+      own service health stays in the admin center. The posts have no history: an incident ends when
+      its post is back to *Available*.
     - a page that needs a sign-in (Okta's), or one that only renders HTML, cannot be read; the service
       then shows **Unknown** and still gets its security notices and mentions.
 
@@ -87,8 +100,8 @@ last read failed, if it did. Events are kept for 180 days.
 
 ## On other pages
 
-- **Advisories** opens with **Your services**: incidents, running maintenances, security notices and
-  mentions of the period chosen on the page. Planned maintenance stays on the service's own history.
+- **Advisories**: a service's security notice that names a CVE counts as a vendor advisory there and
+  joins the topic of that CVE. Outages and maintenance stay on the Services page.
 - The **dashboard**'s **Needs attention** lists open incidents of major or critical impact that touch
   a followed component (any impact for a business-critical service), and security notices of the last
   seven days that name a CVE or are rated high or critical.

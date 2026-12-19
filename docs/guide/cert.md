@@ -4,10 +4,9 @@ The **Advisories** page (`/advisories`, sidebar group **Security**; the old `/ce
 
 Where the dashboard's [Needs attention](dashboard.md#needs-attention) panel answers *what should I look at now*, this page is the full picture behind it.
 
-When you [follow SaaS services](services.md), the page opens with **Your services**: their incidents,
-running maintenances, security notices and the advisories that named them, for the period chosen here.
-A service's security notice that names a CVE also counts as a vendor advisory below, so it joins the
-topic of that CVE.
+When you [follow SaaS services](services.md), a service's security notice that names a CVE counts as a
+vendor advisory here and joins the topic of that CVE. Their outages and maintenance are on the
+[Services](services.md) page.
 
 ![The Advisories page with the topic list, filters and a row folded open](../img/hecate-cert.png)
 

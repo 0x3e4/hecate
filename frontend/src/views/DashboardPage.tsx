@@ -1551,7 +1551,7 @@ const ServiceAttentionLine = ({ t, row }: { t: TranslateFn; row: ServiceAttentio
         <span className="dashboard-triage-when">{t("Security notice", "Sicherheitsmeldung")}</span>
       )}
       <span className="dashboard-triage-main">
-        <Link to="/inventory" state={{ tab: "services" }} className="row-link dashboard-triage-id">
+        <Link to="/services" className="row-link dashboard-triage-id">
           {service.name}
         </Link>
         <span className="dashboard-cve-vendor">

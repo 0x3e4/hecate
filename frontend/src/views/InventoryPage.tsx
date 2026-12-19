@@ -23,16 +23,13 @@ import { fetchProducts, fetchVendors } from "../api/assets";
 import { renderCatalogOption } from "../components/CatalogOption";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ChecklistPicker, TakeOverHint } from "../components/ChecklistPicker";
-import { InventoryServicesPanel } from "../components/InventoryServicesPanel";
 import { InventorySystemsPanel } from "../components/InventorySystemsPanel";
-import { fetchFollowedServices } from "../api/services";
 import { TabPill } from "../ui/TabPill";
 import { LoadingRegion, SkeletonBlock, SkeletonRows } from "../components/Skeleton";
 import { useToastContext } from "../components/ToastProvider";
 import { useServerConfig } from "../server-config/context";
 import { useI18n, type TranslateFn } from "../i18n/context";
 import type {
-  FollowedService,
   AffectedVulnerabilityItem,
   CatalogProduct,
   CatalogVendor,
@@ -873,12 +870,17 @@ export const InventoryPage = () => {
   // state (<Link state={{ tab: "systems" }}>); an old ?tab=systems link still works once.
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [tab, setTab] = useState<"systems" | "products" | "services">(() => {
+  const [tab, setTab] = useState<"systems" | "products">(() => {
     const wanted = (location.state as { tab?: string } | null)?.tab ?? searchParams.get("tab");
-    return wanted === "systems" || wanted === "services" ? wanted : "products";
+    return wanted === "systems" ? wanted : "products";
   });
   const showTab = setTab;
   useEffect(() => {
+    // Services moved to a page of their own; old links to the tab land there.
+    if (((location.state as { tab?: string } | null)?.tab ?? searchParams.get("tab")) === "services") {
+      navigate("/services", { replace: true });
+      return;
+    }
     // Drop what opened the tab, so the address stays /inventory and a reload doesn't force it.
     if (searchParams.has("tab")) {
       const params = new URLSearchParams(searchParams);
@@ -906,24 +908,6 @@ export const InventoryPage = () => {
     void loadSystems();
   }, [loadSystems]);
   const systemNames = useMemo(() => new Map(systems.map((s) => [s.id, s.name])), [systems]);
-  // Services tab: SaaS the organisation follows (InventoryServicesPanel).
-  const [services, setServices] = useState<FollowedService[]>([]);
-  const [servicesWatchEnabled, setServicesWatchEnabled] = useState(true);
-  const [servicesLoaded, setServicesLoaded] = useState(false);
-  const loadServices = useCallback(async () => {
-    try {
-      const response = await fetchFollowedServices();
-      setServices(response.items);
-      setServicesWatchEnabled(response.watchEnabled);
-    } catch {
-      // The other tabs work without them; the services tab shows its empty state.
-    } finally {
-      setServicesLoaded(true);
-    }
-  }, []);
-  useEffect(() => {
-    void loadServices();
-  }, [loadServices]);
   const systemOptions = useMemo(
     () => [...systems]
       .sort((a, b) => a.name.localeCompare(b.name))
@@ -1560,8 +1544,8 @@ export const InventoryPage = () => {
       <PageHeader
         title={t("Inventory", "Inventar")}
         description={t(
-          "The systems you run, the products on them and the services you use. Hecate flags matching CVEs, follows outages and security notices of your services, and notifies you when something happens.",
-          "Die Systeme, die Sie betreiben, die Produkte darauf und die Dienste, die Sie nutzen. Hecate markiert passende CVEs, verfolgt Störungen und Sicherheitsmeldungen Ihrer Dienste und benachrichtigt Sie, sobald sich etwas tut.",
+          "The systems you run and the products on them. Hecate flags matching CVEs on every vulnerability page, enriches AI analyses with your environment impact, and fires notifications when a new CVE matches.",
+          "Die Systeme, die Sie betreiben, und die Produkte darauf. Hecate markiert passende CVEs auf jeder Schwachstellen-Seite, reichert KI-Analysen mit Ihrer Umgebungswirkung an und sendet Benachrichtigungen, sobald ein neuer CVE passt.",
         )}
       />
 
@@ -1572,19 +1556,7 @@ export const InventoryPage = () => {
         <TabPill active={tab === "products"} onClick={() => showTab("products")} count={itemsLoaded ? totalItems : null}>
           {t("Products", "Produkte")}
         </TabPill>
-        <TabPill active={tab === "services"} onClick={() => showTab("services")} count={servicesLoaded ? services.length : null}>
-          {t("Services", "Dienste")}
-        </TabPill>
       </nav>
-
-      {tab === "services" && (
-        <InventoryServicesPanel
-          services={services}
-          loaded={servicesLoaded}
-          watchEnabled={servicesWatchEnabled}
-          onChanged={loadServices}
-        />
-      )}
 
       {tab === "systems" && (
         <InventorySystemsPanel

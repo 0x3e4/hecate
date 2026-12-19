@@ -171,7 +171,7 @@ const ServiceDetail = ({ service }: { service: FollowedService }) => {
               <>
                 <a href={statusHref} target="_blank" rel="noopener noreferrer">{hostOf(service.statusUrl)}</a>
                 {" · "}
-                {service.statusAdapter === "feed" ? t("feed", "Feed") : "Statuspage API"}
+                {service.statusAdapter === "feed" ? t("feed", "Feed") : service.statusAdapter === "microsoft" ? t("Microsoft status API", "Microsoft-Status-API") : "Statuspage API"}
                 {service.statusCheckedAt && <> · {t("read", "gelesen")} {formatDateTime(service.statusCheckedAt)}</>}
                 {service.statusErrorKind && (
                   <span className="services-error"> · {sourceError(service.statusErrorKind, service.statusError, t)}</span>
@@ -231,7 +231,7 @@ const stateSub = (service: FollowedService, t: Translate): string => {
 };
 
 /**
- * Inventory → Services: the SaaS and cloud services you rely on, what their
+ * Services page: the SaaS and cloud services you rely on, what their
  * status page says now, their security notices and the CERT advisories that
  * name them (docs/guide/services.md).
  */
@@ -286,7 +286,7 @@ export const InventoryServicesPanel = ({
   return (
     <>
       {services.length > 0 && (
-        <dl className="stat-row inventory-stats">
+        <dl className="stat-row inventory-stats services-stats">
           <Stat label={t(stats.total === 1 ? "Service" : "Services", "Dienste")} value={stats.total} />
           <Stat label={t("Disrupted now", "Gestört")} value={stats.disrupted} />
           <Stat label={t("Maintenance", "Wartung")} value={stats.maintenance} />
@@ -296,7 +296,7 @@ export const InventoryServicesPanel = ({
       )}
 
       <Section
-        title={t("Services", "Dienste")}
+        title={t("Followed services", "Gefolgte Dienste")}
         className="inventory-services"
         actions={
           <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
@@ -307,8 +307,8 @@ export const InventoryServicesPanel = ({
       >
         <p className="inventory-note">
           {t(
-            "SaaS and cloud services you rely on. Hecate reads their public status page and security notices and looks for their name in CERT advisories. ",
-            "SaaS- und Cloud-Dienste, auf die Sie sich verlassen. Hecate liest ihre öffentliche Statusseite und ihre Sicherheitsmeldungen und sucht ihren Namen in den CERT-Meldungen. ",
+            "Hecate reads each service's public status page and security notices and looks for its name in CERT advisories. ",
+            "Hecate liest die öffentliche Statusseite und die Sicherheitsmeldungen jedes Dienstes und sucht seinen Namen in den CERT-Meldungen. ",
           )}
           <DocsLink path="guide/services/">{t("Following services", "Diensten folgen")}</DocsLink>
         </p>
@@ -403,6 +403,7 @@ export const InventoryServicesPanel = ({
                       <td className="services-notice">
                         {notice ? (
                           <>
+                            <span className="services-notice-label">{t("Latest security notice", "Letzte Sicherheitsmeldung")}</span>
                             {notice.severity && SEVERITIES.has(notice.severity) && (
                               <SeverityTag severity={notice.severity as "critical" | "high" | "medium" | "low"}>
                                 {severityLabel(notice.severity as "critical" | "high" | "medium" | "low", t)}

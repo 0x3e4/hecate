@@ -11,6 +11,7 @@ import { StatsPage } from "./views/StatsPage";
 import { ChangelogPage } from "./views/ChangelogPage";
 import { SystemPage } from "./views/SystemPage";
 import { InventoryPage } from "./views/InventoryPage";
+import { ServicesPage } from "./views/ServicesPage";
 import { ScansPage } from "./views/ScansPage";
 import { ScanCheckReportPage } from "./views/ScanCheckReportPage";
 import { ScanDetailPage } from "./views/ScanDetailPage";
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
       { path: "query-builder", element: <QueryBuilderPage /> },
       { path: "ai-analyse", element: <AIAnalysePage /> },
       { path: "inventory", element: <InventoryPage /> },
+      { path: "services", element: <ServicesPage /> },
       { path: "scans", element: <ScansPage /> },
       // Splat, not :targetId — target ids are URLs with literal slashes, so
       // pasted un-encoded/scheme-less forms must match across segments.

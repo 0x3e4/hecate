@@ -47,6 +47,7 @@ from app.services.service_events import (
     category_matches,
     current_state,
     diff_events,
+    ended_events,
     is_open,
     is_upcoming,
     mention_event_doc,
@@ -59,6 +60,9 @@ from app.services.service_status_sources import (
     SourceError,
     StatusReading,
     check_url,
+    is_microsoft_status_url,
+    microsoft_page,
+    origin,
 )
 
 log = structlog.get_logger()
@@ -288,7 +292,11 @@ class FollowedServiceService:
                 if not payload.status_adapter:
                     raise SourceError("invalid", "Choose how the status page is read (detect it first).")
                 fields["status_url"] = check_url(url)
+                # Microsoft's pages are scripts: only their posts API reads them, whatever was sent.
                 fields["status_adapter"] = payload.status_adapter
+                if is_microsoft_status_url(fields["status_url"]):
+                    fields["status_url"] = f"{origin(fields['status_url'])}/{microsoft_page(fields['status_url'])}"
+                    fields["status_adapter"] = "microsoft"
                 await self._guard(fields["status_url"])
             elif "status_url" in sent or not partial:
                 fields["status_url"] = None
@@ -432,6 +440,8 @@ class FollowedServiceService:
             else:
                 existing = await self.events.by_service(service_id, "status")
                 incoming = [status_event_doc(doc, event, now) for event in reading.events]
+                if reading.lists_all_open:
+                    incoming += ended_events(existing, incoming, now)
                 changes = diff_events(existing, incoming, now)
                 await self.events.save([d for d, _ in changes])
                 written += changes

@@ -2006,7 +2006,7 @@ const SystemSettings = () => {
                 >
                   {followedServices.length === 0 ? (
                     <p className="system-setting-note">
-                      {t("You follow no services yet (Inventory → Services).", "Sie folgen noch keinem Dienst (Inventar → Dienste).")}
+                      {t("You follow no services yet (Services page).", "Sie folgen noch keinem Dienst (Seite Dienste).")}
                     </p>
                   ) : (
                     <select

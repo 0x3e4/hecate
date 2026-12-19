@@ -20,7 +20,6 @@ import { usePersistentState } from "../hooks/usePersistentState";
 import { useI18n, type TranslateFn } from "../i18n/context";
 import { getCurrentTimezone } from "../timezone/storage";
 import { EmptyState, ErrorState, PageHeader, Section, SeverityTag, Stat } from "../ui/primitives";
-import { ServiceNewsSection } from "../components/ServiceNewsSection";
 import {
   applyKinds,
   feedKindLabel,
@@ -154,12 +153,10 @@ export const CertPage = () => {
       <PageHeader
         title={t("Advisories", "Meldungen")}
         description={t(
-          "What CERTs, vendors and the community are warning about, and what happens at the services you follow. Advisories that share a CVE are merged into one topic; community posts join a topic but never merge two.",
-          "Wovor CERTs, Hersteller und die Community warnen, und was bei den Diensten passiert, denen Sie folgen. Meldungen, die sich eine CVE teilen, sind zu einem Thema zusammengeführt; Community-Beiträge hängen sich an ein Thema an, verbinden aber nie zwei.",
+          "What CERTs, vendors and the community are warning about. Advisories that share a CVE are merged into one topic; community posts join a topic but never merge two.",
+          "Wovor CERTs, Hersteller und die Community warnen. Meldungen, die sich eine CVE teilen, sind zu einem Thema zusammengeführt; Community-Beiträge hängen sich an ein Thema an, verbinden aber nie zwei.",
         )}
       />
-
-      <ServiceNewsSection days={days} />
 
       {failed ? (
         <ErrorState

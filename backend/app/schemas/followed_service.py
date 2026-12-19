@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.schemas._utc import UtcDatetime
 
-StatusAdapter = Literal["statuspage", "feed"]
+StatusAdapter = Literal["statuspage", "feed", "microsoft"]
 ServiceState = Literal["operational", "maintenance", "minor", "major", "critical", "unknown"]
 ServiceEventKind = Literal["incident", "maintenance", "security", "mention"]
 
