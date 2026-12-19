@@ -12,6 +12,7 @@ import {
   pullCsafSource,
   updateCsafSource,
   type CsafPreset,
+  type CsafPresetGroup,
   type CsafRunResult,
   type CsafSource,
 } from "../api/csaf";
@@ -43,6 +44,12 @@ interface FormState {
 
 const EMPTY_FORM: FormState = { name: "", url: "", allowGreen: false };
 
+const PRESET_GROUPS: { id: CsafPresetGroup; en: string; de: string }[] = [
+  { id: "coordinator", en: "CERTs and coordinators", de: "CERTs und Koordinatoren" },
+  { id: "software", en: "Software and network", de: "Software und Netzwerk" },
+  { id: "industrial", en: "Industrial (OT)", de: "Industrie (OT)" },
+];
+
 /** System -> Data: CSAF providers Hecate reads vendor advisories from. */
 export const CsafSourcesPanel = () => {
   const { t } = useI18n();
@@ -72,6 +79,7 @@ export const CsafSourcesPanel = () => {
   const edited = editing ? sources.find((s) => s.id === editing) : undefined;
   const replace = (updated: CsafSource) => setSources((current) => current.map((s) => (s.id === updated.id ? updated : s)));
   const unusedPresets = presets.filter((p) => !sources.some((s) => s.url === p.url || s.name.toLowerCase() === p.name.toLowerCase()));
+  const pickedPreset = presets.find((p) => p.url === form.url);
 
   const openForm = (source?: CsafSource) => {
     setEditing(source?.id ?? "");
@@ -185,25 +193,32 @@ export const CsafSourcesPanel = () => {
           }}
         >
           {!edited && unusedPresets.length > 0 && (
-            <label className="advisory-feeds-field advisory-feeds-field--wide">
-              <span>{t("Known provider", "Bekannter Anbieter")}</span>
-              <select
-                className="system-input"
-                value=""
-                onChange={(event) => {
-                  const preset = unusedPresets.find((p) => p.url === event.target.value);
-                  if (preset) setForm({ ...form, name: preset.name, url: preset.url });
-                }}
-              >
-                <option value="">{t("Pick one or enter your own below", "Einen wählen oder unten selbst eintragen")}</option>
-                {unusedPresets.map((p) => (
-                  <option key={p.url} value={p.url}>
-                    {p.name}
-                    {p.note ? ` — ${p.note}` : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <fieldset className="advisory-feeds-field--wide csaf-catalog">
+              <legend>{t("Known providers", "Bekannte Anbieter")}</legend>
+              {PRESET_GROUPS.map((group) => {
+                const entries = unusedPresets.filter((p) => p.group === group.id);
+                if (entries.length === 0) return null;
+                return (
+                  <div key={group.id} className="csaf-catalog-group">
+                    <span className="csaf-catalog-group-name">{t(group.en, group.de)}</span>
+                    <div className="csaf-catalog-list">
+                      {entries.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          className="csaf-catalog-item"
+                          aria-pressed={form.url === preset.url}
+                          onClick={() => setForm({ ...form, name: preset.name, url: preset.url })}
+                        >
+                          {preset.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+              {pickedPreset?.note && <p className="csaf-catalog-note">{pickedPreset.note}</p>}
+            </fieldset>
           )}
           <label className="advisory-feeds-field">
             <span>{t("Name", "Name")}</span>
@@ -240,8 +255,8 @@ export const CsafSourcesPanel = () => {
           </label>
           <p className="advisory-feeds-hint">
             {t(
-              "A provider-metadata.json, a ROLIE feed or a directory with changes.csv. A domain alone means its /.well-known/csaf/provider-metadata.json.",
-              "Eine provider-metadata.json, ein ROLIE-Feed oder ein Verzeichnis mit changes.csv. Eine Domain allein meint ihre /.well-known/csaf/provider-metadata.json.",
+              "A provider-metadata.json, a ROLIE feed, a directory with changes.csv or an RSS feed that links CSAF documents. A domain alone means its /.well-known/csaf/provider-metadata.json.",
+              "Eine provider-metadata.json, ein ROLIE-Feed, ein Verzeichnis mit changes.csv oder ein RSS-Feed, der CSAF-Dokumente verlinkt. Eine Domain allein meint ihre /.well-known/csaf/provider-metadata.json.",
             )}
           </p>
           <div className="advisory-feeds-actions">

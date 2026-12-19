@@ -1,0 +1,465 @@
+{
+ "document": {
+  "title": "Concurrent execution using shared resource with improper synchronization in httpd",
+  "category": "Fortinet PSIRT Advisories",
+  "csaf_version": "2.0",
+  "publisher": {
+   "category": "vendor",
+   "contact_details": "https://fortiguard.fortinet.com/faq/psirt-contact",
+   "issuing_authority": "Fortinet PSIRT",
+   "name": "Fortinet PSIRT",
+   "namespace": "https://fortiguard.fortinet.com/psirt"
+  },
+  "tracking": {
+   "id": "FG-IR-26-292",
+   "current_release_date": "2026-12-10T00:00:00",
+   "initial_release_date": "2026-12-09T00:00:00",
+   "revision_history": [
+    {
+     "number": "1",
+     "date": "2026-12-09T00:00:00",
+     "summary": "Initial Publication"
+    }
+   ],
+   "status": "final",
+   "version": "0"
+  },
+  "acknowledgments": [
+   {
+    "summary": "Internally discovered and reported by Loic Pantano of the Fortinet Product Security team with the use of the frontier AI model: Claude Mythos."
+   }
+  ]
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "category": "vendor",
+    "name": "Fortinet PSIRT",
+    "branches": [
+     {
+      "category": "product",
+      "name": "FortiAnalyzer",
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": "FortiAnalyzer/>=8.0.0|<=8.0.2",
+        "product": {
+         "product_id": "FortiAnalyzer >=8.0.0|<=8.0.2",
+         "name": "FortiAnalyzer"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiAnalyzer/>=7.6.0|<=7.6.9",
+        "product": {
+         "product_id": "FortiAnalyzer >=7.6.0|<=7.6.9",
+         "name": "FortiAnalyzer"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiAnalyzer/ 7.4 all versions",
+        "product": {
+         "product_id": "FortiAnalyzer/ 7.4 all versions",
+         "name": "FortiAnalyzer"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiAnalyzer/ 7.2 all versions",
+        "product": {
+         "product_id": "FortiAnalyzer/ 7.2 all versions",
+         "name": "FortiAnalyzer"
+        }
+       }
+      ]
+     },
+     {
+      "category": "product",
+      "name": "FortiAnalyzer Cloud",
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": "FortiAnalyzer Cloud/>=8.0.0|<=8.0.2",
+        "product": {
+         "product_id": "FortiAnalyzer Cloud >=8.0.0|<=8.0.2",
+         "name": "FortiAnalyzer Cloud"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiAnalyzer Cloud/>=7.6.0|<=7.6.9",
+        "product": {
+         "product_id": "FortiAnalyzer Cloud >=7.6.0|<=7.6.9",
+         "name": "FortiAnalyzer Cloud"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiAnalyzer Cloud/ 7.4 all versions",
+        "product": {
+         "product_id": "FortiAnalyzer Cloud/ 7.4 all versions",
+         "name": "FortiAnalyzer Cloud"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiAnalyzer Cloud/ 7.2 all versions",
+        "product": {
+         "product_id": "FortiAnalyzer Cloud/ 7.2 all versions",
+         "name": "FortiAnalyzer Cloud"
+        }
+       }
+      ]
+     },
+     {
+      "category": "product",
+      "name": "FortiManager",
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": "FortiManager/>=8.0.0|<=8.0.2",
+        "product": {
+         "product_id": "FortiManager >=8.0.0|<=8.0.2",
+         "name": "FortiManager"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiManager/>=7.6.0|<=7.6.9",
+        "product": {
+         "product_id": "FortiManager >=7.6.0|<=7.6.9",
+         "name": "FortiManager"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiManager/ 7.4 all versions",
+        "product": {
+         "product_id": "FortiManager/ 7.4 all versions",
+         "name": "FortiManager"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiManager/ 7.2 all versions",
+        "product": {
+         "product_id": "FortiManager/ 7.2 all versions",
+         "name": "FortiManager"
+        }
+       }
+      ]
+     },
+     {
+      "category": "product",
+      "name": "FortiManager Cloud",
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": "FortiManager Cloud/>=8.0.0|<=8.0.2",
+        "product": {
+         "product_id": "FortiManager Cloud >=8.0.0|<=8.0.2",
+         "name": "FortiManager Cloud"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiManager Cloud/>=7.6.0|<=7.6.9",
+        "product": {
+         "product_id": "FortiManager Cloud >=7.6.0|<=7.6.9",
+         "name": "FortiManager Cloud"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiManager Cloud/ 7.4 all versions",
+        "product": {
+         "product_id": "FortiManager Cloud/ 7.4 all versions",
+         "name": "FortiManager Cloud"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiManager Cloud/ 7.2 all versions",
+        "product": {
+         "product_id": "FortiManager Cloud/ 7.2 all versions",
+         "name": "FortiManager Cloud"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "vulnerabilities": [
+  {
+   "cve": "CVE-2026-149134",
+   "cwe": {
+    "id": "CWE-362",
+    "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
+   },
+   "title": "FortiAnalyzer - HIGH - FG-IR-26-292",
+   "scores": [
+    {
+     "products": [
+      "FortiAnalyzer"
+     ],
+     "cvss_v3": {
+      "version": "3.1",
+      "baseScore": 7.5,
+      "baseSeverity": "HIGH",
+      "temporalScore": 7.1,
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H/E:P/RL:O/RC:C"
+     }
+    }
+   ],
+   "notes": [
+    {
+     "category": "summary",
+     "title": "Summary",
+     "text": "Denial of service with excessive HTTP requests\n\n"
+    },
+    {
+     "category": "general",
+     "title": "Additional info",
+     "text": "Workaround\nChange the web server's operation mode to \"prefork\":\n\nconfig system global\n    set apache-mode prefork\nend"
+    }
+   ],
+   "product_status": {
+    "known_affected": [
+     "FortiAnalyzer >=8.0.0|<=8.0.2",
+     "FortiAnalyzer >=7.6.0|<=7.6.9"
+    ],
+    "known_not_affected": [
+     "FortiAnalyzer-8.0.3",
+     "FortiAnalyzer-upcoming  7.6.10",
+     "FortiAnalyzer/ 7.4 all versions",
+     "FortiAnalyzer/ 7.2 all versions"
+    ]
+   },
+   "threats": [
+    {
+     "category": "impact",
+     "details": "Information disclosure"
+    }
+   ],
+   "remediations": [
+    {
+     "details": "FortiAnalyzer 8.0: Upgrade to 8.0.3 or above\nFortiAnalyzer 7.6: Upgrade to upcoming  7.6.10 or above\nFortiAnalyzer 7.4: Not Applicable\nFortiAnalyzer 7.2: Not Applicable",
+     "category": "vendor_fix",
+     "product_ids": [
+      "FortiAnalyzer"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-292",
+     "summary": "A Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition') vulnerability [CWE-362] in FortiAnalyzer, FortiAnalyzer Cloud, FortiManager, FortiManager Cloud may allow an unauthenticated remote attacker to corrupt Apache worker memory, causing denial of service via concurrent crafted HTTP requests."
+    }
+   ]
+  },
+  {
+   "cve": "CVE-2026-149134",
+   "cwe": {
+    "id": "CWE-362",
+    "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
+   },
+   "title": "FortiAnalyzer Cloud - HIGH - FG-IR-26-292",
+   "scores": [
+    {
+     "products": [
+      "FortiAnalyzer Cloud"
+     ],
+     "cvss_v3": {
+      "version": "3.1",
+      "baseScore": 7.5,
+      "baseSeverity": "HIGH",
+      "temporalScore": 7.1,
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H/E:P/RL:O/RC:C"
+     }
+    }
+   ],
+   "notes": [
+    {
+     "category": "summary",
+     "title": "Summary",
+     "text": "Denial of service with excessive HTTP requests\n\n"
+    },
+    {
+     "category": "general",
+     "title": "Additional info",
+     "text": "Workaround\nChange the web server's operation mode to \"prefork\":\n\nconfig system global\n    set apache-mode prefork\nend"
+    }
+   ],
+   "product_status": {
+    "known_affected": [
+     "FortiAnalyzer Cloud >=8.0.0|<=8.0.2",
+     "FortiAnalyzer Cloud >=7.6.0|<=7.6.9"
+    ],
+    "known_not_affected": [
+     "FortiAnalyzer Cloud-8.0.3",
+     "FortiAnalyzer Cloud-upcoming  7.6.10",
+     "FortiAnalyzer Cloud/ 7.4 all versions",
+     "FortiAnalyzer Cloud/ 7.2 all versions"
+    ]
+   },
+   "threats": [
+    {
+     "category": "impact",
+     "details": "Information disclosure"
+    }
+   ],
+   "remediations": [
+    {
+     "details": "FortiAnalyzer Cloud 8.0: Upgrade to 8.0.3 or above\nFortiAnalyzer Cloud 7.6: Upgrade to upcoming  7.6.10 or above\nFortiAnalyzer Cloud 7.4: Not Applicable\nFortiAnalyzer Cloud 7.2: Not Applicable",
+     "category": "vendor_fix",
+     "product_ids": [
+      "FortiAnalyzer Cloud"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-292",
+     "summary": "A Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition') vulnerability [CWE-362] in FortiAnalyzer, FortiAnalyzer Cloud, FortiManager, FortiManager Cloud may allow an unauthenticated remote attacker to corrupt Apache worker memory, causing denial of service via concurrent crafted HTTP requests."
+    }
+   ]
+  },
+  {
+   "cve": "CVE-2026-149134",
+   "cwe": {
+    "id": "CWE-362",
+    "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
+   },
+   "title": "FortiManager - HIGH - FG-IR-26-292",
+   "scores": [
+    {
+     "products": [
+      "FortiManager"
+     ],
+     "cvss_v3": {
+      "version": "3.1",
+      "baseScore": 7.5,
+      "baseSeverity": "HIGH",
+      "temporalScore": 7.1,
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H/E:P/RL:O/RC:C"
+     }
+    }
+   ],
+   "notes": [
+    {
+     "category": "summary",
+     "title": "Summary",
+     "text": "Denial of service with excessive HTTP requests\n\n"
+    },
+    {
+     "category": "general",
+     "title": "Additional info",
+     "text": "Workaround\nChange the web server's operation mode to \"prefork\":\n\nconfig system global\n    set apache-mode prefork\nend"
+    }
+   ],
+   "product_status": {
+    "known_affected": [
+     "FortiManager >=8.0.0|<=8.0.2",
+     "FortiManager >=7.6.0|<=7.6.9"
+    ],
+    "known_not_affected": [
+     "FortiManager-8.0.3",
+     "FortiManager-upcoming  7.6.10",
+     "FortiManager/ 7.4 all versions",
+     "FortiManager/ 7.2 all versions"
+    ]
+   },
+   "threats": [
+    {
+     "category": "impact",
+     "details": "Information disclosure"
+    }
+   ],
+   "remediations": [
+    {
+     "details": "FortiManager 8.0: Upgrade to 8.0.3 or above\nFortiManager 7.6: Upgrade to upcoming  7.6.10 or above\nFortiManager 7.4: Not Applicable\nFortiManager 7.2: Not Applicable",
+     "category": "vendor_fix",
+     "product_ids": [
+      "FortiManager"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-292",
+     "summary": "A Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition') vulnerability [CWE-362] in FortiAnalyzer, FortiAnalyzer Cloud, FortiManager, FortiManager Cloud may allow an unauthenticated remote attacker to corrupt Apache worker memory, causing denial of service via concurrent crafted HTTP requests."
+    }
+   ]
+  },
+  {
+   "cve": "CVE-2026-149134",
+   "cwe": {
+    "id": "CWE-362",
+    "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')"
+   },
+   "title": "FortiManager Cloud - HIGH - FG-IR-26-292",
+   "scores": [
+    {
+     "products": [
+      "FortiManager Cloud"
+     ],
+     "cvss_v3": {
+      "version": "3.1",
+      "baseScore": 7.5,
+      "baseSeverity": "HIGH",
+      "temporalScore": 7.1,
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H/E:P/RL:O/RC:C"
+     }
+    }
+   ],
+   "notes": [
+    {
+     "category": "summary",
+     "title": "Summary",
+     "text": "Denial of service with excessive HTTP requests\n\n"
+    },
+    {
+     "category": "general",
+     "title": "Additional info",
+     "text": "Workaround\nChange the web server's operation mode to \"prefork\":\n\nconfig system global\n    set apache-mode prefork\nend"
+    }
+   ],
+   "product_status": {
+    "known_affected": [
+     "FortiManager Cloud >=8.0.0|<=8.0.2",
+     "FortiManager Cloud >=7.6.0|<=7.6.9"
+    ],
+    "known_not_affected": [
+     "FortiManager Cloud-8.0.3",
+     "FortiManager Cloud-upcoming  7.6.10",
+     "FortiManager Cloud/ 7.4 all versions",
+     "FortiManager Cloud/ 7.2 all versions"
+    ]
+   },
+   "threats": [
+    {
+     "category": "impact",
+     "details": "Information disclosure"
+    }
+   ],
+   "remediations": [
+    {
+     "details": "FortiManager Cloud 8.0: Upgrade to 8.0.3 or above\nFortiManager Cloud 7.6: Upgrade to upcoming  7.6.10 or above\nFortiManager Cloud 7.4: Not Applicable\nFortiManager Cloud 7.2: Not Applicable",
+     "category": "vendor_fix",
+     "product_ids": [
+      "FortiManager Cloud"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-292",
+     "summary": "A Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition') vulnerability [CWE-362] in FortiAnalyzer, FortiAnalyzer Cloud, FortiManager, FortiManager Cloud may allow an unauthenticated remote attacker to corrupt Apache worker memory, causing denial of service via concurrent crafted HTTP requests."
+    }
+   ]
+  }
+ ]
+}

@@ -12,6 +12,9 @@ Vendors fill the product tree very differently, all three seen in real feeds:
   one leaf per affected build, components tied in through relationships.
 * BSI (WID): ``product_version_range`` "<2.4" next to ``product_version`` "2.4"
   with a CPE.
+* Fortinet: vendor "Fortinet PSIRT", a ``product`` category the standard does not
+  have, ranges written "FortiWeb/>=8.0.2|<=8.0.5" or "FortiAnalyzer/ 7.4 all
+  versions" and versions "FortiWeb 8.0.6". ``_named_value`` reads those.
 
 Matching is deliberately exact (fail closed, like the inventory matcher): the
 vendor and product must name the inventory item (spelling and a trailing
@@ -51,6 +54,15 @@ _CVE = re.compile(r"^CVE-\d{4}-\d{4,}$", re.IGNORECASE)
 # so a year in a product name ("Server 2019") never turns into a version filter.
 _LINE_SUFFIX = re.compile(r"[\s_-]+(?:v(\d+(?:\.\d+)*)|(\d+\.\d+(?:\.\d+)*))$", re.IGNORECASE)
 _TRAILING_WORDS = ("software", "firmware")
+# Words a publisher puts after the company name ("Fortinet PSIRT", "Siemens ProductCERT").
+_VENDOR_SUFFIXES = frozenset({
+    "psirt", "productcert", "cert", "product", "security", "team", "response", "incident", "center", "centre",
+    "inc", "incorporated", "corp", "corporation", "co", "kg", "gmbh", "ag", "se", "ltd", "llc", "plc", "&",
+})
+_NAMED = re.compile(r"^(?!vers:)([^/<>=|]*[A-Za-z][^/<>=|]*?)\s*/\s*(\S.*)$", re.IGNORECASE)
+_ALL_VERSIONS = re.compile(r"^(?:(\d+(?:\.\d+)*)\s+)?all\s+versions?$", re.IGNORECASE)
+_CONSTRAINTS = re.compile(r"^(?:[<>]=?|=|!=)\s*\S")
+_VERSIONISH = re.compile(r"^(?:v?\d|[<>]=?\s*v?\d|=|!=|all\s+versions?$)", re.IGNORECASE)
 
 
 def compact(value: Any) -> str:
@@ -99,6 +111,56 @@ def cpe_parts(cpe: str | None) -> tuple[str, str, str] | None:
         return None
     version = "" if version in ("*", "-") else version.replace("\\", "")
     return vendor.replace("\\", ""), product.replace("\\", ""), version
+
+
+def _next_line(line: str) -> str:
+    parts = line.split(".")
+    parts[-1] = str(int(parts[-1]) + 1)
+    return ".".join(parts)
+
+
+def _range_spec(spec: str) -> str:
+    """A range as a vers where the vendor wrote one without the scheme; anything else unchanged."""
+    spec = spec.strip()
+    if spec.lower().startswith("vers:"):
+        return spec
+    every = _ALL_VERSIONS.match(spec)
+    if every:
+        line = every.group(1)
+        return f"vers:generic/>={line}|<{_next_line(line)}" if line else "vers:generic/*"
+    # Only the "|" form needs it; "<2.4" and BSI's ">= 1.0, < 2.0" stay plain range strings.
+    if _CONSTRAINTS.match(spec) and "|" in spec and "," not in spec:
+        return "vers:generic/" + "|".join(part.strip() for part in spec.split("|") if part.strip())
+    return spec
+
+
+def _named_value(value: str, product: str) -> tuple[str, str]:
+    """Split "FortiWeb/7.2.12" and "FortiWeb 8.0.6" into product name and the rest.
+
+    Returns ``("", value)`` when the value does not start with a name.
+    """
+    match = _NAMED.match(value or "")
+    if match:
+        name, rest = match.group(1).strip(), match.group(2).strip()
+        fits = not product or compact(name).startswith(compact(product)) or compact(product).startswith(compact(name))
+        if fits and _VERSIONISH.match(rest):
+            return name, rest
+        return "", value
+    if product and value.lower().startswith(product.lower() + " "):
+        rest = value[len(product):].strip()
+        if _VERSIONISH.match(rest):
+            return product, rest
+    return "", value
+
+
+def vendor_keys(vendor: str) -> set[str]:
+    """"Fortinet PSIRT" also answers to "Fortinet", "Endress+Hauser AG" to "Endress+Hauser"."""
+    keys = {compact(vendor)}
+    words = re.split(r"[\s,]+", (vendor or "").strip())
+    while len(words) > 1 and re.sub(r"[^a-z&]", "", words[-1].lower()) in _VENDOR_SUFFIXES:
+        words.pop()
+        keys.add(compact(" ".join(words)))
+    return {k for k in keys if k}
 
 
 def _satisfies(version: str, op: str, bound: str) -> bool:
@@ -207,12 +269,16 @@ def flatten_products(product_tree: Any) -> dict[str, CsafProduct]:
                 b_vendor = value
             elif category == "product_family":
                 b_family = value
-            elif category == "product_name":
+            elif category in ("product_name", "product"):
                 b_name = value
-            elif category in ("product_version", "service_pack", "patch_level"):
-                b_version, b_range = value, ""
-            elif category == "product_version_range":
-                b_range, b_version = value, ""
+            elif category in ("product_version", "service_pack", "patch_level", "product_version_range"):
+                named, rest = _named_value(value, b_name or b_family)
+                if named:
+                    b_name = named
+                if category == "product_version_range" or _ALL_VERSIONS.match(rest):
+                    b_range, b_version = _range_spec(rest), ""
+                else:
+                    b_version, b_range = rest, ""
             leaf = branch.get("product")
             if isinstance(leaf, dict) and leaf.get("product_id"):
                 cpe, purl = _helper(leaf)
@@ -313,10 +379,10 @@ def product_name_keys(vendor: str, product: str) -> set[str]:
     names = {base}
     stripped = _LINE_SUFFIX.sub("", product or "")
     names.add(compact(stripped))
-    vendor_key = compact(vendor)
-    for name in list(names):
-        if vendor_key and name.startswith(vendor_key) and len(name) > len(vendor_key) + 1:
-            names.add(name[len(vendor_key):])
+    for vendor_key in vendor_keys(vendor):
+        for name in list(names):
+            if name.startswith(vendor_key) and len(name) > len(vendor_key) + 1:
+                names.add(name[len(vendor_key):])
     for name in list(names):
         for word in _TRAILING_WORDS:
             if name.endswith(word) and len(name) > len(word) + 1:
@@ -326,9 +392,9 @@ def product_name_keys(vendor: str, product: str) -> set[str]:
 
 def entry_keys(vendor: str, product: str, cpe: str) -> list[str]:
     keys: set[str] = set()
-    vendor_key = compact(vendor)
-    if vendor_key:
-        keys.update(f"{vendor_key}|{name}" for name in product_name_keys(vendor, product))
+    names = product_name_keys(vendor, product)
+    for vendor_key in vendor_keys(vendor):
+        keys.update(f"{vendor_key}|{name}" for name in names)
     parts = cpe_parts(cpe)
     if parts and compact(parts[0]) and compact(parts[1]):
         keys.add(f"{compact(parts[0])}|{compact(parts[1])}")

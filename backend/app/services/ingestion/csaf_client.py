@@ -9,6 +9,8 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -20,7 +22,7 @@ from dateutil import parser as date_parser
 from app.core.config import settings
 from app.services.http.public_host import is_public_url
 from app.services.http.ssl import get_http_verify
-from app.services.ingestion.cert_feed_client import safe_url
+from app.services.ingestion.cert_feed_client import _refuse_dtd, safe_url
 from app.utils.strings import has_control_chars
 
 MAX_URL_CHARS = 500
@@ -38,7 +40,7 @@ class CsafError(Exception):
 
 @dataclass(frozen=True)
 class Distribution:
-    kind: str  # "rolie" | "directory"
+    kind: str  # "rolie" | "directory" | "rss"
     url: str
     tlp: str | None = None
 
@@ -120,6 +122,62 @@ def parse_rolie_feed(data: Any, base: str, tlp: str | None) -> list[Listed]:
     return listed
 
 
+_REVISED = re.compile(r"revised\s+on\s+(\d{4}-\d{2}-\d{2})", re.IGNORECASE)
+
+
+def _local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1].lower()
+
+
+def _namespace(tag: str) -> str:
+    return tag[1:].split("}", 1)[0].lower() if tag.startswith("{") else ""
+
+
+def _rss_date(value: str | None) -> datetime | None:
+    if not value or not value.strip():
+        return None
+    try:
+        parsed = date_parser.parse(value.strip())
+    except (ValueError, OverflowError):
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def parse_csaf_rss(body: bytes, base: str) -> list[Listed]:
+    """An RSS or Atom feed whose items link a CSAF document in a ``csaf`` namespace (Fortinet's PSIRT feed).
+
+    The item's date is its newest one: Fortinet keeps ``pubDate`` and writes
+    "Revised on <date>" into the description when it changes an advisory.
+    """
+    try:
+        _refuse_dtd(body)
+        root = ET.fromstring(body)
+    except (ValueError, ET.ParseError) as exc:
+        raise CsafError("invalid", "This is not a feed.") from exc
+    listed: list[Listed] = []
+    for element in root.iter():
+        if _local(element.tag) not in ("item", "entry"):
+            continue
+        href: str | None = None
+        dates: list[datetime] = []
+        for child in element:
+            name, text = _local(child.tag), (child.text or "").strip()
+            if name == "link" and "csaf" in _namespace(child.tag):
+                href = text or child.get("href")
+            elif name in ("pubdate", "updated", "published", "date"):
+                parsed = _rss_date(text)
+                if parsed:
+                    dates.append(parsed)
+            elif name in ("description", "summary", "content"):
+                dates.extend(d for d in (_rss_date(m) for m in _REVISED.findall(text)) if d)
+        url = safe_url(urljoin(base, href)) if href else None
+        if url and dates:
+            listed.append(Listed(url, max(dates)))
+    if not listed:
+        raise CsafError("invalid", "The feed links no CSAF documents.")
+    return listed
+
+
 def parse_changes_csv(text: str, directory: str) -> list[Listed]:
     listed: list[Listed] = []
     for row in csv.reader(io.StringIO(text)):
@@ -184,7 +242,14 @@ class CsafClient:
         """What a source address points at: provider metadata, one ROLIE feed or a directory."""
         if url.endswith("/") or url.endswith("changes.csv"):
             return [Distribution("directory", url.rsplit("changes.csv", 1)[0])]
-        data = await self.get_json(url, max_bytes=settings.csaf_max_feed_mb * 1024 * 1024)
+        body = await self.get(url, max_bytes=settings.csaf_max_feed_mb * 1024 * 1024)
+        if body.lstrip()[:1] == b"<":
+            parse_csaf_rss(body, url)
+            return [Distribution("rss", url)]
+        try:
+            data = json.loads(body)
+        except ValueError as exc:
+            raise CsafError("invalid", "The answer is not JSON.") from exc
         if isinstance(data, dict) and "distributions" in data:
             found = parse_provider_metadata(data)
             if not found:
@@ -192,12 +257,15 @@ class CsafClient:
             return found
         if isinstance(data, dict) and "feed" in data:
             return [Distribution("rolie", url)]
-        raise CsafError("invalid", "Not a provider-metadata.json, ROLIE feed or directory.")
+        raise CsafError("invalid", "Not a provider-metadata.json, ROLIE feed, directory or feed with CSAF links.")
 
     async def list_documents(self, distribution: Distribution) -> list[Listed]:
         if distribution.kind == "directory":
             body = await self.get(urljoin(distribution.url, "changes.csv"), max_bytes=settings.csaf_max_feed_mb * 1024 * 1024)
             return parse_changes_csv(body.decode("utf-8", "replace"), distribution.url)
+        if distribution.kind == "rss":
+            body = await self.get(distribution.url, max_bytes=settings.csaf_max_feed_mb * 1024 * 1024)
+            return parse_csaf_rss(body, distribution.url)
         data = await self.get_json(distribution.url, max_bytes=settings.csaf_max_feed_mb * 1024 * 1024)
         return parse_rolie_feed(data, distribution.url, distribution.tlp)
 

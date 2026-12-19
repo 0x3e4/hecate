@@ -1,0 +1,204 @@
+{
+ "$schema": "https://docs.oasis-open.org/csaf/csaf/v2.1/schema/csaf.json",
+ "document": {
+  "title": "Path confusion vulnerability in GUI",
+  "category": "Fortinet PSIRT Advisories",
+  "csaf_version": "2.1",
+  "publisher": {
+   "category": "vendor",
+   "contact": {
+    "details": "https://fortiguard.fortinet.com/faq/psirt-contact"
+   },
+   "issuing_authority": "Fortinet PSIRT",
+   "name": "Fortinet PSIRT",
+   "namespace": "https://fortiguard.fortinet.com/psirt"
+  },
+  "tracking": {
+   "id": "FG-IR-26-280",
+   "current_release_date": "2026-12-18T00:00:00",
+   "initial_release_date": "2026-12-09T00:00:00",
+   "revision_history": [
+    {
+     "number": "1",
+     "date": "2026-12-09T00:00:00",
+     "summary": "Initial Publication"
+    }
+   ],
+   "status": "final",
+   "version": "0"
+  },
+  "distribution": {
+   "tlp": {
+    "label": "CLEAR"
+   }
+  },
+  "acknowledgments": [
+   {
+    "summary": "Internally discovered and reported by Gwendal Guegniaud of the Fortinet Product Security team with the use of the frontier AI model: Claude Mythos."
+   }
+  ]
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "category": "vendor",
+    "name": "Fortinet PSIRT",
+    "branches": [
+     {
+      "category": "product_name",
+      "name": "FortiWeb",
+      "product": {
+       "name": "FortiWeb",
+       "product_id": "FortiWeb"
+      }
+     },
+     {
+      "category": "product_family",
+      "name": "FortiWeb",
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": "FortiWeb/>=8.0.2|<=8.0.5",
+        "product": {
+         "product_id": "FortiWeb >=8.0.2|<=8.0.5",
+         "name": "FortiWeb"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiWeb/>=7.6.5|<=7.6.9",
+        "product": {
+         "product_id": "FortiWeb >=7.6.5|<=7.6.9",
+         "name": "FortiWeb"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "FortiWeb/>=7.4.10|<=7.4.13",
+        "product": {
+         "product_id": "FortiWeb >=7.4.10|<=7.4.13",
+         "name": "FortiWeb"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "FortiWeb/7.2.12",
+        "product": {
+         "product_id": "FortiWeb 7.2.12",
+         "name": "FortiWeb"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "FortiWeb 8.0.6",
+        "product": {
+         "name": "FortiWeb 8.0.6",
+         "product_id": "FortiWeb-8.0.6"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "FortiWeb 7.6.10",
+        "product": {
+         "name": "FortiWeb 7.6.10",
+         "product_id": "FortiWeb-7.6.10"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "FortiWeb 7.4.14",
+        "product": {
+         "name": "FortiWeb 7.4.14",
+         "product_id": "FortiWeb-7.4.14"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "FortiWeb 7.2.13",
+        "product": {
+         "name": "FortiWeb 7.2.13",
+         "product_id": "FortiWeb-7.2.13"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "vulnerabilities": [
+  {
+   "cve": "CVE-2026-142383",
+   "cwes": [
+    {
+     "id": "CWE-22",
+     "name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+     "version": "4.12"
+    }
+   ],
+   "title": "FortiWeb - CRITICAL - FG-IR-26-280",
+   "metrics": [
+    {
+     "content": {
+      "cvss_v3": {
+       "version": "3.1",
+       "baseScore": 9.8,
+       "baseSeverity": "CRITICAL",
+       "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C"
+      }
+     },
+     "products": [
+      "FortiWeb"
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "category": "summary",
+     "title": "Summary",
+     "text": "Path traversal in Fortiweb's GUI.\n\n"
+    },
+    {
+     "category": "general",
+     "title": "Additional info",
+     "text": "Workaround:\nDisable HTTP or HTTPS for internet facing interfaces. Fortinet recommends taking this action until an upgrade can be performed. If the HTTP/HTTPS Management interface is internally accessible only as per best practice, the risk is significantly reduced."
+    }
+   ],
+   "product_status": {
+    "known_affected": [
+     "FortiWeb >=8.0.2|<=8.0.5",
+     "FortiWeb >=7.6.5|<=7.6.9",
+     "FortiWeb >=7.4.10|<=7.4.13",
+     "FortiWeb 7.2.12"
+    ],
+    "known_not_affected": [
+     "FortiWeb-8.0.6",
+     "FortiWeb-7.6.10",
+     "FortiWeb-7.4.14",
+     "FortiWeb-7.2.13"
+    ]
+   },
+   "threats": [
+    {
+     "category": "impact",
+     "details": "Improper access control"
+    }
+   ],
+   "remediations": [
+    {
+     "details": "FortiWeb 8.0: Upgrade to 8.0.6 or above\nFortiWeb 7.6: Upgrade to 7.6.10 or above\nFortiWeb 7.4: Upgrade to 7.4.14 or above\nFortiWeb 7.2: Upgrade to 7.2.13 or above",
+     "category": "vendor_fix",
+     "product_ids": [
+      "FortiWeb"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-280",
+     "summary": "An Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal') [CWE-22] in the GUI may allow a remote unauthenticated attacker to bypass the authentication and execute any requests as an administrator.\n\nThis vulnerability is currently under active exploitation with the following indicators of compromise: \n\nIP:\n23.165.56.137\n45.148.124.127\n144.124.230.104\n116.202.171.167\n179.184.27.8"
+    }
+   ]
+  }
+ ]
+}

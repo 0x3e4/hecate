@@ -44,19 +44,68 @@ from app.services.ingestion.csaf_client import CsafClient, CsafError, Distributi
 
 log = structlog.get_logger()
 
-# Checked on 2026-12-19: every address answered 200 without a redirect.
+# Checked live on 2026-12-19: each one lists documents that Hecate parses into entries.
+# Not available as CSAF (BSI's WID covers most of them, in German): Citrix NetScaler,
+# Oracle, SAP, VMware/Broadcom, Juniper, Ivanti, F5, Check Point, SonicWall.
+# SUSE publishes CSAF, but only as "recommended" package updates without an
+# affected or fixed status, which says nothing about an inventory version.
 PRESETS: tuple[CsafPreset, ...] = (
-    CsafPreset(name="BSI (WID)", url="https://wid.cert-bund.de/.well-known/csaf/provider-metadata.json",
-               note="German CERT-Bund advisories for products of many vendors, in German."),
-    CsafPreset(name="Siemens ProductCERT", url="https://cert-portal.siemens.com/productcert/csaf/provider-metadata.json"),
-    CsafPreset(name="Cisco PSIRT", url="https://www.cisco.com/.well-known/csaf/provider-metadata.json"),
-    CsafPreset(name="Red Hat", url="https://security.access.redhat.com/data/csaf/v2/advisories/",
+    CsafPreset(id="bsi-wid", group="coordinator", name="BSI (WID)",
+               url="https://wid.cert-bund.de/.well-known/csaf/provider-metadata.json",
+               note="German CERT-Bund advisories for products of many vendors (Citrix NetScaler, Fortinet, Oracle, "
+                    "SAP, VMware and more), in German."),
+    CsafPreset(id="cisa", group="coordinator", name="CISA",
+               url="https://www.cisa.gov/sites/default/files/csaf/provider-metadata.json",
+               note="ICS advisories of the US Cybersecurity and Infrastructure Security Agency."),
+    CsafPreset(id="ncsc-nl", group="coordinator", name="NCSC-NL",
+               url="https://advisories.ncsc.nl/.well-known/csaf/provider-metadata.json",
+               note="Advisories of the Dutch National Cyber Security Centre for products of many vendors."),
+    CsafPreset(id="microsoft", group="software", name="Microsoft (MSRC)",
+               url="https://msrc.microsoft.com/csaf/advisories/",
+               note="One document per CVE with the fixed build per product. Advisories only; "
+                    "Microsoft's VEX directory is left out."),
+    CsafPreset(id="cisco", group="software", name="Cisco PSIRT",
+               url="https://www.cisco.com/.well-known/csaf/provider-metadata.json"),
+    CsafPreset(id="fortinet", group="software", name="Fortinet PSIRT",
+               url="https://filestore.fortinet.com/fortiguard/rss/ir.xml",
+               note="Read through Fortinet's PSIRT feed, which links a CSAF document per advisory; "
+                    "the feed holds the recent advisories."),
+    CsafPreset(id="palo-alto", group="software", name="Palo Alto Networks",
+               url="https://security.paloaltonetworks.com/.well-known/csaf/provider-metadata.json"),
+    CsafPreset(id="red-hat", group="software", name="Red Hat",
+               url="https://security.access.redhat.com/data/csaf/v2/advisories/",
                note="Advisories only; Red Hat's VEX directories list every CVE and are left out."),
-    CsafPreset(name="CISA", url="https://www.cisa.gov/sites/default/files/csaf/provider-metadata.json",
-               note="ICS advisories."),
-    CsafPreset(name="Schneider Electric", url="https://www.se.com/.well-known/csaf/provider-metadata.json"),
-    CsafPreset(name="ABB", url="https://psirt.abb.com/.well-known/csaf/provider-metadata.json"),
-    CsafPreset(name="SICK", url="https://www.sick.com/.well-known/csaf/provider-metadata.json"),
+    CsafPreset(id="trend-micro", group="software", name="Trend Micro",
+               url="https://www.trendmicro.com/.well-known/csaf/provider-metadata.json"),
+    CsafPreset(id="siemens", group="industrial", name="Siemens ProductCERT",
+               url="https://cert-portal.siemens.com/productcert/csaf/provider-metadata.json"),
+    CsafPreset(id="schneider", group="industrial", name="Schneider Electric",
+               url="https://www.se.com/.well-known/csaf/provider-metadata.json"),
+    CsafPreset(id="abb", group="industrial", name="ABB", url="https://psirt.abb.com/.well-known/csaf/provider-metadata.json"),
+    CsafPreset(id="sick", group="industrial", name="SICK", url="https://www.sick.com/.well-known/csaf/provider-metadata.json"),
+    CsafPreset(id="phoenix-contact", group="industrial", name="Phoenix Contact",
+               url="https://phoenixcontact.csaf-tp.certvde.com/.well-known/csaf/provider-metadata.json",
+               note="Published through CERT@VDE."),
+    CsafPreset(id="beckhoff", group="industrial", name="Beckhoff",
+               url="https://beckhoff.csaf-tp.certvde.com/.well-known/csaf/provider-metadata.json",
+               note="Published through CERT@VDE."),
+    CsafPreset(id="wago", group="industrial", name="WAGO",
+               url="https://wago.csaf-tp.certvde.com/.well-known/csaf/provider-metadata.json",
+               note="Published through CERT@VDE."),
+    CsafPreset(id="endress-hauser", group="industrial", name="Endress+Hauser",
+               url="https://endress-hauser.csaf-tp.certvde.com/.well-known/csaf/provider-metadata.json",
+               note="Published through CERT@VDE."),
+    CsafPreset(id="festo", group="industrial", name="Festo",
+               url="https://festo.csaf-tp.certvde.com/.well-known/csaf/provider-metadata.json",
+               note="Published through CERT@VDE."),
+    CsafPreset(id="weidmueller", group="industrial", name="Weidmüller",
+               url="https://weidmueller.csaf-tp.certvde.com/.well-known/csaf/provider-metadata.json",
+               note="Published through CERT@VDE."),
+    CsafPreset(id="pepperl-fuchs", group="industrial", name="Pepperl+Fuchs",
+               url="https://pepperl-fuchs.csaf-tp.certvde.com/.well-known/csaf/provider-metadata.json",
+               note="Published through CERT@VDE."),
+    CsafPreset(id="nozomi", group="industrial", name="Nozomi Networks",
+               url="https://csaf.data.security.nozominetworks.com/provider-metadata.json"),
 )
 
 _FETCH_CONCURRENCY = 4

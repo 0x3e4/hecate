@@ -8,28 +8,48 @@ NVD late or with a wildcard CPE, while Siemens' own advisory names every release
 
 CSAF sources are set up by an admin on **System → Data → Vendor advisories (CSAF)**.
 
-![System → Data: two CSAF sources, Cisco and Siemens, with documents read and the last run](../img/hecate-csaf-sources.png)
+![System → Data: the known providers grouped into CERTs, software and network, and industrial vendors, Microsoft picked, and the sources Cisco, Fortinet and Siemens below](../img/hecate-csaf-sources.png)
 
 ## Adding a source
 
-**Add source** opens the form. **Known provider** fills in name and address for providers whose
-files have been checked:
+**Add source** opens the form. **Known providers** fills in name and address with one click; each of
+them was checked on 2026-12-19 (documents listed, read and matched):
 
-| Provider | What it covers |
-| --- | --- |
-| BSI (WID) | CERT-Bund advisories (WID) for products of many vendors, in German |
-| Siemens ProductCERT | Siemens products (industrial, Mendix, SINEC, SIMATIC) |
-| Cisco PSIRT | Cisco software and hardware |
-| Red Hat | Red Hat advisories (RHSA); the VEX directory, which lists every CVE, is left out |
-| CISA | ICS advisories |
-| Schneider Electric, ABB, SICK | Their product advisories |
+| Group | Provider | What it covers |
+| --- | --- | --- |
+| CERTs and coordinators | BSI (WID) | CERT-Bund advisories for products of many vendors, in German, including Citrix NetScaler, Fortinet, Oracle, SAP and VMware |
+| | CISA | ICS advisories |
+| | NCSC-NL | Advisories of the Dutch National Cyber Security Centre for products of many vendors |
+| Software and network | Microsoft (MSRC) | One document per CVE with the fixed build per product (Windows, Office, Exchange, …); the VEX directory is left out |
+| | Cisco PSIRT | Cisco software and hardware |
+| | Fortinet PSIRT | FortiOS, FortiWeb, FortiManager and the rest, read through Fortinet's PSIRT feed (see below) |
+| | Palo Alto Networks | PAN-OS, Prisma, Cortex |
+| | Red Hat | Red Hat advisories (RHSA); the VEX directory, which lists every CVE, is left out |
+| | Trend Micro | Trend Micro products |
+| Industrial (OT) | Siemens ProductCERT | Siemens products (SIMATIC, SINEC, SCALANCE, Mendix) |
+| | Schneider Electric, ABB, SICK | Their product advisories |
+| | Phoenix Contact, Beckhoff, WAGO, Endress+Hauser, Festo, Weidmüller, Pepperl+Fuchs | Their product advisories, published through CERT@VDE |
+| | Nozomi Networks | Nozomi's OT security products |
+
+**Fortinet** runs no standard CSAF provider, but every item of its PSIRT RSS feed
+(`https://filestore.fortinet.com/fortiguard/rss/ir.xml`) links the advisory's CSAF document, so
+Hecate reads the feed. It holds the recent advisories (about 50), not the whole history. Fortinet also
+writes its product tree its own way (vendor *Fortinet PSIRT*, ranges such as
+`FortiWeb/>=8.0.2|<=8.0.5`, *7.4 all versions*); Hecate reads those as the ranges they mean.
+
+**Not available as CSAF** (checked on 2026-12-19): Citrix NetScaler, Oracle, SAP, VMware/Broadcom,
+Juniper, Ivanti, F5, Check Point and SonicWall publish no CSAF files Hecate can reach. BSI (WID)
+covers most of them in German; their RSS feeds can be added as [advisory feeds](cert.md) for news.
+SUSE publishes CSAF, but only as package updates without an affected or fixed status, which says
+nothing about an inventory version.
 
 Any other CSAF provider works the same way. The address can be
 
 - its `provider-metadata.json`,
 - a domain alone (`www.cisco.com`), which means `https://<domain>/.well-known/csaf/provider-metadata.json`,
-- a ROLIE feed, or
-- a directory with a `changes.csv` (end the address with `/`).
+- a ROLIE feed,
+- a directory with a `changes.csv` (end the address with `/`), or
+- an RSS or Atom feed whose items link a CSAF document (as Fortinet's does).
 
 The BSI aggregator (`https://wid.cert-bund.de/.well-known/csaf-aggregator/aggregator.json`) lists
 more providers and their addresses.

@@ -33,9 +33,13 @@ export interface CsafSourceList {
   initialDays: number;
 }
 
+export type CsafPresetGroup = "coordinator" | "software" | "industrial";
+
 export interface CsafPreset {
+  id: string;
   name: string;
   url: string;
+  group: CsafPresetGroup;
   note: string | null;
 }
 

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from app.schemas._utc import UtcDatetime
@@ -62,8 +64,10 @@ class CsafSourceListResponse(BaseModel):
 
 
 class CsafPreset(BaseModel):
+    id: str
     name: str
     url: str
+    group: Literal["coordinator", "software", "industrial"]
     note: str | None = None
 
 

@@ -5,6 +5,8 @@ Fixtures are real TLP:WHITE answers of 2026-12-19, trimmed: Siemens SSA-579716
 (version tree and relationships, one vulnerability kept), BSI WID-SEC-W-2026-5424
 (``<2.4`` next to a CPE), Siemens' provider metadata and the first three
 entries of its ROLIE feed, the first three lines of Cisco's changes.csv.
+Fortinet FG-IR-26-280 and FG-IR-26-292 (whole, small) and the first three items
+of Fortinet's PSIRT RSS feed, which links a CSAF document per advisory.
 """
 from __future__ import annotations
 
@@ -26,6 +28,7 @@ from app.services.csaf_documents import (
     line_of,
     parse_document,
     tlp_allowed,
+    vendor_keys,
     vers_contains,
 )
 from app.services.ingestion.csaf_client import (
@@ -34,6 +37,7 @@ from app.services.ingestion.csaf_client import (
     Listed,
     check_url,
     parse_changes_csv,
+    parse_csaf_rss,
     parse_provider_metadata,
     parse_rolie_feed,
 )
@@ -163,6 +167,48 @@ def test_bsi_cpe_and_fixed_version() -> None:
     assert not affected_cves(entries, {**item, "vendor_slug": "ansible"})
 
 
+def test_fortinet_ranges_versions_and_vendor() -> None:
+    doc = parse_document(_json("csaf_fortinet_web.json"))
+    assert doc.tracking_id == "FG-IR-26-280" and doc.tlp == "CLEAR"
+    assert {e["product"] for e in doc.entries} == {"FortiWeb"}
+    assert doc.entries[0]["range"] == "vers:generic/>=8.0.2|<=8.0.5"
+    assert [e["version"] for e in doc.entries if e["status"] == "not_affected"][0] == "8.0.6"  # "FortiWeb 8.0.6"
+    entries = _entries("csaf_fortinet_web.json")
+    item = {"vendor_slug": "fortinet", "product_slug": "fortiweb"}
+    assert list(affected_cves(entries, {**item, "version": "8.0.3"})) == ["CVE-2026-142383"]
+    assert list(affected_cves(entries, {**item, "version": "7.2.12"})) == ["CVE-2026-142383"]
+    assert not affected_cves(entries, {**item, "version": "8.0.6"})
+    assert not affected_cves(entries, {**item, "version": "7.2.13"})
+
+
+def test_fortinet_product_category_and_all_versions() -> None:
+    entries = _entries("csaf_fortinet_analyzer.json")
+    assert {"FortiAnalyzer", "FortiAnalyzer Cloud", "FortiManager", "FortiManager Cloud"} == {e["product"] for e in entries}
+    item = {"vendor_slug": "fortinet", "product_slug": "fortianalyzer"}
+    assert list(affected_cves(entries, {**item, "version": "7.6.4"})) == ["CVE-2026-149134"]
+    assert not affected_cves(entries, {**item, "version": "7.4.2"})  # "7.4 all versions" not affected
+    assert not affected_cves(entries, {**item, "version": "7.8.0"})
+    cloud = {"vendor_slug": "fortinet", "product_slug": "fortianalyzer-cloud", "version": "8.0.1"}
+    assert list(affected_cves(entries, cloud)) == ["CVE-2026-149134"]
+
+
+def test_named_values_need_a_version_after_the_name() -> None:
+    tree = {"branches": [{"category": "vendor", "name": "Siemens", "branches": [
+        {"category": "product_name", "name": "SCALANCE X", "branches": [
+            {"category": "product_version", "name": "PN/DP V2.9", "product": {"product_id": "p1", "name": "x"}},
+        ]},
+    ]}]}
+    product = flatten_products(tree)["p1"]
+    assert (product.product, product.version) == ("SCALANCE X", "PN/DP V2.9")
+
+
+def test_vendor_keys_drop_team_and_company_words() -> None:
+    assert vendor_keys("Fortinet PSIRT") == {"fortinetpsirt", "fortinet"}
+    assert "phoenixcontact" in vendor_keys("Phoenix Contact GmbH & Co. KG")
+    assert "redhat" in vendor_keys("Red Hat Product Security")
+    assert vendor_keys("Cisco") == {"cisco"}
+
+
 def test_fixed_statement_in_the_same_document_wins() -> None:
     base = {"cve": "CVE-2026-1", "doc_id": "d", "vendor": "Acme", "product": "Widget", "line": "", "range": "",
             "keys": ["acme|widget"]}
@@ -188,6 +234,30 @@ def test_provider_metadata_and_rolie_feed() -> None:
     listed = parse_rolie_feed(_json("csaf_rolie_siemens.json"), dists[0].url, "WHITE")
     assert listed[0].url == "https://cert-portal.siemens.com/productcert/csaf/ssa-579716.json"
     assert listed[0].updated == datetime(2026, 12, 17, tzinfo=UTC) and len(listed) == 3
+
+
+def test_rss_with_csaf_links() -> None:
+    base = "https://filestore.fortinet.com/fortiguard/rss/ir.xml"
+    listed = parse_csaf_rss((FIXTURES / "csaf_fortinet_rss.xml").read_bytes(), base)
+    assert len(listed) == 3
+    assert listed[0].url.startswith("https://filestore.fortinet.com/fortiguard/psirt/csaf_") and listed[0].url.endswith("fg-ir-26-280.json")
+    # pubDate is 2026-12-09; "Revised on 2026-12-18" in the description is newer and counts.
+    assert listed[0].updated.date().isoformat() == "2026-12-18"
+
+
+def test_rss_without_csaf_links_or_with_a_dtd_is_refused() -> None:
+    plain = b"<rss><channel><item><title>x</title><link>https://a.example/x</link></item></channel></rss>"
+    with pytest.raises(CsafError):
+        parse_csaf_rss(plain, "https://a.example/feed.xml")
+    dtd = b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "b">]><rss/>'
+    with pytest.raises(CsafError):
+        parse_csaf_rss(dtd, "https://a.example/feed.xml")
+
+
+def test_presets_are_unique_and_https() -> None:
+    ids = [p.id for p in cs.PRESETS]
+    assert len(ids) == len(set(ids)) and all(p.url.startswith("https://") for p in cs.PRESETS)
+    assert {p.group for p in cs.PRESETS} == {"coordinator", "software", "industrial"}
 
 
 def test_changes_csv_stays_in_its_directory() -> None:
