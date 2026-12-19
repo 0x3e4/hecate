@@ -12,7 +12,9 @@ from app.services.remediation_rules import (
     DEFAULT_SLA_DAYS,
     Observation,
     clean_policy,
+    deadline_for,
     due_at,
+    group_matches,
     item_key,
     plan_sync,
     state_of,
@@ -22,6 +24,7 @@ from app.services.weekly_digest import DigestData, is_due, last_slot, render
 from tests.fake_mongo import FakeCollection
 
 NOW = datetime(2026, 12, 19, 12, 0, tzinfo=UTC)
+POLICY = clean_policy(None)
 
 
 def _obs(key: str = "k", **kw: Any) -> Observation:
@@ -51,7 +54,9 @@ def test_tier(severity: str | None, kev: bool, internet: bool, tier: str) -> Non
 
 
 def test_policy_and_kev_clock() -> None:
-    assert clean_policy({"kev": 3, "high": 0, "low": "x", "medium": True}) == {**DEFAULT_SLA_DAYS, "kev": 3}
+    # The flat 2.8.0 shape still reads.
+    assert clean_policy({"kev": 3, "high": 0, "low": "x", "medium": True})["days"] == {**DEFAULT_SLA_DAYS, "kev": 3}
+    assert POLICY == {"days": DEFAULT_SLA_DAYS, "internet_step_up": True, "rules": []}
     first = NOW - timedelta(days=60)
     listed = NOW - timedelta(days=2)
     # A finding that becomes KEV later counts from the listing, not from first seen.
@@ -62,31 +67,87 @@ def test_policy_and_kev_clock() -> None:
 
 def test_plan_sync_new_unchanged_resolved_reopened() -> None:
     first = NOW - timedelta(days=40)
-    writes, resolve = plan_sync({}, [_obs("a"), _obs("a")], {"a": first}, DEFAULT_SLA_DAYS, NOW)
+    writes, resolve = plan_sync({}, [_obs("a"), _obs("a")], {"a": first}, POLICY, NOW)
     assert len(writes) == 1 and resolve == []
     doc = writes[0]
     assert doc["first_seen_at"] == first and doc["due_at"] == first + timedelta(days=30)
     assert state_of(doc, NOW) == "overdue"
 
     stored = {"a": {k: v for k, v in doc.items() if k != "last_change_at"}}
-    writes, resolve = plan_sync(stored, [_obs("a")], {}, DEFAULT_SLA_DAYS, NOW + timedelta(hours=1))
+    writes, resolve = plan_sync(stored, [_obs("a")], {}, POLICY, NOW + timedelta(hours=1))
     assert writes == [] and resolve == []
 
     # Gone from the data → resolved.
-    writes, resolve = plan_sync(stored, [], {}, DEFAULT_SLA_DAYS, NOW)
+    writes, resolve = plan_sync(stored, [], {}, POLICY, NOW)
     assert resolve == ["a"]
 
     # Comes back after being fixed → a new occurrence with a fresh clock.
     stored["a"]["status"] = "resolved"
     later = NOW + timedelta(days=5)
-    writes, _ = plan_sync(stored, [_obs("a")], {"a": first}, DEFAULT_SLA_DAYS, later)
+    writes, _ = plan_sync(stored, [_obs("a")], {"a": first}, POLICY, later)
     assert writes[0]["first_seen_at"] == later and writes[0]["status"] == "open"
 
     # A KEV listing moves the tier and the deadline, but keeps first seen.
     stored["a"]["status"] = "open"
-    writes, _ = plan_sync(stored, [_obs("a", kev=True, kev_date=NOW)], {}, DEFAULT_SLA_DAYS, later)
+    writes, _ = plan_sync(stored, [_obs("a", kev=True, kev_date=NOW)], {}, POLICY, later)
     assert writes[0]["tier"] == "kev" and writes[0]["first_seen_at"] == first
     assert writes[0]["due_at"] == NOW + timedelta(days=7)
+
+
+@pytest.mark.parametrize(
+    ("pattern", "group", "expected"),
+    [
+        ("prod", "prod", True),
+        ("prod", "prod/dmz/web", True),  # a parent group covers what is below it
+        ("prod/dmz", "prod/dmz/web", True),
+        ("prod/dmz", "prod/intern", False),
+        ("PROD", "prod", True),
+        ("kunde-*", "kunde-a/web", True),
+        ("*/dmz", "prod/dmz", True),
+        ("dmz", "prod/dmz", False),  # only from the top
+        ("prod", "production", False),
+        ("prod", "", False),
+    ],
+)
+def test_group_matches(pattern: str, group: str, expected: bool) -> None:
+    assert group_matches(pattern, group) is expected
+
+
+def test_rules_first_match_partial_days_and_step_up() -> None:
+    policy = clean_policy({
+        "days": DEFAULT_SLA_DAYS,
+        "rules": [
+            {"id": "dmz", "name": "DMZ", "groups": ["prod/dmz"], "days": {"critical": 3, "high": 7}},
+            {"id": "prod", "name": "Prod", "environments": ["Prod"], "days": {"high": 14}},
+            {"id": "dev", "name": "Dev", "groups": ["dev"], "exposure": "internal", "days": {"high": 90}},
+            {"id": "empty", "name": "No condition", "days": {"high": 1}},  # dropped: would match everything
+        ],
+    })
+    assert [r["id"] for r in policy["rules"]] == ["dmz", "prod", "dev"]
+
+    tier, days, rule = deadline_for(_obs(groups=("prod/dmz/web",), environment="prod"), policy)
+    assert (tier, days["high"], days["medium"], rule["id"]) == ("high", 7, 90, "dmz")  # first match wins
+    tier, days, rule = deadline_for(_obs(groups=("prod/intern",), environment="prod"), policy)
+    assert (days["high"], rule["id"]) == (14, "prod")
+    # Exposure must hold too: an unknown exposure is not "internal".
+    assert deadline_for(_obs(groups=("dev",)), policy)[2] is None
+    assert deadline_for(_obs(groups=("dev",), exposure="internal"), policy)[2]["id"] == "dev"
+
+    obs = _obs(internet=True, exposure="internet")
+    assert deadline_for(obs, policy)[0] == "critical"
+    assert deadline_for(obs, {**policy, "internet_step_up": False})[0] == "high"
+
+
+def test_plan_sync_names_the_rule_and_follows_policy_changes() -> None:
+    first = NOW - timedelta(days=10)
+    obs = _obs("a", groups=("prod",))
+    writes, _ = plan_sync({}, [obs], {"a": first}, POLICY, NOW)
+    assert writes[0]["rule_name"] is None and writes[0]["due_at"] == first + timedelta(days=30)
+    stored = {"a": {k: v for k, v in writes[0].items() if k != "last_change_at"}}
+    strict = clean_policy({"days": DEFAULT_SLA_DAYS, "rules": [{"id": "p", "name": "Prod", "groups": ["prod"], "days": {"high": 5}}]})
+    writes, _ = plan_sync(stored, [obs], {}, strict, NOW)
+    assert writes[0]["rule_name"] == "Prod" and writes[0]["due_at"] == first + timedelta(days=5)
+    assert state_of(writes[0], NOW) == "overdue"
 
 
 def test_item_key_is_stable_and_case_blind() -> None:
@@ -111,8 +172,8 @@ async def test_sync_writes_and_lists(monkeypatch: pytest.MonkeyPatch) -> None:
     async def history(self: Any, _db: Any, _new: list[Observation]) -> dict[str, datetime]:
         return {}
 
-    async def policy() -> dict[str, int]:
-        return dict(DEFAULT_SLA_DAYS)
+    async def policy() -> dict[str, Any]:
+        return clean_policy(None)
 
     monkeypatch.setattr(rs, "get_database", fake_db)
     monkeypatch.setattr(rs, "get_policy", policy)
@@ -175,3 +236,55 @@ def test_render_names_the_overdue_and_says_when_quiet() -> None:
     assert "CVE-2026-1 [KEV] (CRITICAL) lodash 4.17.20 on api" in body
     assert "db-01" in body and "GitHub: Actions delayed (resolved, major)" in body
     assert variables["overdue_count"] == "12" and len(variables["overdue_list"]) == 10
+
+
+def test_policy_schema_refuses_a_rule_without_condition() -> None:
+    from pydantic import ValidationError
+
+    from app.schemas.remediation import RemediationPolicy
+
+    days = dict(DEFAULT_SLA_DAYS)
+    ok = RemediationPolicy.model_validate({"days": days, "internetStepUp": False,
+                                           "rules": [{"name": "DMZ", "groups": ["prod/dmz"], "days": {"critical": 3}}]})
+    assert ok.internet_step_up is False and ok.rules[0].days.high is None
+    with pytest.raises(ValidationError):
+        RemediationPolicy.model_validate({"days": days, "rules": [{"name": "Everything", "groups": [" "]}]})
+    with pytest.raises(ValidationError):
+        RemediationPolicy.model_validate({"days": days, "rules": [{"name": "Bad", "exposure": "dmz"}]})
+
+
+async def test_policy_route_saves_audits_and_resyncs(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.api.v1 import remediation as route
+    from app.schemas.remediation import RemediationPolicy
+
+    stored: dict[str, Any] = {}
+    events: list[tuple[str, dict[str, Any]]] = []
+    synced: list[bool] = []
+
+    async def get_policy() -> dict[str, Any]:
+        return clean_policy(stored.get("value"))
+
+    async def set_policy(value: dict[str, Any]) -> dict[str, Any]:
+        stored["value"] = clean_policy(value)
+        return stored["value"]
+
+    class Audit:
+        async def record_event(self, job: str, *, metadata: dict[str, Any]) -> None:
+            events.append((job, metadata))
+
+    class Service:
+        async def sync(self) -> dict[str, Any]:
+            synced.append(True)
+            return {}
+
+    monkeypatch.setattr(route, "get_policy", get_policy)
+    monkeypatch.setattr(route, "set_policy", set_policy)
+    monkeypatch.setattr(route, "get_remediation_service", lambda: Service())
+    payload = RemediationPolicy.model_validate({
+        "days": DEFAULT_SLA_DAYS, "internetStepUp": False,
+        "rules": [{"name": "DMZ", "groups": ["prod/dmz"], "days": {"critical": 3}}],
+    })
+    result = await route.update_policy(payload, Audit())  # type: ignore[arg-type]
+    assert result.internet_step_up is False and result.rules[0].days.critical == 3 and result.rules[0].id
+    assert events[0][0] == "remediation_policy_updated" and events[0][1]["after"]["rules"][0]["name"] == "DMZ"
+    assert synced == [True]

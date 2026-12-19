@@ -57,6 +57,7 @@ const COLUMNS: [string, (item: RemediationItem) => string | number | boolean | n
   ["version", (i) => i.version],
   ["fix_version", (i) => i.fixVersion],
   ["detail", (i) => i.detail],
+  ["rule", (i) => i.ruleName],
   ["title", (i) => i.title],
 ];
 

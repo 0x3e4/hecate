@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.schemas._utc import UtcDatetime
 
@@ -28,6 +28,7 @@ class RemediationItemResponse(BaseModel):
     title: str | None = None
     fix_version: str | None = Field(default=None, alias="fixVersion", serialization_alias="fixVersion")
     detail: str | None = None
+    rule_name: str | None = Field(default=None, alias="ruleName", serialization_alias="ruleName")
     tier: RemediationTier
     state: RemediationState
     first_seen_at: UtcDatetime = Field(alias="firstSeenAt", serialization_alias="firstSeenAt")
@@ -55,7 +56,7 @@ class RemediationListResponse(BaseModel):
     model_config = {"populate_by_name": True}
 
 
-class RemediationPolicy(BaseModel):
+class RemediationDays(BaseModel):
     """Days to fix per tier. KEV counts from the listing when that came later."""
 
     kev: int = Field(ge=1, le=3650)
@@ -63,6 +64,45 @@ class RemediationPolicy(BaseModel):
     high: int = Field(ge=1, le=3650)
     medium: int = Field(ge=1, le=3650)
     low: int = Field(ge=1, le=3650)
+
+
+class RemediationRuleDays(BaseModel):
+    """A rule's own days; a tier left out keeps the default."""
+
+    kev: int | None = Field(default=None, ge=1, le=3650)
+    critical: int | None = Field(default=None, ge=1, le=3650)
+    high: int | None = Field(default=None, ge=1, le=3650)
+    medium: int | None = Field(default=None, ge=1, le=3650)
+    low: int | None = Field(default=None, ge=1, le=3650)
+
+
+class RemediationRule(BaseModel):
+    """Deadlines for a group of targets and systems. Every condition given must hold."""
+
+    id: str | None = Field(default=None, max_length=40)
+    name: str = Field(min_length=1, max_length=80)
+    groups: list[str] = Field(default_factory=list, max_length=20,
+                              description="Group patterns: `prod` also covers `prod/dmz`; `*` and `?` are wildcards.")
+    environments: list[str] = Field(default_factory=list, max_length=10)
+    exposure: Literal["internet", "internal"] | None = None
+    days: RemediationRuleDays = Field(default_factory=RemediationRuleDays)
+
+    @model_validator(mode="after")
+    def _needs_a_condition(self) -> "RemediationRule":
+        if not any(g.strip() for g in self.groups) and not any(e.strip() for e in self.environments) and not self.exposure:
+            raise ValueError("A rule needs a group, an environment or an exposure.")
+        if not self.name.strip():
+            raise ValueError("A rule needs a name.")
+        return self
+
+
+class RemediationPolicy(BaseModel):
+    days: RemediationDays
+    internet_step_up: bool = Field(default=True, alias="internetStepUp", serialization_alias="internetStepUp")
+    rules: list[RemediationRule] = Field(default_factory=list, max_length=20,
+                                         description="Checked in order; the first rule that fits decides.")
+
+    model_config = {"populate_by_name": True}
 
 
 class RemediationRefreshResponse(BaseModel):

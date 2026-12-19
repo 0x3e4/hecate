@@ -43,6 +43,15 @@ def _aware(value: Any) -> datetime | None:
     return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
+def _groups(*values: Any) -> tuple[str, ...]:
+    out: list[str] = []
+    for value in values:
+        text = str(value or "").strip().strip("/")
+        if text and text not in out:
+            out.append(text)
+    return tuple(out)
+
+
 def _parse_date(value: Any) -> datetime | None:
     if isinstance(value, datetime):
         return _aware(value)
@@ -55,7 +64,7 @@ def _parse_date(value: Any) -> datetime | None:
     return None
 
 
-async def get_policy() -> dict[str, int]:
+async def get_policy() -> dict[str, Any]:
     try:
         from app.repositories.app_settings_repository import AppSettingsRepository
 
@@ -66,10 +75,10 @@ async def get_policy() -> dict[str, int]:
         return clean_policy(None)
 
 
-async def set_policy(days: dict[str, int]) -> dict[str, int]:
+async def set_policy(value: dict[str, Any]) -> dict[str, Any]:
     from app.repositories.app_settings_repository import AppSettingsRepository
 
-    policy = clean_policy(days)
+    policy = clean_policy(value)
     await (await AppSettingsRepository.create()).set_value(POLICY_KEY, policy)
     return policy
 
@@ -107,7 +116,7 @@ class RemediationService:
                 async for doc in collection.find({}, {"status": 1, "first_seen_at": 1, "severity": 1, "cvss": 1,
                                                        "epss": 1, "kev": 1, "internet": 1, "title": 1,
                                                        "fix_version": 1, "where_name": 1, "group": 1, "detail": 1,
-                                                       "tier": 1, "due_at": 1})
+                                                       "tier": 1, "due_at": 1, "rule_id": 1, "rule_name": 1})
             }
             new_keys = [o.key for o in observed if o.key not in stored]
             first_seen.update(await self._history_first_seen(database, [o for o in scan_obs if o.key in set(new_keys)]))
@@ -184,11 +193,18 @@ class RemediationService:
                 {"_id": {"$in": target_ids}}, {"name": 1, "exposure": 1, "group": 1}
             )
         }
+        systems = {
+            doc["target_id"]: doc async for doc in database[settings.mongo_inventory_systems_collection].find(
+                {"target_id": {"$in": target_ids}}, {"target_id": 1, "groups": 1, "environment": 1, "exposure": 1}
+            )
+        } if target_ids else {}
         signals = await self._signals(database, {str(r["vulnerability_id"]).upper() for r in rows})
         observed: list[Observation] = []
         for row in rows:
             vuln_id = str(row["vulnerability_id"]).upper()
             target = targets.get(row.get("target_id"), {})
+            system = systems.get(row.get("target_id"), {})
+            exposure = target.get("exposure") or system.get("exposure")
             sig = signals.get(vuln_id, {})
             malicious = vuln_id.startswith("MAL-")
             severity = SCORE_SEVERITY.get(int(row.get("severity_score") or 0)) or sig.get("severity")
@@ -207,10 +223,13 @@ class RemediationService:
                 # A malicious package that is installed is worse than a KEV listing.
                 kev=malicious or bool(sig.get("kev_date")),
                 kev_date=sig.get("kev_date"),
-                internet=target.get("exposure") == "internet",
+                internet=exposure == "internet",
                 title=row.get("title") or sig.get("title"),
                 fix_version=row.get("fix_version"),
                 group=target.get("group"),
+                groups=_groups(target.get("group"), *(system.get("groups") or [])),
+                environment=system.get("environment") or None,
+                exposure=exposure if exposure in ("internet", "internal") else None,
             ))
         return observed, {}
 
@@ -257,11 +276,11 @@ class RemediationService:
         if not items:
             return [], {}
         system_ids = sorted({sid for item in items for sid in item.get("system_ids") or []})
-        internet_systems = {
-            doc["_id"] async for doc in database[settings.mongo_inventory_systems_collection].find(
-                {"_id": {"$in": system_ids}, "exposure": "internet", "retired_at": None}, {"_id": 1}
+        systems = {
+            doc["_id"]: doc async for doc in database[settings.mongo_inventory_systems_collection].find(
+                {"_id": {"$in": system_ids}, "retired_at": None}, {"groups": 1, "environment": 1, "exposure": 1}
             )
-        } if system_ids else set()
+        } if system_ids else {}
         observed: list[Observation] = []
         first: dict[str, datetime] = {}
         per_item: list[tuple[dict[str, Any], list[Any]]] = []
@@ -272,7 +291,12 @@ class RemediationService:
                 log.warning("remediation.inventory_item_failed", item=str(item.get("_id")), exc_info=True)
         signals = await self._signals(database, {v.vuln_id.upper() for _, vulns in per_item for v in vulns})
         for item, vulns in per_item:
-            internet = bool(internet_systems.intersection(item.get("system_ids") or []))
+            linked = [systems[sid] for sid in item.get("system_ids") or [] if sid in systems]
+            exposures = {doc.get("exposure") for doc in linked}
+            internet = "internet" in exposures
+            exposure = "internet" if internet else "internal" if "internal" in exposures else None
+            groups = _groups(*(g for doc in linked for g in doc.get("groups") or []))
+            environment = item.get("environment") or next((d.get("environment") for d in linked if d.get("environment")), None)
             created = _aware(item.get("created_at"))
             for vuln in vulns:
                 vuln_id = vuln.vuln_id.upper()
@@ -300,8 +324,11 @@ class RemediationService:
                     internet=internet,
                     title=vuln.title or sig.get("title"),
                     fix_version=fix,
-                    group=item.get("environment"),
+                    group=groups[0] if groups else item.get("environment"),
                     detail=detail,
+                    groups=groups,
+                    environment=environment,
+                    exposure=exposure,
                 ))
                 # The match began when both the item and the record existed.
                 candidates = [d for d in (created, _aware(vuln.published)) if d]

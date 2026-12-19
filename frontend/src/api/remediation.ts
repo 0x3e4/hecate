@@ -22,6 +22,7 @@ export interface RemediationItem {
   title: string | null;
   fixVersion: string | null;
   detail: string | null;
+  ruleName: string | null;
   tier: RemediationTier;
   state: RemediationState;
   firstSeenAt: string;
@@ -43,7 +44,24 @@ export interface RemediationList {
   lastSyncAt: string | null;
 }
 
-export type RemediationPolicy = Record<RemediationTier, number>;
+export type RemediationDays = Record<RemediationTier, number>;
+
+export interface RemediationRule {
+  id: string | null;
+  name: string;
+  /** Group patterns: "prod" also covers "prod/dmz"; * and ? are wildcards. */
+  groups: string[];
+  environments: string[];
+  exposure: "internet" | "internal" | null;
+  /** A tier left out keeps the default days. */
+  days: Partial<Record<RemediationTier, number | null>>;
+}
+
+export interface RemediationPolicy {
+  days: RemediationDays;
+  internetStepUp: boolean;
+  rules: RemediationRule[];
+}
 
 export interface RemediationQuery {
   state?: RemediationFilterState;

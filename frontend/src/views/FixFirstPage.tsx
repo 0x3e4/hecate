@@ -245,6 +245,9 @@ export const FixFirstPage = () => {
                         ? t(`seen ${formatDateOnly(item.firstSeenAt)}`, `gesehen ${formatDateOnly(item.firstSeenAt)}`)
                         : formatDateOnly(item.dueAt)}
                     </span>
+                    {item.ruleName && item.state !== "resolved" && (
+                      <span className="fix-first-sub fix-first-rule">{t(`Rule: ${item.ruleName}`, `Regel: ${item.ruleName}`)}</span>
+                    )}
                   </td>
                   <td className="fix-first-vuln">
                     <Link to={`/vulnerability/${encodeURIComponent(item.vulnId)}`} className="mono">{item.vulnId}</Link>

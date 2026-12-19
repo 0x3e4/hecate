@@ -9,7 +9,7 @@ const NOW = Date.parse("2026-12-19T12:00:00Z");
 const item = (over: Partial<RemediationItem> = {}): RemediationItem => ({
   id: "a", source: "scan", whereId: "https://github.com/acme/api", whereName: "api", group: null,
   vulnId: "CVE-2026-1", package: "lodash", version: "4.17.20", severity: "high", cvss: 7.5, epss: null,
-  kev: false, kevDate: null, internet: false, title: "=cmd", fixVersion: "4.17.21", detail: null,
+  kev: false, kevDate: null, internet: false, title: "=cmd", fixVersion: "4.17.21", detail: null, ruleName: null,
   tier: "high", state: "open", firstSeenAt: "2026-12-01T00:00:00Z", dueAt: "2026-12-31T00:00:00Z", resolvedAt: null,
   ...over,
 });

@@ -38,12 +38,40 @@ Every item has an urgency, and the urgency sets the deadline, counted from when 
 | **Low** | Low or unknown severity | 180 days |
 
 - An item on an **internet-facing** target or system (its *Exposure* on the target or inventory
-  system page) moves one step up: a high finding there gets 15 days.
+  system page) moves one step up: a high finding there gets 15 days. Admins can switch this off.
 - A finding that is listed as exploited later counts from the listing date: an old finding that
   appears in KEV today has seven days from today, not a deadline that passed long ago.
 
-Admins change the days on **System → Policies → Fix-first deadlines**. New deadlines apply to every
-open item at once; the change lands in the audit log.
+## Deadlines
+
+Admins set the days on **System → Policies → Fix-first deadlines**: the default days per urgency,
+whether internet-facing items move one step up, and **rules for groups**. New deadlines apply to
+every open item at once; the change lands in the audit log with the old and new values.
+
+![System → Policies: the default days, the internet switch, and two rules, "Customer DMZ" and "Production"](../img/hecate-fix-first-rules.png)
+
+### Rules for groups
+
+A rule gives a group of targets and systems its own days, for example three days for critical
+findings in a customer DMZ, or more time for a test environment. A rule has a name, one or more
+conditions and the days it changes:
+
+**Groups**
+:   Group patterns, separated by commas. A scan target's *App* group and the groups of the inventory
+    systems an item is linked to count. A group covers what is below it: `prod` also matches
+    `prod/dmz/web`. `*` and `?` are wildcards (`customer-*`, `*/dmz`).
+
+**Environments**
+:   The environment of the inventory item (prod, staging, dev) or of the linked system, compared
+    without case.
+
+**Exposure**
+:   *Internet-facing* or *Internal*, as set on the target or system. An item whose exposure nobody
+    set matches neither.
+
+Every condition the rule sets must hold. The rules are checked from the top, and the **first rule
+that fits** decides; move a narrower rule above a wider one. A day field left empty keeps the default
+for that urgency. Each item on the Fix first page names the rule that set its deadline.
 
 ## Working with the list
 
@@ -51,7 +79,7 @@ The four figures at the top filter the list: **Overdue**, **Due in 7 days**, **O
 not fixed) and **Fixed in 30 days**. Below them: a search over CVE, package and target, the urgency,
 and whether the item came from scans or the inventory. The filters are kept in this browser.
 
-Each row shows the deadline (or how long it is overdue), the vulnerability, where it was found with
+Each row shows the deadline (or how long it is overdue, and the rule that set it), the vulnerability, where it was found with
 the package version (and the CSAF advisory for an inventory match), the severity, an *Exploited* and
 *Internet-facing* mark, and the fix the scanner or the advisory names.
 
@@ -67,7 +95,7 @@ figures to a channel.
 | Method | Path | |
 | --- | --- | --- |
 | `GET` | `/api/v1/remediation?state=open\|overdue\|due_soon\|resolved&tier=&source=scan\|inventory&search=&limit=&offset=` | The list and its figures |
-| `GET` | `/api/v1/remediation/policy` | Days per urgency |
+| `GET` | `/api/v1/remediation/policy` | Default days, `internetStepUp` and `rules` |
 | `PUT` | `/api/v1/remediation/policy` | Change them (admin) |
 | `POST` | `/api/v1/remediation/refresh` | Rebuild now (editor) |
 

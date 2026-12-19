@@ -13,7 +13,7 @@ from app.schemas.remediation import (
     RemediationRefreshResponse,
     RemediationStats,
 )
-from app.services.audit_service import AuditService
+from app.services.audit_service import AuditService, get_audit_service
 from app.services.remediation_service import get_policy, get_remediation_service, set_policy
 
 router = APIRouter()
@@ -38,6 +38,7 @@ def _item(doc: dict[str, Any]) -> RemediationItemResponse:
         title=doc.get("title"),
         fixVersion=doc.get("fix_version"),
         detail=doc.get("detail"),
+        ruleName=doc.get("rule_name"),
         tier=doc.get("tier") or "low",
         state=doc.get("state") or "open",
         firstSeenAt=doc["first_seen_at"],
@@ -67,16 +68,30 @@ async def list_remediation(
     )
 
 
+def _policy_response(policy: dict[str, Any]) -> RemediationPolicy:
+    return RemediationPolicy(
+        days=policy["days"],
+        internetStepUp=policy["internet_step_up"],
+        rules=[{**rule, "days": {k: v for k, v in rule["days"].items()}} for rule in policy["rules"]],
+    )
+
+
 @router.get("/policy", response_model=RemediationPolicy)
 async def read_policy() -> RemediationPolicy:
-    return RemediationPolicy(**await get_policy())
+    return _policy_response(await get_policy())
 
 
 @router.put("/policy", response_model=RemediationPolicy, dependencies=[Depends(require_admin_write)])
-async def update_policy(payload: RemediationPolicy) -> RemediationPolicy:
+async def update_policy(
+    payload: RemediationPolicy, audit_service: AuditService = Depends(get_audit_service)
+) -> RemediationPolicy:
     before = await get_policy()
-    policy = await set_policy(payload.model_dump())
-    await AuditService().record_event(
+    policy = await set_policy({
+        "days": payload.days.model_dump(),
+        "internet_step_up": payload.internet_step_up,
+        "rules": [{**rule.model_dump(), "days": rule.days.model_dump(exclude_none=True)} for rule in payload.rules],
+    })
+    await audit_service.record_event(
         "remediation_policy_updated",
         metadata={"label": "Fix-first deadlines changed", "before": before, "after": policy},
     )
@@ -85,7 +100,7 @@ async def update_policy(payload: RemediationPolicy) -> RemediationPolicy:
         await get_remediation_service().sync()
     except Exception:  # noqa: BLE001 - the scheduler retries
         pass
-    return RemediationPolicy(**policy)
+    return _policy_response(policy)
 
 
 @router.post("/refresh", response_model=RemediationRefreshResponse, dependencies=[Depends(require_editor_write)])

@@ -130,9 +130,31 @@
 /* Signed in below admin: say once that changes will be refused */
 .system-role-notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs); margin: 0 0 var(--space-md); padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule-strong); border-radius: var(--radius-control); color: var(--color-ink-2); font-size: var(--text-sm); }
 
-/* Fix-first deadlines on Policies. */
-.remediation-policy { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-sm) var(--space-md); align-items: end; }
-.remediation-policy-field { display: flex; flex-direction: column; gap: var(--space-2xs); font-size: var(--text-sm); font-weight: 600; }
+/* Fix-first deadlines on Policies: default days, the internet switch, rules for groups. */
+.remediation-policy { display: flex; flex-direction: column; gap: var(--space-md); container-type: inline-size; }
+.remediation-policy-group { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; padding: 0; border: 0; min-width: 0; }
+.remediation-policy-group > legend { margin-bottom: var(--space-2xs); padding: 0; font-size: var(--text-sm); font-weight: 600; }
+.remediation-policy-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-sm) var(--space-md); }
+.remediation-policy-field { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; font-size: var(--text-sm); font-weight: 600; }
+.remediation-policy-field .system-input { flex: none; width: 100%; max-width: none; font-weight: 400; }
 .remediation-policy-input { display: flex; align-items: center; gap: var(--space-2xs); color: var(--color-muted); font-weight: 400; }
-.remediation-policy-input .system-input { width: 6rem; min-width: 0; }
-.remediation-policy-actions { grid-column: 1 / -1; }
+.remediation-policy-input .system-input { width: 6rem; }
+.remediation-policy-switch { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); cursor: pointer; }
+.remediation-policy-switch input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.remediation-policy-hint { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+.remediation-rule { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); }
+.remediation-rule[aria-invalid="true"] { border-color: var(--color-rule-strong); }
+.remediation-rule-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-sm); align-items: end; }
+.remediation-rule-order { align-self: center; min-width: 1.5rem; color: var(--color-muted); font-family: var(--font-mono); font-size: var(--text-sm); text-align: right; }
+.remediation-rule-name .system-input { max-width: 28rem; }
+.remediation-rule-actions { display: flex; gap: var(--space-2xs); }
+.remediation-rule-conditions { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm) var(--space-md); }
+.remediation-rule-problem { margin: 0; color: var(--color-ink-2); font-size: var(--text-sm); }
+.remediation-policy-add { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.remediation-policy-actions { display: flex; }
+@container (max-width: 40rem) {
+  .remediation-rule-conditions { grid-template-columns: minmax(0, 1fr); }
+  .remediation-rule-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .remediation-rule-order { display: none; }
+  .remediation-policy-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
