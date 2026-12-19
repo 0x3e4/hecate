@@ -66,7 +66,7 @@ choose a **Type**, set the **Apprise Tag** (which must match a channel tag you c
 listed in a table showing its type, a one-line summary of its parameters, the tag, an *Active* / *Disabled*
 status you can click to toggle, when it last fired, and **Edit** / **Delete** actions.
 
-There are nine rule types. The first — *System Event* — reacts to things Hecate does; the rest watch the
+There are eleven rule types. The first — *System Event* — reacts to things Hecate does; the rest watch the
 vulnerability index, your scans or your inventory's systems.
 
 | Rule type | Fires when… |
@@ -80,6 +80,8 @@ vulnerability index, your scans or your inventory's systems.
 | **Inventory** | A newly published CVE touches an entry in your [environment inventory](../guide/inventory.md), optionally scoped to specific items. |
 | **SCA Malware Alert** | The [continuous MAL-\* watcher](../sca/malware.md) retroactively flags a package in a previously completed scan as malicious. |
 | **Inventory system** | A [system](../guide/inventory.md#systems) stops reporting, a report brings new findings, or a system list retires systems. |
+| **Followed service** | A [followed service](../guide/services.md) has an incident, maintenance or security notice, or a CERT names it. |
+| **Weekly digest** | Once a week, at the weekday and hour you pick: a summary of what to fix (see below). |
 
 ### System-event rules
 
@@ -164,6 +166,27 @@ Through the API the rule is `ruleType: "service"` with `eventTypes` (at least on
 `serviceCriticalOnly`, `serviceMinImpact` (`minor`, `major`, `critical`), `serviceNotifyOn`
 (`start_end`, `start`, `every`) and `scanSeverityThreshold` for security notices. A service's first
 read only records what is already there, so following a service never floods a channel.
+
+### Weekly digest
+
+A *Weekly digest* rule sends one message a week instead of one per event. Pick the weekday and the
+hour (in the server's time zone, the container's `TZ`). The message covers the seven days before:
+
+- how many items are open on [Fix first](../guide/fix-first.md), how many are overdue (the ten most
+  overdue by name) and how many were fixed that week;
+- vulnerabilities newly listed as exploited that hit your scans or inventory, and what is new in
+  your stack;
+- how many [CSAF](../guide/csaf.md) documents were read;
+- inventory systems that stopped reporting that week;
+- incidents at the [services you follow](../guide/services.md).
+
+A new rule waits for its first weekday. If the backend was down at that hour for more than a day, that
+week is skipped rather than sent late. **Send now** on the rule's row sends the message for the last
+seven days at once without moving the weekly slot. The event key for a template is `weekly_digest`;
+the lists are `overdue_list`, `kev_list`, `new_list` (`{id}`, `{severity}`, `{kev}`, `{package}`,
+`{where}`, `{due}`), `silent_list` (`{name}`) and `incident_list` (`{service}`, `{title}`,
+`{impact}`, `{status}`). Through the API the rule is `ruleType: "digest"` with `digestWeekday`
+(0 = Monday) and `digestHour`; `POST /api/v1/notifications/rules/{id}/send-digest` is **Send now**.
 
 ### The anti-storm bootstrap
 

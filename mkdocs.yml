@@ -69,7 +69,9 @@ nav:
       - Dashboard: guide/dashboard.md
       - Vulnerabilities: guide/vulnerabilities.md
       - Search & Query Builder: guide/search.md
+      - Fix First: guide/fix-first.md
       - Advisories: guide/cert.md
+      - Vendor Advisories (CSAF): guide/csaf.md
       - Environment Inventory: guide/inventory.md
       - Followed Services: guide/services.md
       - AI Analysis & Attack Paths: guide/ai-analysis.md

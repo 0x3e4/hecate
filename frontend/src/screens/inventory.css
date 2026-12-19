@@ -100,6 +100,7 @@
 .inventory-cve-id { flex: 0 0 11rem; }
 .inventory-cve-severity { flex: 0 0 4.5rem; }
 .inventory-cve-title { flex: 1 1 12rem; min-width: 0; color: var(--color-muted); overflow-wrap: anywhere; }
+.inventory-cve-csaf { flex: 1 1 100%; min-width: 0; color: var(--color-ink-2); font-size: var(--text-xs); overflow-wrap: anywhere; }
 .inventory-cve-more { margin-top: var(--space-2xs); color: var(--color-muted); font-size: var(--text-xs); }
 .inventory-kev { color: var(--color-ink); font-weight: 600; }
 

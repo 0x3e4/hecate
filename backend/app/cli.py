@@ -35,8 +35,8 @@ def build_parser() -> argparse.ArgumentParser:
         "command",
         nargs="?",
         default="ingest",
-        choices=["ingest", "sync-euvd", "sync-cpe", "sync-nvd", "sync-kev", "sync-cwe", "sync-capec", "sync-circl", "sync-cert", "sync-nuclei", "sync-vulncheck-kev", "sync-ghsa", "sync-osv", "enrich-mal", "purge-malware", "reindex-opensearch", "compact-history", "scrub-audit-credentials"],
-        help="Command to execute (ingest, sync-euvd, sync-cpe, sync-nvd, sync-kev, sync-cwe, sync-capec, sync-circl, sync-cert, sync-nuclei, sync-vulncheck-kev, sync-ghsa, sync-osv, enrich-mal, purge-malware, reindex-opensearch, compact-history, scrub-audit-credentials).",
+        choices=["ingest", "sync-euvd", "sync-cpe", "sync-nvd", "sync-kev", "sync-cwe", "sync-capec", "sync-circl", "sync-cert", "sync-nuclei", "sync-csaf", "sync-vulncheck-kev", "sync-ghsa", "sync-osv", "enrich-mal", "purge-malware", "reindex-opensearch", "compact-history", "scrub-audit-credentials"],
+        help="Command to execute (ingest, sync-euvd, sync-cpe, sync-nvd, sync-kev, sync-cwe, sync-capec, sync-circl, sync-cert, sync-nuclei, sync-csaf, sync-vulncheck-kev, sync-ghsa, sync-osv, enrich-mal, purge-malware, reindex-opensearch, compact-history, scrub-audit-credentials).",
     )
     parser.add_argument(
         "--since",
@@ -147,6 +147,11 @@ def main() -> None:
             parser.error("sync-nuclei takes no options: every run reads the whole template index.")
         result = asyncio.run(run_nuclei_templates_sync_once())
         print(f"Nuclei templates sync finished: {result}")
+    elif args.command == "sync-csaf":
+        if args.since or args.initial or args.limit is not None:
+            parser.error("sync-csaf takes no options: each source continues where its last read stopped.")
+        result = asyncio.run(run_csaf_sync_once())
+        print(f"CSAF sync finished: {result}")
     elif args.command == "sync-vulncheck-kev":
         if args.since or args.initial or args.limit is not None:
             parser.error("sync-vulncheck-kev takes no options: every run reads the whole catalogue.")
@@ -259,6 +264,13 @@ async def run_nuclei_templates_sync_once() -> dict[str, object]:
         return await pipeline.sync()
     finally:
         await pipeline.close()
+
+
+async def run_csaf_sync_once() -> dict[str, object]:
+    """Read every enabled CSAF source once from CLI."""
+    from app.services.csaf_service import get_csaf_service
+
+    return await get_csaf_service().sync_all()
 
 
 async def run_vulncheck_kev_sync_once() -> dict[str, object]:

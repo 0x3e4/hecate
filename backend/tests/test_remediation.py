@@ -1,0 +1,177 @@
+"""Fix first (tiers, deadlines, open/resolved bookkeeping) and the weekly digest."""
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from app.services import remediation_service as rs
+from app.services.remediation_rules import (
+    DEFAULT_SLA_DAYS,
+    Observation,
+    clean_policy,
+    due_at,
+    item_key,
+    plan_sync,
+    state_of,
+    tier_for,
+)
+from app.services.weekly_digest import DigestData, is_due, last_slot, render
+from tests.fake_mongo import FakeCollection
+
+NOW = datetime(2026, 12, 19, 12, 0, tzinfo=UTC)
+
+
+def _obs(key: str = "k", **kw: Any) -> Observation:
+    base: dict[str, Any] = dict(
+        key=key, source="scan", where_id="t", where_name="api", vuln_id="CVE-2026-1", package="lodash",
+        version="4.17.20", severity="high", cvss=7.5, epss=0.1, kev=False, kev_date=None, internet=False,
+        title="x", fix_version="4.17.21",
+    )
+    base.update(kw)
+    return Observation(**base)
+
+
+@pytest.mark.parametrize(
+    ("severity", "kev", "internet", "tier"),
+    [
+        ("critical", False, False, "critical"),
+        ("high", True, False, "kev"),
+        ("high", False, True, "critical"),
+        ("medium", False, True, "high"),
+        ("critical", False, True, "critical"),
+        (None, False, False, "low"),
+        ("negligible", False, True, "medium"),
+    ],
+)
+def test_tier(severity: str | None, kev: bool, internet: bool, tier: str) -> None:
+    assert tier_for(severity, kev=kev, internet=internet) == tier
+
+
+def test_policy_and_kev_clock() -> None:
+    assert clean_policy({"kev": 3, "high": 0, "low": "x", "medium": True}) == {**DEFAULT_SLA_DAYS, "kev": 3}
+    first = NOW - timedelta(days=60)
+    listed = NOW - timedelta(days=2)
+    # A finding that becomes KEV later counts from the listing, not from first seen.
+    assert due_at("kev", first, listed, DEFAULT_SLA_DAYS) == listed + timedelta(days=7)
+    assert due_at("kev", NOW, listed, DEFAULT_SLA_DAYS) == NOW + timedelta(days=7)
+    assert due_at("high", first, None, DEFAULT_SLA_DAYS) == first + timedelta(days=30)
+
+
+def test_plan_sync_new_unchanged_resolved_reopened() -> None:
+    first = NOW - timedelta(days=40)
+    writes, resolve = plan_sync({}, [_obs("a"), _obs("a")], {"a": first}, DEFAULT_SLA_DAYS, NOW)
+    assert len(writes) == 1 and resolve == []
+    doc = writes[0]
+    assert doc["first_seen_at"] == first and doc["due_at"] == first + timedelta(days=30)
+    assert state_of(doc, NOW) == "overdue"
+
+    stored = {"a": {k: v for k, v in doc.items() if k != "last_change_at"}}
+    writes, resolve = plan_sync(stored, [_obs("a")], {}, DEFAULT_SLA_DAYS, NOW + timedelta(hours=1))
+    assert writes == [] and resolve == []
+
+    # Gone from the data → resolved.
+    writes, resolve = plan_sync(stored, [], {}, DEFAULT_SLA_DAYS, NOW)
+    assert resolve == ["a"]
+
+    # Comes back after being fixed → a new occurrence with a fresh clock.
+    stored["a"]["status"] = "resolved"
+    later = NOW + timedelta(days=5)
+    writes, _ = plan_sync(stored, [_obs("a")], {"a": first}, DEFAULT_SLA_DAYS, later)
+    assert writes[0]["first_seen_at"] == later and writes[0]["status"] == "open"
+
+    # A KEV listing moves the tier and the deadline, but keeps first seen.
+    stored["a"]["status"] = "open"
+    writes, _ = plan_sync(stored, [_obs("a", kev=True, kev_date=NOW)], {}, DEFAULT_SLA_DAYS, later)
+    assert writes[0]["tier"] == "kev" and writes[0]["first_seen_at"] == first
+    assert writes[0]["due_at"] == NOW + timedelta(days=7)
+
+
+def test_item_key_is_stable_and_case_blind() -> None:
+    assert item_key("scan", "t", "cve-2026-1", "p", "1") == item_key("scan", "t", "CVE-2026-1", "p", "1")
+    assert item_key("scan", "t", "CVE-2026-1", "p", "1") != item_key("inventory", "t", "CVE-2026-1", "p", "1")
+
+
+async def test_sync_writes_and_lists(monkeypatch: pytest.MonkeyPatch) -> None:
+    collection = FakeCollection()
+    service = rs.RemediationService(collection)
+    observed = [_obs("a"), _obs("b", severity="low", vuln_id="CVE-2026-2", source="inventory", where_name="nginx")]
+
+    async def fake_db() -> dict[str, Any]:
+        return {}
+
+    async def scans(self: Any, _db: Any) -> tuple[list[Observation], dict[str, datetime]]:
+        return [o for o in observed if o.source == "scan"], {}
+
+    async def inventory(self: Any, _db: Any) -> tuple[list[Observation], dict[str, datetime]]:
+        return [o for o in observed if o.source == "inventory"], {"b": NOW - timedelta(days=200)}
+
+    async def history(self: Any, _db: Any, _new: list[Observation]) -> dict[str, datetime]:
+        return {}
+
+    async def policy() -> dict[str, int]:
+        return dict(DEFAULT_SLA_DAYS)
+
+    monkeypatch.setattr(rs, "get_database", fake_db)
+    monkeypatch.setattr(rs, "get_policy", policy)
+    monkeypatch.setattr(rs.RemediationService, "_scan_observations", scans)
+    monkeypatch.setattr(rs.RemediationService, "_inventory_observations", inventory)
+    monkeypatch.setattr(rs.RemediationService, "_history_first_seen", history)
+
+    result = await service.sync()
+    assert (result["open"], result["written"], result["resolved"]) == (2, 2, 0)
+    total, docs, stats = await service.list_items(state="overdue")
+    assert total == 1 and docs[0]["vuln_id"] == "CVE-2026-2" and docs[0]["state"] == "overdue"
+    assert stats["open"] == 2 and stats["overdue"] == 1
+
+    observed.pop()  # the inventory item no longer matches
+    result = await service.sync()
+    assert result["resolved"] == 1
+    total, docs, _ = await service.list_items(state="resolved")
+    assert total == 1 and docs[0]["state"] == "resolved"
+
+
+# ---------------------------------------------------------------------------
+# Weekly digest
+# ---------------------------------------------------------------------------
+
+VIENNA = ZoneInfo("Europe/Vienna")
+
+
+def test_last_slot_in_the_server_zone() -> None:
+    # Saturday 19 Dec 2026, 13:00 in Vienna. Monday 08:00 → 14 Dec.
+    assert last_slot(NOW, 0, 8, VIENNA) == datetime(2026, 12, 14, 7, 0, tzinfo=UTC)
+    # Saturday 09:00 has passed today.
+    assert last_slot(NOW, 5, 9, VIENNA) == datetime(2026, 12, 19, 8, 0, tzinfo=UTC)
+    # Saturday 14:00 has not: the one a week before.
+    assert last_slot(NOW, 5, 14, VIENNA) == datetime(2026, 12, 12, 13, 0, tzinfo=UTC)
+
+
+def test_is_due_once_per_slot_and_not_late() -> None:
+    rule = {"digest_weekday": 5, "digest_hour": 9, "created_at": NOW - timedelta(days=30), "last_evaluated_at": None}
+    slot = is_due(rule, NOW, VIENNA)
+    assert slot == datetime(2026, 12, 19, 8, 0, tzinfo=UTC)
+    assert is_due({**rule, "last_evaluated_at": NOW - timedelta(hours=1)}, NOW, VIENNA) is None
+    # A rule created after the slot waits for the next one.
+    assert is_due({**rule, "created_at": NOW - timedelta(minutes=10)}, NOW, VIENNA) is None
+    # Down for two days: that week is skipped, not sent late.
+    assert is_due(rule, NOW + timedelta(days=2), VIENNA) is None
+
+
+def test_render_names_the_overdue_and_says_when_quiet() -> None:
+    since = NOW - timedelta(days=7)
+    quiet = render(DigestData(since=since, until=NOW), lambda d: d.date().isoformat())
+    assert "Nothing new this week." in quiet[1]
+
+    item = {"vuln_id": "CVE-2026-1", "severity": "critical", "where_name": "api", "package": "lodash",
+            "version": "4.17.20", "due_at": NOW - timedelta(days=1), "kev": True}
+    data = DigestData(since=since, until=NOW, overdue_count=12, overdue_items=[item] * 10, new_count=1,
+                      new_items=[item], silent_systems=["db-01"], incidents=[{"service_name": "GitHub",
+                      "title": "Actions delayed", "impact": "major", "resolved": True}])
+    title, body, variables = render(data, lambda d: d.date().isoformat(), "Weekly")
+    assert "12 overdue" in title and "... and 2 more" in body
+    assert "CVE-2026-1 [KEV] (CRITICAL) lodash 4.17.20 on api" in body
+    assert "db-01" in body and "GitHub: Actions delayed (resolved, major)" in body
+    assert variables["overdue_count"] == "12" and len(variables["overdue_list"]) == 10

@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { LuLayoutDashboard, LuRadioTower,
-  LuShieldAlert, LuWrench, LuBrain, LuLogs, LuFileChartColumnIncreasing, LuHistory, LuSettings, LuChevronLeft, LuChevronRight, LuScanLine, LuX, LuBookOpen, LuBox, LuHeart, LuLogIn, LuUser, LuSlidersHorizontal, LuLockOpen, LuCloud } from "react-icons/lu";
+  LuShieldAlert, LuWrench, LuBrain, LuLogs, LuFileChartColumnIncreasing, LuHistory, LuSettings, LuChevronLeft, LuChevronRight, LuScanLine, LuX, LuBookOpen, LuBox, LuHeart, LuLogIn, LuUser, LuSlidersHorizontal, LuLockOpen, LuCloud, LuListChecks } from "react-icons/lu";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { version } from "../../package.json";
@@ -49,6 +49,7 @@ const buildNavSections = (
   {
     titleEn: "Security", titleDe: "Sicherheit",
     items: [
+      { to: "/fix-first", label: "Fix first", icon: LuListChecks },
       ...(scaEnabled ? [
         { to: "/scans", label: "SCA", icon: LuScanLine },
         { to: "/malware-feed", label: "Malware feed", icon: LuShieldAlert },
@@ -174,6 +175,7 @@ export const Sidebar = ({ collapsed, onToggleCollapse, mobileMenuOpen, onMobileM
     "/audit": "Audit-Log",
     "/inventory": "Inventar",
     "/services": "Dienste",
+    "/fix-first": "Zuerst beheben",
     "/scans": "SCA",
     "/malware-feed": "Malware-Feed",
     "/advisories": "Meldungen",

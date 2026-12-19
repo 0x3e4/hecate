@@ -27,7 +27,9 @@ import {
   createNotificationTemplate,
   updateNotificationTemplate,
   deleteNotificationTemplate,
+  sendDigestNow,
 } from "../api/notifications";
+import { digestRuleDescription, weekdayNames } from "../utils/digestRules";
 import { api } from "../api/client";
 import {
   fetchLicensePolicies,
@@ -47,6 +49,7 @@ import {
   triggerCapecSync,
   triggerCirclSync,
   triggerCertFeedsSync,
+  triggerCsafSync,
   triggerNucleiTemplatesSync,
   triggerVulnCheckKevSync,
   triggerGhsaSync,
@@ -57,8 +60,10 @@ import { fetchScanTargets } from "../api/scans";
 import { AdminGate } from "../components/AdminGate";
 import { LoadingRegion, SkeletonRows } from "../components/Skeleton";
 import { AdvisoryFeedsPanel } from "../components/AdvisoryFeedsPanel";
+import { CsafSourcesPanel } from "../components/CsafSourcesPanel";
 import { InventoryListSourcesPanel } from "../components/InventoryListSourcesPanel";
 import { VexRulesPanel } from "../components/VexRulesPanel";
+import { RemediationPolicyPanel } from "../components/RemediationPolicyPanel";
 import { ApiTokenPanel } from "../components/ApiTokenPanel";
 import { TargetAccessPanel } from "../components/TargetAccessPanel";
 import { useToastContext } from "../components/ToastProvider";
@@ -337,6 +342,9 @@ const SystemSettings = () => {
   const [formSystemIds, setFormSystemIds] = useState<string[]>([]);
   const [formSystemGroups, setFormSystemGroups] = useState<string[]>([]);
   const [formSystemExposure, setFormSystemExposure] = useState<"" | "internet" | "internal">("");
+  const [formDigestWeekday, setFormDigestWeekday] = useState(0);
+  const [formDigestHour, setFormDigestHour] = useState(8);
+  const [digestSendingId, setDigestSendingId] = useState<string | null>(null);
   const [scanTargets, setScanTargets] = useState<ScanTarget[]>([]);
   const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
   const [inventorySystems, setInventorySystems] = useState<InventorySystem[]>([]);
@@ -445,6 +453,8 @@ const SystemSettings = () => {
     setFormServiceCriticalOnly(false);
     setFormServiceMinImpact("");
     setFormServiceNotifyOn("start_end");
+    setFormDigestWeekday(0);
+    setFormDigestHour(8);
     setEditingRule(null);
   };
 
@@ -470,6 +480,8 @@ const SystemSettings = () => {
       setFormServiceCriticalOnly(Boolean(rule.serviceCriticalOnly));
       setFormServiceMinImpact(rule.serviceMinImpact || "");
       setFormServiceNotifyOn(rule.serviceNotifyOn || "start_end");
+      setFormDigestWeekday(rule.digestWeekday ?? 0);
+      setFormDigestHour(rule.digestHour ?? 8);
     } else {
       resetRuleForm();
     }
@@ -514,6 +526,8 @@ const SystemSettings = () => {
         serviceCriticalOnly: formType === "service" ? formServiceCriticalOnly : null,
         serviceMinImpact: formType === "service" && formServiceMinImpact ? formServiceMinImpact : null,
         serviceNotifyOn: formType === "service" ? formServiceNotifyOn : null,
+        digestWeekday: formType === "digest" ? formDigestWeekday : null,
+        digestHour: formType === "digest" ? formDigestHour : null,
       };
       if (editingRule) {
         await updateNotificationRule(editingRule.id, payload);
@@ -586,6 +600,7 @@ const SystemSettings = () => {
       case "sca_malware_alert": return t("SCA Malware Alert", "SCA-Malware-Alarm");
       case "system": return t("Inventory system", "Inventar-System");
       case "service": return t("Followed service", "Gefolgter Dienst");
+      case "digest": return t("Weekly digest", "Wochenübersicht");
     }
   };
 
@@ -621,6 +636,20 @@ const SystemSettings = () => {
       }
       case "system": return systemRuleDescription(rule, inventorySystems, t);
       case "service": return serviceRuleDescription(rule, followedServices, t);
+      case "digest": return digestRuleDescription(rule.digestWeekday ?? 0, rule.digestHour ?? 8, t);
+    }
+  };
+
+  const handleSendDigest = async (rule: NotificationRule) => {
+    setDigestSendingId(rule.id);
+    try {
+      const answer = await sendDigestNow(rule.id);
+      showToast(answer.message, answer.success ? "success" : "error");
+    } catch (error) {
+      console.error("Failed to send digest", error);
+      showToast(t("The digest could not be sent.", "Die Übersicht konnte nicht gesendet werden."), "error");
+    } finally {
+      setDigestSendingId(null);
     }
   };
 
@@ -638,6 +667,7 @@ const SystemSettings = () => {
     { value: "system_stale", label: "System: Stopped Reporting" },
     { value: "system_retired", label: "System: Retired by a List" },
     { value: "service_event", label: "Followed Service" },
+    { value: "weekly_digest", label: "Weekly Digest" },
   ];
 
   const TEMPLATE_PLACEHOLDERS: Record<NotificationEventKey, { scalars: string; loops?: { label: string; fields: string }[] }> = {
@@ -698,6 +728,16 @@ const SystemSettings = () => {
         { label: "systems_list", fields: "{name}, {kind}, {exposure}, {environment}, {owner}, {groups}, {last_report}" },
       ],
     },
+    weekly_digest: {
+      scalars: "{icon}, {rule_name}, {period}, {open_count}, {overdue_count}, {new_count}, {kev_count}, {resolved_count}, {csaf_documents}, {silent_count}, {incident_count}, {time}",
+      loops: [
+        { label: "overdue_list", fields: "{id}, {severity}, {kev}, {package}, {where}, {due}" },
+        { label: "kev_list", fields: "{id}, {severity}, {kev}, {package}, {where}, {due}" },
+        { label: "new_list", fields: "{id}, {severity}, {kev}, {package}, {where}, {due}" },
+        { label: "silent_list", fields: "{name}" },
+        { label: "incident_list", fields: "{service}, {title}, {impact}, {status}" },
+      ],
+    },
   };
 
   const DEFAULT_TEMPLATES: Record<NotificationEventKey, { title: string; body: string }> = {
@@ -744,6 +784,10 @@ const SystemSettings = () => {
     system_retired: {
       title: "{icon} Hecate — {count} {noun} retired by {source}",
       body: "The system list {source} no longer names:\n{#each systems_list}\n{name} (last report: {last_report})\n{/each}\nTime: {time}",
+    },
+    weekly_digest: {
+      title: "{icon} Hecate weekly digest — {overdue_count} overdue, {new_count} new",
+      body: "Week {period}\nOpen to fix: {open_count} · overdue: {overdue_count} · fixed this week: {resolved_count}\nOverdue:\n{#each overdue_list}\n{id} {kev} ({severity}) {package} on {where}, due {due}\n{/each}\nNew in your stack:\n{#each new_list}\n{id} ({severity}) {package} on {where}\n{/each}",
     },
   };
 
@@ -1245,7 +1289,7 @@ const SystemSettings = () => {
     event.target.value = "";
   };
 
-  const handleTriggerSync = async (syncType: "euvd" | "nvd" | "cpe" | "kev" | "cwe" | "capec" | "circl" | "cert" | "nuclei" | "vulncheck" | "ghsa" | "osv", initial: boolean) => {
+  const handleTriggerSync = async (syncType: "euvd" | "nvd" | "cpe" | "kev" | "cwe" | "capec" | "circl" | "cert" | "csaf" | "nuclei" | "vulncheck" | "ghsa" | "osv", initial: boolean) => {
     const syncId = `${syncType}_${initial ? "initial" : "normal"}`;
     setSyncTriggeringId(syncId);
     try {
@@ -1274,6 +1318,9 @@ const SystemSettings = () => {
           break;
         case "cert":
           response = await triggerCertFeedsSync();
+          break;
+        case "csaf":
+          response = await triggerCsafSync();
           break;
         case "nuclei":
           response = await triggerNucleiTemplatesSync();
@@ -1347,6 +1394,7 @@ const SystemSettings = () => {
       "capec_initial_sync",
       "circl_sync",
       "cert_feeds_sync",
+      "csaf_sync",
       "nuclei_templates_sync",
       "vulncheck_kev_sync",
       "ghsa_sync",
@@ -1671,6 +1719,7 @@ const SystemSettings = () => {
                 <option value="sca_malware_alert">{t("SCA Malware Alert", "SCA-Malware-Alarm")}</option>
                 <option value="system">{t("Inventory system", "Inventar-System")}</option>
                 <option value="service">{t("Followed service", "Gefolgter Dienst")}</option>
+                <option value="digest">{t("Weekly digest", "Wochenübersicht")}</option>
               </select>
             </Setting>
             <Setting
@@ -2026,6 +2075,40 @@ const SystemSettings = () => {
               </>
             )}
 
+            {formType === "digest" && (
+              <Setting
+                label={t("Sent on", "Gesendet am")}
+                help={t(
+                  "Once a week, in the server's time zone: what to fix, what is overdue, what was fixed.",
+                  "Einmal pro Woche, in der Zeitzone des Servers: was zu beheben ist, was überfällig ist, was behoben wurde.",
+                )}
+                htmlFor="system-rule-digest-day"
+              >
+                <span className="system-digest-when">
+                  <select
+                    id="system-rule-digest-day"
+                    className="system-input"
+                    value={formDigestWeekday}
+                    onChange={(e) => setFormDigestWeekday(Number(e.target.value))}
+                  >
+                    {weekdayNames(t).map((name, index) => (
+                      <option key={name} value={index}>{name}</option>
+                    ))}
+                  </select>
+                  <select
+                    className="system-input"
+                    aria-label={t("Hour", "Uhrzeit")}
+                    value={formDigestHour}
+                    onChange={(e) => setFormDigestHour(Number(e.target.value))}
+                  >
+                    {Array.from({ length: 24 }, (_, hour) => (
+                      <option key={hour} value={hour}>{`${String(hour).padStart(2, "0")}:00`}</option>
+                    ))}
+                  </select>
+                </span>
+              </Setting>
+            )}
+
             <Setting label={t("Enabled", "Aktiviert")} htmlFor="system-rule-enabled">
               <input
                 id="system-rule-enabled"
@@ -2088,6 +2171,17 @@ const SystemSettings = () => {
                     </td>
                     <td className="system-cell-action">
                       <div className="system-row-actions">
+                        {rule.ruleType === "digest" && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={() => void handleSendDigest(rule)}
+                            disabled={digestSendingId !== null}
+                            aria-busy={digestSendingId === rule.id || undefined}
+                          >
+                            <BusyLabel busy={digestSendingId === rule.id}>{t("Send now", "Jetzt senden")}</BusyLabel>
+                          </button>
+                        )}
                         <button type="button" className="btn btn-secondary" onClick={() => openRuleForm(rule)}>
                           {t("Edit", "Bearbeiten")}
                         </button>
@@ -2303,6 +2397,8 @@ const SystemSettings = () => {
                     ? "circl"
                     : sync.jobName.includes("cert")
                     ? "cert"
+                    : sync.jobName.includes("csaf")
+                    ? "csaf"
                     : sync.jobName.includes("nuclei")
                     ? "nuclei"
                     : sync.jobName.includes("ghsa")
@@ -2431,6 +2527,8 @@ const SystemSettings = () => {
       </Section>
 
       <AdvisoryFeedsPanel />
+
+      <CsafSourcesPanel />
 
       <InventoryListSourcesPanel />
 
@@ -2777,6 +2875,8 @@ const SystemSettings = () => {
         )}
       </Section>
       )}
+      {tab === "policies" && <RemediationPolicyPanel />}
+
       {tab === "policies" && <VexRulesPanel />}
     </div>
   );

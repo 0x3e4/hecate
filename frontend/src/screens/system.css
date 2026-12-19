@@ -30,6 +30,8 @@
 .system-form .system-setting { border-top: 0; padding-block: var(--space-xs); }
 .system-form-title { margin-bottom: var(--space-xs); }
 .system-form-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding-top: var(--space-xs); padding-left: calc(var(--system-label-width) + var(--space-lg)); }
+.system-digest-when { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.system-digest-when .system-input { flex: 0 1 12rem; min-width: 7rem; }
 .system-fill-row { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: var(--space-xs); }
 
 /* Tables */
@@ -127,3 +129,10 @@
 
 /* Signed in below admin: say once that changes will be refused */
 .system-role-notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs); margin: 0 0 var(--space-md); padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule-strong); border-radius: var(--radius-control); color: var(--color-ink-2); font-size: var(--text-sm); }
+
+/* Fix-first deadlines on Policies. */
+.remediation-policy { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-sm) var(--space-md); align-items: end; }
+.remediation-policy-field { display: flex; flex-direction: column; gap: var(--space-2xs); font-size: var(--text-sm); font-weight: 600; }
+.remediation-policy-input { display: flex; align-items: center; gap: var(--space-2xs); color: var(--color-muted); font-weight: 400; }
+.remediation-policy-input .system-input { width: 6rem; min-width: 0; }
+.remediation-policy-actions { grid-column: 1 / -1; }

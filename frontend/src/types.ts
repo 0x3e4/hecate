@@ -1,3 +1,4 @@
+import type { CsafAdvisoryRef } from "./api/csaf";
 export interface LatestBuildInfo {
   tag: string;
   shortSha: string;
@@ -766,6 +767,8 @@ export interface AffectedInventoryItem {
   environment: InventoryEnvironment;
   instanceCount: number;
   owner?: string | null;
+  /** "csaf" when only a vendor's CSAF advisory names this version. */
+  matchedBy?: "versions" | "csaf";
 }
 
 export interface AffectedVulnerabilityItem {
@@ -778,6 +781,8 @@ export interface AffectedVulnerabilityItem {
   published?: string | null;
   /** When Hecate last saw the record change. */
   lastChangeAt?: string | null;
+  /** Vendor CSAF advisories that name this item's version as affected. */
+  csaf?: CsafAdvisoryRef[];
 }
 
 export interface AffectedVulnerabilitiesResponse {
@@ -1416,7 +1421,7 @@ export interface NotificationTestResponse {
   message: string;
 }
 
-export type NotificationRuleType = "event" | "saved_search" | "vendor" | "product" | "dql" | "scan" | "inventory" | "sca_malware_alert" | "system" | "service";
+export type NotificationRuleType = "event" | "saved_search" | "vendor" | "product" | "dql" | "scan" | "inventory" | "sca_malware_alert" | "system" | "service" | "digest";
 
 /** What a `service` rule watches on the followed services (Services page). */
 export type ServiceRuleEvent = "service_incident" | "service_maintenance" | "service_security" | "service_mention";
@@ -1445,6 +1450,9 @@ export interface NotificationRule {
   serviceCriticalOnly?: boolean | null;
   serviceMinImpact?: "minor" | "major" | "critical" | null;
   serviceNotifyOn?: "start_end" | "every" | "start" | null;
+  /** Weekly digest: 0 = Monday, hour in the server's time zone. */
+  digestWeekday?: number | null;
+  digestHour?: number | null;
   createdAt: string;
   updatedAt: string;
   lastEvaluatedAt?: string | null;
@@ -1476,6 +1484,8 @@ export interface NotificationRuleCreate {
   serviceCriticalOnly?: boolean | null;
   serviceMinImpact?: "minor" | "major" | "critical" | null;
   serviceNotifyOn?: "start_end" | "every" | "start" | null;
+  digestWeekday?: number | null;
+  digestHour?: number | null;
 }
 
 export interface NotificationChannel {
@@ -1489,7 +1499,7 @@ export interface NotificationChannelListResponse {
   items: NotificationChannel[];
 }
 
-export type NotificationEventKey = "new_vulnerabilities" | "scan_completed" | "scan_failed" | "sync_failed" | "watch_rule_match" | "inventory_match" | "sca_malware_alert" | SystemRuleEvent | "service_event";
+export type NotificationEventKey = "new_vulnerabilities" | "scan_completed" | "scan_failed" | "sync_failed" | "watch_rule_match" | "inventory_match" | "sca_malware_alert" | SystemRuleEvent | "service_event" | "weekly_digest";
 
 export interface NotificationTemplate {
   id: string;

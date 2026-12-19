@@ -1999,6 +1999,14 @@ export const InventoryPage = () => {
                                                 {v.title && v.title !== v.vulnId && (
                                                   <span className="inventory-cve-title">{v.title}</span>
                                                 )}
+                                                {v.csaf && v.csaf.length > 0 && (
+                                                  <span className="inventory-cve-csaf" title={v.csaf.map((ref) => `${ref.publisher}: ${ref.title}`).join("\n")}>
+                                                    <span className="chip">CSAF</span>{" "}
+                                                    {v.csaf[0].publisher} {v.csaf[0].trackingId}
+                                                    {v.csaf[0].fix && t(` · fix ${v.csaf[0].fix}`, ` · Behebung ${v.csaf[0].fix}`)}
+                                                    {v.csaf.length > 1 && ` +${v.csaf.length - 1}`}
+                                                  </span>
+                                                )}
                                               </Link>
                                             </li>
                                           );

@@ -79,6 +79,10 @@ class Settings(BaseSettings):
     mongo_inventory_list_sources_collection: str = "inventory_list_sources"
     mongo_followed_services_collection: str = "followed_services"
     mongo_service_events_collection: str = "service_events"
+    mongo_csaf_sources_collection: str = "csaf_sources"
+    mongo_csaf_documents_collection: str = "csaf_documents"
+    mongo_csaf_entries_collection: str = "csaf_entries"
+    mongo_remediation_items_collection: str = "remediation_items"
     mongo_malware_intel_collection: str = "malware_intel"
     mongo_app_settings_collection: str = "app_settings"
     mongo_api_tokens_collection: str = "api_tokens"
@@ -232,7 +236,29 @@ class Settings(BaseSettings):
     # How often system notification rules look for systems that stopped reporting.
     scheduler_inventory_system_watch_minutes: int = Field(default=60, ge=5, le=1440)
 
-    # Followed services (Inventory -> Services): SaaS whose public status page,
+    # CSAF 2.0 sources (System -> Data): vendor and CERT advisories with their
+    # product tree, matched against the inventory version by version. A source is
+    # a provider-metadata.json, a ROLIE feed or a directory with changes.csv.
+    csaf_enabled: bool = True
+    scheduler_csaf_interval_minutes: int = Field(default=120, ge=15, le=10080)
+    # The first read of a source goes back this far; older documents are skipped.
+    csaf_initial_days: int = Field(default=90, ge=1, le=3650)
+    # Documents per source and run; a run that hits it continues next time.
+    csaf_max_documents_per_run: int = Field(default=500, ge=10, le=20000)
+    csaf_timeout_seconds: int = Field(default=60, ge=5, le=600)
+    # ROLIE feeds of large providers are big (BSI's WID feed: 52 MB).
+    csaf_max_feed_mb: int = Field(default=128, ge=1, le=1024)
+    csaf_max_document_mb: int = Field(default=20, ge=1, le=256)
+    csaf_allow_private_hosts: bool = False
+    # Documents (and their entries) not updated for this long are deleted.
+    csaf_retention_days: int = Field(default=730, ge=30, le=3650)
+
+    # Fix first: deadlines per tier, counted from when Hecate first saw the
+    # vulnerability in your stack (the defaults; System -> Policies overrides them).
+    remediation_enabled: bool = True
+    scheduler_remediation_minutes: int = Field(default=30, ge=5, le=1440)
+
+    # Followed services (Services page): SaaS whose public status page,
     # security feeds and CERT mentions Hecate watches. Status pages are read every
     # `scheduler_service_watch_minutes`, a service's security feeds at most every
     # `services_security_feed_minutes`.

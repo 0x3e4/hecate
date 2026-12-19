@@ -234,6 +234,8 @@ class NotificationService:
             "service_critical_only": payload.service_critical_only,
             "service_min_impact": payload.service_min_impact,
             "service_notify_on": payload.service_notify_on,
+            "digest_weekday": payload.digest_weekday,
+            "digest_hour": payload.digest_hour,
             "last_evaluated_at": None,
             "last_triggered_at": None,
         }
@@ -265,6 +267,8 @@ class NotificationService:
             "service_critical_only": payload.service_critical_only,
             "service_min_impact": payload.service_min_impact,
             "service_notify_on": payload.service_notify_on,
+            "digest_weekday": payload.digest_weekday,
+            "digest_hour": payload.digest_hour,
         }
         if existing.get("rule_type") != payload.rule_type:
             # A rule that becomes another type starts over: its first evaluation
@@ -867,6 +871,45 @@ class NotificationService:
                 await repo.update(rule_id, {"last_triggered_at": now})
         except Exception:  # noqa: BLE001 - fire-and-forget
             log.warning("notification.system_stale_failed", exc_info=True)
+        return sent
+
+    async def send_digest(self, rule: dict[str, Any], until: datetime | None = None) -> bool:
+        """Send one weekly digest for ``rule``. Raises on a failure to collect, returns the send result."""
+        from app.services.weekly_digest import collect, render
+
+        data = await collect(until or datetime.now(tz=UTC))
+        tag = rule.get("apprise_tag", self._tags)
+        default_title, default_body, variables = render(data, self._format_date, rule.get("name", ""))
+        variables["time"] = self._format_now()
+        title, body = await self._apply_template("weekly_digest", tag, variables, default_title, default_body)
+        notify_type = "warning" if data.overdue_count or data.kev_items else "info"
+        return await self.send(title=title, body=body, notify_type=notify_type, tag=tag)
+
+    async def evaluate_digest_rules(self, now: datetime | None = None) -> int:
+        """Hourly: send every ``digest`` rule whose weekly slot has come. Never raises."""
+        from app.services.weekly_digest import is_due
+
+        sent = 0
+        if not self.enabled:
+            return 0
+        try:
+            repo = await NotificationRuleRepository.create()
+            now = now or datetime.now(tz=UTC)
+            for rule in await repo.list_enabled_by_type("digest"):
+                slot = is_due(rule, now)
+                if slot is None:
+                    continue
+                rule_id = str(rule["_id"])
+                if not await repo.claim_evaluation(rule_id, rule.get("last_evaluated_at"), now):
+                    continue
+                try:
+                    if await self.send_digest(rule, until=slot):
+                        sent += 1
+                        await repo.update(rule_id, {"last_triggered_at": now})
+                except Exception:  # noqa: BLE001 - next week's slot tries again
+                    log.warning("notification.digest_failed", rule_id=rule_id, exc_info=True)
+        except Exception:  # noqa: BLE001 - fire-and-forget
+            log.warning("notification.digest_rules_failed", exc_info=True)
         return sent
 
     async def notify_sync_failed(self, *, job_name: str, error: str) -> None:
@@ -1625,6 +1668,8 @@ class NotificationService:
             service_critical_only=doc.get("service_critical_only"),
             service_min_impact=doc.get("service_min_impact"),
             service_notify_on=doc.get("service_notify_on"),
+            digest_weekday=doc.get("digest_weekday"),
+            digest_hour=doc.get("digest_hour"),
             created_at=doc.get("created_at", datetime.now(tz=UTC)),
             updated_at=doc.get("updated_at", datetime.now(tz=UTC)),
             last_evaluated_at=doc.get("last_evaluated_at"),

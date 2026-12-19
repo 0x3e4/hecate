@@ -14,6 +14,7 @@ from app.api.v1 import (
     changelog,
     config,
     cpe,
+    csaf,
     cwe,
     events,
     followed_services,
@@ -24,6 +25,7 @@ from app.api.v1 import (
     malware,
     notifications,
     packages,
+    remediation,
     saved_searches,
     scans,
     stats,
@@ -81,7 +83,12 @@ api_router.include_router(sync.router, prefix="/sync", tags=["sync"], dependenci
 api_router.include_router(
     advisory_feeds.router, prefix="/advisory-feeds", tags=["advisory-feeds"], dependencies=_admin_all
 )
+# CSAF sources: backend requests to addresses admins enter, so admins only (reads included).
+api_router.include_router(csaf.router, prefix="/csaf/sources", tags=["csaf"], dependencies=_admin_all)
+api_router.include_router(csaf.statements_router, prefix="/csaf/vulnerabilities", tags=["csaf"])
 api_router.include_router(scans.router, prefix="/scans", tags=["scans"])
+# Fix first: reads open like the scan lists; the routes gate their own writes.
+api_router.include_router(remediation.router, prefix="/remediation", tags=["remediation"])
 api_router.include_router(
     notifications.router, prefix="/notifications", tags=["notifications"], dependencies=_admin_all
 )

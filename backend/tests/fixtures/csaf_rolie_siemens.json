@@ -1,0 +1,114 @@
+{
+ "feed": {
+  "id": "siemens-security-advisories-csaf-feed-tlp-white",
+  "title": "Siemens Security Advisories CSAF feed (TLP:WHITE)",
+  "link": [
+   {
+    "rel": "self",
+    "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-feed-tlp-white.json"
+   }
+  ],
+  "category": [
+   {
+    "scheme": "urn:ietf:params:rolie:category:information-type",
+    "term": "csaf"
+   }
+  ],
+  "updated": "2026-12-17T00:00:00Z",
+  "entry": [
+   {
+    "id": "SSA-579716",
+    "title": "Insufficient Session Expiration Vulnerability in Mendix Runtime",
+    "link": [
+     {
+      "rel": "self",
+      "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-579716.json"
+     },
+     {
+      "rel": "hash",
+      "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-579716.json.sha512"
+     },
+     {
+      "rel": "signature",
+      "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-579716.json.asc"
+     }
+    ],
+    "published": "2026-11-27T00:00:00Z",
+    "updated": "2026-12-17T00:00:00Z",
+    "summary": {
+     "content": "The products listed below contain a session management vulnerability that could allow a deactivated user to continue using an existing session to access and modify data within their previously granted permissions.\r\n\r\nSiemens has released new versions for several affected products and recommends to update to the latest versions. Siemens is preparing further fixes and recommends following the additional information for products where fixes are not or not yet available."
+    },
+    "content": {
+     "type": "application/json",
+     "src": "https://cert-portal.siemens.com/productcert/csaf/ssa-579716.json"
+    },
+    "format": {
+     "schema": "https://docs.oasis-open.org/csaf/csaf/v2.0/csaf_json_schema.json",
+     "version": "2.0"
+    }
+   },
+   {
+    "id": "SSA-810379",
+    "title": "Java4Shell Vulnerability in Siemens Products",
+    "link": [
+     {
+      "rel": "self",
+      "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-810379.json"
+     },
+     {
+      "rel": "hash",
+      "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-810379.json.sha512"
+     },
+     {
+      "rel": "signature",
+      "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-810379.json.asc"
+     }
+    ],
+    "published": "2026-11-19T00:00:00Z",
+    "updated": "2026-12-17T00:00:00Z",
+    "summary": {
+     "content": "On November 17, 2026, the OpenJDK project released security updates addressing a critical vulnerability in the hardware-accelerated Base64 decoder in the OpenJDK HotSpot JVM, commonly referred to as \"Java4Shell\" (tracked as CVE-2026-114938). The vulnerability is a heap-based out-of-bounds write that could allow a remote, unauthenticated attacker to cause memory corruption and potentially execute arbitrary code. \r\n\r\n__For your system to be exposed to this vulnerability, all of the following conditions must be met:__  \r\n\r\n* An affected JVM. Including Java runtimes bundled inside products.\r\n* Intel and AMD chips are affected in case they support a x86-64 CPU architecture with AVX-512 VBMI\r\n* Untrusted Base64 reaching Base64.getDecoded() or getUrlDecoded()\r\n* A JIT-compiled decoder  \r\n\r\nSiemens is preparing fixes and recommends specific mitigations for products where fixes are not or not yet available.  \r\n\r\nThis advisory covers the status of impact of various Siemens products."
+    },
+    "content": {
+     "type": "application/json",
+     "src": "https://cert-portal.siemens.com/productcert/csaf/ssa-810379.json"
+    },
+    "format": {
+     "schema": "https://docs.oasis-open.org/csaf/csaf/v2.0/csaf_json_schema.json",
+     "version": "2.0"
+    }
+   },
+   {
+    "id": "SSA-135195",
+    "title": "Multiple IIS Vulnerabilities in Siemens Industrial Products",
+    "link": [
+     {
+      "rel": "self",
+      "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-135195.json"
+     },
+     {
+      "rel": "hash",
+      "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-135195.json.sha512"
+     },
+     {
+      "rel": "signature",
+      "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-135195.json.asc"
+     }
+    ],
+    "published": "2026-12-17T00:00:00Z",
+    "updated": "2026-12-17T00:00:00Z",
+    "summary": {
+     "content": "Three vulnerabilities affecting Microsoft components commonly used with Internet Information Services (IIS) have been published, commonly referred to as \"NemesIIS\" (CVE-2026-142748), \"iis2bleed\" (CVE-2026-145705) and CVE-2026-105519. NemesIIS is an improper control of code generation ('code injection') vulnerability in the .NET Framework that could allow an unauthenticated remote attacker to execute arbitrary code. iis2bleed is an out-of-bounds read in Windows HTTP.sys that could allow an unauthenticated remote attacker to disclose information. CVE-2026-105519 is an improper resolution of path equivalence in Microsoft Internet Information Services that allows an unauthorized attacker to execute code over a network. \r\n\r\nSiemens recommends specific mitigations for products where fixes are not or not yet available."
+    },
+    "content": {
+     "type": "application/json",
+     "src": "https://cert-portal.siemens.com/productcert/csaf/ssa-135195.json"
+    },
+    "format": {
+     "schema": "https://docs.oasis-open.org/csaf/csaf/v2.0/csaf_json_schema.json",
+     "version": "2.0"
+    }
+   }
+  ]
+ }
+}

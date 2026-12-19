@@ -25,6 +25,7 @@ from app.schemas.inventory import (
     InventoryReportEntry,
     InventoryReportResult,
 )
+from app.services.csaf_service import advisory_refs, get_csaf_service
 from app.services.enrichment.endoflife_service import get_endoflife_service
 from app.services.inventory_matcher import (
     InventoryKey,
@@ -34,6 +35,16 @@ from app.services.inventory_matcher import (
 )
 
 log = structlog.get_logger()
+
+
+def _vuln_ids(vuln: Any) -> set[str]:
+    """The id and aliases of a vulnerability (model or document), upper-cased."""
+    def get(name: str) -> Any:
+        return vuln.get(name) if isinstance(vuln, dict) else getattr(vuln, name, None)
+
+    ids = {get("vuln_id"), get("_id"), get("id")}
+    ids.update(get("aliases") or [])
+    return {str(i).upper() for i in ids if isinstance(i, str) and i}
 
 
 _CACHE_TTL_SECONDS = 30.0
@@ -489,7 +500,20 @@ class InventoryService:
         if not raw_items:
             return []
         matches = items_for_vuln(vuln, raw_items)
-        return [to_affected_inventory_item(m) for m in matches]
+        result = [to_affected_inventory_item(m) for m in matches]
+        # Items a vendor's CSAF advisory names, where the record's own versions did not.
+        ids = _vuln_ids(vuln)
+        known = {r.id for r in result}
+        try:
+            hits = await get_csaf_service().inventory_hits(raw_items)
+        except Exception:  # noqa: BLE001 - CSAF is extra evidence
+            log.warning("inventory.csaf_hits_failed", exc_info=True)
+            hits = {}
+        for doc in raw_items:
+            item_id = str(doc.get("_id"))
+            if item_id not in known and ids.intersection(hits.get(item_id, {})):
+                result.append(to_affected_inventory_item(doc).model_copy(update={"matched_by": "csaf"}))
+        return result
 
     async def stack_vulnerability_ids(self) -> set[str]:
         """Every vulnerability that affects some inventory item (the inventory side of Only my stack)."""
@@ -510,6 +534,11 @@ class InventoryService:
                 vuln_id = hit.get("_id") or hit.get("vuln_id")
                 if isinstance(vuln_id, str) and vuln_id:
                     ids.add(vuln_id)
+        try:
+            for per_item in (await get_csaf_service().inventory_hits(items)).values():
+                ids.update(per_item)
+        except Exception:  # noqa: BLE001
+            log.warning("inventory.csaf_hits_failed", exc_info=True)
         return ids
 
     async def vulns_affecting_item(
@@ -534,6 +563,32 @@ class InventoryService:
             return []
 
         hits = await vulns_for_item(vuln_repo, key, limit=limit)
+        try:
+            csaf_hits = (await get_csaf_service().inventory_hits(await self.list_all_cached())).get(item_id, {})
+        except Exception:  # noqa: BLE001 - CSAF is extra evidence
+            log.warning("inventory.csaf_hits_failed", exc_info=True)
+            csaf_hits = {}
+        known_ids = {str(h.get("vuln_id") or h.get("_id")) for h in hits}
+        extra = sorted(set(csaf_hits) - known_ids)
+        if extra:
+            # CVEs only the vendor's advisory names: the record may exist without usable versions.
+            cursor = vuln_repo.collection.find(
+                {"_id": {"$in": extra[:500]}},
+                {"title": 1, "cvss": 1, "epss_score": 1, "exploited": 1, "published": 1, "last_change_at": 1},
+            ).max_time_ms(5000)
+            found = {doc["_id"]: doc async for doc in cursor}
+            for cve in extra:
+                doc = found.get(cve) or {}
+                first = csaf_hits[cve][0]
+                hits.append({
+                    "vuln_id": cve,
+                    "title": doc.get("title") or (first.get("document") or {}).get("title"),
+                    "cvss": doc.get("cvss") or {"severity": first.get("severity"), "base_score": first.get("score")},
+                    "epss_score": doc.get("epss_score"),
+                    "exploited": doc.get("exploited"),
+                    "published": doc.get("published"),
+                    "last_change_at": doc.get("last_change_at"),
+                })
 
         results: list[AffectedVulnerabilityItem] = []
         for h in hits:
@@ -551,6 +606,7 @@ class InventoryService:
                         "exploited": h.get("exploited"),
                         "published": h.get("published"),
                         "lastChangeAt": h.get("last_change_at"),
+                        "csaf": advisory_refs(csaf_hits.get(str(h.get("vuln_id") or h.get("_id")), [])),
                     }
                 )
             )

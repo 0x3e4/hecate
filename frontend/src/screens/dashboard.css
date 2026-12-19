@@ -265,3 +265,7 @@ details[open] > summary .dashboard-disclosure-icon { transform: rotate(90deg); }
 @media (max-width: 40rem) {
   .dashboard-suggest { left: 0; right: auto; width: 100%; }
 }
+
+/* Overdue fixes: one line above the triage row. */
+.dashboard-fix-first { margin: 0 0 var(--space-md); padding: var(--space-xs) var(--space-sm); border-inline-start: 3px solid var(--color-error); background: var(--color-paper-2); border-radius: var(--radius-control); color: var(--color-ink-2); font-size: var(--text-sm); }
+.dashboard-fix-first a { color: var(--color-ink); font-weight: 600; }

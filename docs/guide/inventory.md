@@ -349,6 +349,8 @@ Feeds don't all write their ranges the same way. Alongside the plain `>= 8.0.0, 
 
 A small number of vendors number releases as an independent build counter per branch rather than one continuous scale — Citrix NetScaler ADC/Gateway is the confirmed example, where a version like `14.1, 66.59` means "branch 14.1, build 66.59". For those vendors, Hecate matches the branch first and only then compares build numbers within it, so a fix threshold on one branch (e.g. "branch 14.1, build < 56.73") can never accidentally cover an installed build on a different branch.
 
+A vendor's own [CSAF advisory](csaf.md) is a second source. When you add CSAF providers on **System → Data**, Hecate checks every inventory entry against their product trees as well; a hit adds the CVE to the entry even when the vulnerability record has no usable version data yet, and *Affected in your environment* marks it **CSAF** with the vendor's advisory and fix.
+
 ## Keeping versions current
 
 A match is only as good as the version it was checked against, so there are three ways to update one, and all of them are recorded in the history below.

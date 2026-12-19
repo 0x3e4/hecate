@@ -62,6 +62,8 @@ error toast explaining that it couldn't be found.
 This is the same per-ID refresh mechanism the [detail page](vulnerabilities.md) exposes; the
 Dashboard simply offers it at the point where you discover something is missing.
 
+When fixes on [Fix first](fix-first.md) are past their deadline, a line above *Needs attention* says how many and links there.
+
 ## Needs attention
 
 The *Needs attention* panel shows what is being exploited or warned about right now. A CVE appears

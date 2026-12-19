@@ -117,7 +117,7 @@ async def remove_channel(
 
 # --- Notification Rules CRUD ---
 
-VALID_RULE_TYPES = {"event", "saved_search", "vendor", "product", "dql", "scan", "inventory", "sca_malware_alert", "system", "service"}
+VALID_RULE_TYPES = {"event", "saved_search", "vendor", "product", "dql", "scan", "inventory", "sca_malware_alert", "system", "service", "digest"}
 
 
 def _check_rule(payload: NotificationRuleCreate) -> None:
@@ -180,6 +180,28 @@ async def update_rule(
     return result
 
 
+@router.post("/rules/{rule_id}/send-digest", response_model=NotificationTestResponse)
+async def send_digest_now(
+    rule_id: str,
+    service: NotificationService = Depends(get_notification_service),
+) -> NotificationTestResponse:
+    """Send a digest rule's message for the last seven days now; its weekly slot is unchanged."""
+    from app.repositories.notification_rule_repository import NotificationRuleRepository
+
+    rule = await (await NotificationRuleRepository.create()).get(rule_id)
+    if rule is None or rule.get("rule_type") != "digest":
+        raise HTTPException(status_code=404, detail="Digest rule not found")
+    if not service.enabled:
+        return NotificationTestResponse(success=False, message="Notifications are turned off.")
+    try:
+        ok = await service.send_digest(rule)
+    except Exception:  # noqa: BLE001
+        ok = False
+    return NotificationTestResponse(
+        success=ok, message="Digest sent." if ok else "The digest could not be sent. Check the channel for this tag.",
+    )
+
+
 @router.delete("/rules/{rule_id}", status_code=204)
 async def delete_rule(
     rule_id: str,
@@ -195,7 +217,7 @@ async def delete_rule(
 
 VALID_EVENT_KEYS = {
     "new_vulnerabilities", "scan_completed", "scan_failed", "sync_failed", "watch_rule_match", "inventory_match",
-    "sca_malware_alert", *SYSTEM_EVENTS, "service_event",
+    "sca_malware_alert", *SYSTEM_EVENTS, "service_event", "weekly_digest",
 }
 
 

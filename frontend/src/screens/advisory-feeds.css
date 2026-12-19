@@ -21,3 +21,11 @@
   .advisory-feeds-form { grid-template-columns: minmax(0, 1fr); }
   .advisory-feeds-table td[data-label]::before { content: attr(data-label) ": "; color: var(--color-muted); }
 }
+
+/* CSAF sources share the form and table. */
+.advisory-feeds-field--wide { grid-column: 1 / -1; }
+.csaf-green { grid-column: 1 / -1; }
+.csaf-muted { color: var(--color-muted); font-size: var(--text-xs); font-weight: 400; }
+.csaf-failed { font-size: var(--text-xs); overflow-wrap: anywhere; }
+.csaf-failed strong { color: var(--color-ink); }
+.csaf-tlp { margin-left: var(--space-xs); }

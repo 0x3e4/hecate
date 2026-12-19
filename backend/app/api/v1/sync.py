@@ -96,6 +96,15 @@ async def trigger_cert_feeds_sync(
     return TriggerSyncResponse(**result)
 
 
+@router.post("/trigger/csaf", response_model=TriggerSyncResponse)
+async def trigger_csaf_sync(
+    service: SyncService = Depends(get_sync_service),
+) -> TriggerSyncResponse:
+    """Read every enabled CSAF source now."""
+    result = await service.trigger_csaf_sync()
+    return TriggerSyncResponse(**result)
+
+
 @router.post("/trigger/nuclei-templates", response_model=TriggerSyncResponse)
 async def trigger_nuclei_templates_sync(
     service: SyncService = Depends(get_sync_service),

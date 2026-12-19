@@ -5,7 +5,7 @@ Supports equality (``None`` also matches a missing field), ``$ne``, ``$in``,
 matches an element of an array field, as in MongoDB), ``$set`` / ``$unset`` / ``$pull`` / ``$addToSet`` updates, ``find`` with
 ``limit``, ``find_one``, ``insert_one`` (``unique`` fields raise ``DuplicateKeyError``),
 ``insert_many``, ``delete_one`` / ``delete_many``, ``update_one`` / ``update_many``, ``replace_one``
-(with ``upsert``) and ``bulk_write`` with ``UpdateOne`` / ``UpdateMany``.
+(with ``upsert``) and ``bulk_write`` with ``UpdateOne`` / ``UpdateMany`` (``upsert`` too).
 Projections are ignored; ``create_index`` is a no-op.
 """
 from __future__ import annotations
@@ -217,6 +217,11 @@ class FakeCollection:
         for op in ops:
             many = type(op).__name__ == "UpdateMany"
             res = self._apply(op._filter, op._doc, many=many)
+            if not res.matched_count and getattr(op, "_upsert", False):
+                new = {k: v for k, v in op._filter.items() if not k.startswith("$")}
+                new.update(copy.deepcopy(op._doc.get("$set", {})))
+                new.setdefault("_id", ObjectId())
+                self.docs.append(new)
             total.modified_count += res.modified_count
             total.matched_count += res.matched_count
         return total

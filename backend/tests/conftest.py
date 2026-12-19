@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import pytest
 
+from app.repositories.csaf_repository import CsafDocumentRepository, CsafSourceRepository
 from app.repositories.followed_service_repository import FollowedServiceRepository, ServiceEventRepository
 from app.repositories.inventory_repository import InventoryRepository
 from app.repositories.inventory_system_repository import InventorySystemRepository
 from app.repositories.scan_target_repository import ScanTargetRepository
-from app.services import followed_service_service, inventory_system_service
+from app.services import csaf_service, followed_service_service, inventory_system_service
 from app.services.followed_service_service import FollowedServiceService
 from app.services.inventory_system_service import InventorySystemService
 
@@ -42,5 +43,19 @@ def _in_memory_followed_services(monkeypatch: pytest.MonkeyPatch) -> None:
         FollowedServiceService(
             FollowedServiceRepository(FakeCollection(unique=("name_key",))),
             ServiceEventRepository(FakeCollection()),
+        ),
+    )
+
+
+@pytest.fixture(autouse=True)
+def _in_memory_csaf(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Inventory matching asks CSAF for vendor statements; without this it would wait for MongoDB."""
+    csaf_service.invalidate_hits()
+    monkeypatch.setattr(
+        csaf_service,
+        "_service",
+        csaf_service.CsafService(
+            CsafSourceRepository(FakeCollection(unique=("name_key",))),
+            CsafDocumentRepository(FakeCollection(), FakeCollection()),
         ),
     )

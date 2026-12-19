@@ -137,6 +137,8 @@ describe("isAdminReadUrl", () => {
     "/v1/backup/inventory/export",
     "/v1/sync/states",
     "/v1/advisory-feeds",
+    "/v1/csaf/sources",
+    "/v1/csaf/sources/abc/pull",
     "/v1/inventory/systems/sources",
     "/v1/inventory/systems/sources/abc/pull",
     "/v1/api-tokens",
@@ -146,7 +148,7 @@ describe("isAdminReadUrl", () => {
     expect(isAdminReadUrl(url)).toBe(true);
   });
 
-  it.each([undefined, "/v1/vulnerabilities", "/v1/license-policies", "/v1/vex-rules", "/v1/notificationsX", "/v1/scans/targets", "/v1/inventory/systems", "/v1/inventory/systems/abc"])(
+  it.each([undefined, "/v1/vulnerabilities", "/v1/license-policies", "/v1/vex-rules", "/v1/notificationsX", "/v1/scans/targets", "/v1/inventory/systems", "/v1/inventory/systems/abc", "/v1/csaf/vulnerabilities/CVE-2026-1", "/v1/remediation"])(
     "leaves %s alone",
     (url) => {
       expect(isAdminReadUrl(url)).toBe(false);

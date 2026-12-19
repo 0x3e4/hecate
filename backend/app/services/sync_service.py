@@ -283,6 +283,21 @@ class SyncService:
         finally:
             await pipeline.close()
 
+    async def trigger_csaf_sync(self) -> dict[str, Any]:
+        """Read every enabled CSAF source once, in the background."""
+        log.info("sync.trigger_csaf")
+        asyncio.create_task(self._execute_csaf_sync())
+        return {"success": True, "message": "CSAF sync triggered", "jobName": "csaf_sync"}
+
+    async def _execute_csaf_sync(self) -> None:
+        from app.services.csaf_service import get_csaf_service
+
+        try:
+            result = await get_csaf_service().sync_all()
+            log.info("sync.csaf_completed", **result)
+        except Exception as exc:  # noqa: BLE001
+            log.exception("sync.csaf_failed", error=str(exc))
+
     async def trigger_nuclei_templates_sync(self) -> dict[str, Any]:
         """Trigger the Nuclei template index sync (no initial_sync support)."""
         log.info("sync.trigger_nuclei_templates")

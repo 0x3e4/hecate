@@ -77,3 +77,13 @@ export async function updateNotificationTemplate(templateId: string, payload: No
 export async function deleteNotificationTemplate(templateId: string): Promise<void> {
   await api.delete(`/v1/notifications/templates/${templateId}`);
 }
+
+/** Send a digest rule's message for the last seven days now; its weekly slot stays. */
+export const sendDigestNow = async (ruleId: string): Promise<{ success: boolean; message: string }> => {
+  const response = await api.post<{ success: boolean; message: string }>(
+    `/v1/notifications/rules/${encodeURIComponent(ruleId)}/send-digest`,
+    undefined,
+    { timeout: 120_000 },
+  );
+  return response.data;
+};

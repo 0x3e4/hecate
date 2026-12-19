@@ -1,4 +1,5 @@
 import "../screens/dashboard.css";
+import { fetchRemediation, type RemediationStats } from "../api/remediation";
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -909,6 +910,7 @@ const TodayStats = ({
         {header}
         <div {...refreshProps}>
           <EmptyState title={t("No vulnerabilities to show for this day.", "Für diesen Tag gibt es keine Schwachstellen anzuzeigen.")} />
+          <FixFirstNote t={t} />
           {attention && <div className="dashboard-triage">{attention}</div>}
         </div>
       </>
@@ -1051,6 +1053,7 @@ const TodayStats = ({
           })}
         </dl>
 
+        <FixFirstNote t={t} />
         {(attention || hasMatchedCves) && (
           <div className="dashboard-triage">
             {attention}
@@ -1352,6 +1355,35 @@ const attentionHref = (since: string) =>
 
 // What is being exploited or warned about, whatever day the page shows. Anything in
 // the user's stack leads; each row says why it is here.
+/** One line when fixes are overdue or due this week; links the Fix first page. Silent otherwise. */
+const FixFirstNote = ({ t }: { t: TranslateFn }) => {
+  const [stats, setStats] = useState<RemediationStats | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetchRemediation({ state: "overdue", limit: 1 })
+      .then((answer) => {
+        if (!cancelled) setStats(answer.stats);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  if (!stats || (stats.overdue === 0 && stats.dueSoon === 0)) return null;
+  return (
+    <p className="dashboard-fix-first">
+      <Link to="/fix-first">
+        {stats.overdue > 0
+          ? t(`${stats.overdue} fixes overdue`, `${stats.overdue} Behebungen überfällig`)
+          : t(`${stats.dueSoon} fixes due this week`, `${stats.dueSoon} Behebungen diese Woche fällig`)}
+      </Link>
+      {stats.overdue > 0 && stats.dueSoon > 0 && (
+        <span>{t(`, ${stats.dueSoon} more due this week`, `, ${stats.dueSoon} weitere diese Woche fällig`)}</span>
+      )}
+    </p>
+  );
+};
+
 const AttentionPanel = ({
   t,
   data,

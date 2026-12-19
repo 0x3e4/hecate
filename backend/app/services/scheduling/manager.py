@@ -211,6 +211,39 @@ class SchedulerManager:
                 replace_existing=True,
             )
 
+        if settings.csaf_enabled:
+            self.scheduler.add_job(
+                _scheduled_csaf_sync,
+                trigger=IntervalTrigger(minutes=settings.scheduler_csaf_interval_minutes),
+                id="csaf_sync",
+                next_run_time=datetime.now(tz=UTC) + timedelta(minutes=3),
+                replace_existing=True,
+                max_instances=1,
+                coalesce=True,
+            )
+
+        if settings.remediation_enabled:
+            self.scheduler.add_job(
+                _scheduled_remediation_sync,
+                trigger=IntervalTrigger(minutes=settings.scheduler_remediation_minutes),
+                id="remediation_sync",
+                next_run_time=datetime.now(tz=UTC) + timedelta(minutes=4),
+                replace_existing=True,
+                max_instances=1,
+                coalesce=True,
+            )
+
+        if settings.notifications_enabled:
+            # Weekly digests: each rule names its own weekday and hour, this looks every hour.
+            self.scheduler.add_job(
+                _scheduled_digest_rules,
+                trigger=CronTrigger(minute=2, timezone=_digest_timezone()),
+                id="weekly_digest",
+                replace_existing=True,
+                max_instances=1,
+                coalesce=True,
+            )
+
         # System lists Hecate fetches itself: each source has its own interval, this only looks for due ones.
         self.scheduler.add_job(
             _scheduled_inventory_list_pull,
@@ -770,6 +803,42 @@ async def _execute_capec_sync(*, initial_sync: bool) -> None:
         await tracker.fail(ctx, error_msg)
         log.exception("scheduler.capec_sync_failed", error=error_msg, initial_sync=initial_sync)
         await _notify_sync_failed("capec_sync", error_msg)
+
+
+async def _scheduled_csaf_sync() -> None:
+    """Scheduled CSAF read: every enabled source, new and changed documents only."""
+    from app.services.csaf_service import get_csaf_service
+
+    try:
+        result = await get_csaf_service().sync_all()
+        log.info("scheduler.csaf_sync_completed", **result)
+    except Exception as exc:  # noqa: BLE001
+        log.exception("scheduler.csaf_sync_failed", error=str(exc))
+        await _notify_sync_failed("csaf_sync", str(exc))
+
+
+async def _scheduled_remediation_sync() -> None:
+    """Rebuild the fix-first list from the latest scans and the inventory."""
+    from app.services.remediation_service import get_remediation_service
+
+    try:
+        await get_remediation_service().sync()
+    except Exception as exc:  # noqa: BLE001
+        log.exception("scheduler.remediation_sync_failed", error=str(exc))
+
+
+def _digest_timezone() -> str:
+    import os
+
+    return os.environ.get("TZ") or "UTC"
+
+
+async def _scheduled_digest_rules() -> None:
+    from app.services.notification_service import get_notification_service
+
+    sent = await get_notification_service().evaluate_digest_rules()
+    if sent:
+        log.info("scheduler.weekly_digest_sent", sent=sent)
 
 
 async def _scheduled_nuclei_templates_sync() -> None:

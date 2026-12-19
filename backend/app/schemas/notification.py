@@ -149,6 +149,16 @@ class NotificationRuleCreate(BaseModel):
         description="Incidents and maintenances: start and end (default), every update, or only the start",
     )
 
+    # digest: weekday (0 = Monday) and hour in the server's TZ
+    digest_weekday: int | None = Field(
+        default=None, ge=0, le=6, alias="digestWeekday", serialization_alias="digestWeekday",
+        description="Weekly digest: day of the week, 0 = Monday",
+    )
+    digest_hour: int | None = Field(
+        default=None, ge=0, le=23, alias="digestHour", serialization_alias="digestHour",
+        description="Weekly digest: hour of the day in the server's time zone",
+    )
+
     model_config = {"populate_by_name": True}
 
 
@@ -208,6 +218,8 @@ class NotificationRuleResponse(BaseModel):
     service_notify_on: str | None = Field(default=None, alias="serviceNotifyOn", serialization_alias="serviceNotifyOn")
     system_groups: list[str] | None = Field(default=None, alias="systemGroups", serialization_alias="systemGroups")
     system_exposure: str | None = Field(default=None, alias="systemExposure", serialization_alias="systemExposure")
+    digest_weekday: int | None = Field(default=None, alias="digestWeekday", serialization_alias="digestWeekday")
+    digest_hour: int | None = Field(default=None, alias="digestHour", serialization_alias="digestHour")
 
     created_at: UtcDatetime = Field(alias="createdAt", serialization_alias="createdAt")
     updated_at: UtcDatetime = Field(alias="updatedAt", serialization_alias="updatedAt")

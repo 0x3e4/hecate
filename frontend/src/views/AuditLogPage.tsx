@@ -29,6 +29,12 @@ const JOB_LABELS: Record<string, string> = {
   cert_feeds_sync: "Advisory Feed Sync",
   nuclei_templates_sync: "Nuclei Templates Sync",
   vulncheck_kev_sync: "VulnCheck KEV Sync",
+  csaf_sync: "CSAF Sync",
+  csaf_source_added: "CSAF source added",
+  csaf_source_updated: "CSAF source updated",
+  csaf_source_removed: "CSAF source removed",
+  csaf_source_pulled: "CSAF source read",
+  remediation_policy_updated: "Fix-first deadlines changed",
   advisory_feed_added: "Advisory feed added",
   advisory_feed_updated: "Advisory feed updated",
   advisory_feed_removed: "Advisory feed removed",
@@ -111,6 +117,18 @@ const AuditLog = () => {
         return t("API token created", "API-Token erstellt");
       case "api_token_revoked":
         return t("API token revoked", "API-Token widerrufen");
+      case "csaf_sync":
+        return t("CSAF Sync", "CSAF-Sync");
+      case "csaf_source_added":
+        return t("CSAF source added", "CSAF-Quelle hinzugefügt");
+      case "csaf_source_updated":
+        return t("CSAF source updated", "CSAF-Quelle geändert");
+      case "csaf_source_removed":
+        return t("CSAF source removed", "CSAF-Quelle entfernt");
+      case "csaf_source_pulled":
+        return t("CSAF source read", "CSAF-Quelle gelesen");
+      case "remediation_policy_updated":
+        return t("Fix-first deadlines changed", "Fristen geändert");
       case "advisory_feed_added":
         return t("Advisory feed added", "Meldungs-Feed hinzugefügt");
       case "advisory_feed_updated":
@@ -410,6 +428,11 @@ const AuditLog = () => {
             <option value="saved_search_deleted">{t("Saved search deleted", "Gespeicherte Suche gelöscht")}</option>
             <option value="api_token_created">{t("API token created", "API-Token erstellt")}</option>
             <option value="api_token_revoked">{t("API token revoked", "API-Token widerrufen")}</option>
+            <option value="csaf_source_added">{t("CSAF source added", "CSAF-Quelle hinzugefügt")}</option>
+            <option value="csaf_source_updated">{t("CSAF source updated", "CSAF-Quelle geändert")}</option>
+            <option value="csaf_source_removed">{t("CSAF source removed", "CSAF-Quelle entfernt")}</option>
+            <option value="csaf_source_pulled">{t("CSAF source read", "CSAF-Quelle gelesen")}</option>
+            <option value="remediation_policy_updated">{t("Fix-first deadlines changed", "Fristen geändert")}</option>
             <option value="advisory_feed_added">{t("Advisory feed added", "Meldungs-Feed hinzugefügt")}</option>
             <option value="advisory_feed_updated">{t("Advisory feed updated", "Meldungs-Feed geändert")}</option>
             <option value="advisory_feed_removed">{t("Advisory feed removed", "Meldungs-Feed entfernt")}</option>

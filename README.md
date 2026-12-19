@@ -204,6 +204,8 @@ flowchart TB
 | | |
 | --- | --- |
 | **Needs attention** | Dashboard panel of what CISA KEV listed or several CERTs or vendors named this week, with anything in your stack first. Community posts add context but never make a CVE trend. |
+| **Fix first** | One list of every vulnerability in your latest scans and your inventory with a deadline: exploited ones 7 days, critical 15, high 30, medium 90, low 180, tighter for internet-facing systems, counted from first sighting. Overdue and due-this-week at a glance, CSV export, a weekly digest to your channel. |
+| **Vendor advisories (CSAF)** | CSAF 2.0 providers (BSI, Siemens, Cisco, Red Hat, CISA, …) read on a schedule and matched against your inventory version by version, so a vendor's own advisory flags a product before the CVE record carries usable version data. |
 | **Advisories** | Feeds of CERTs, vendors and community accounts (Mastodon, blogs) merged into topics through shared CVEs, with your stack first and round-ups kept apart. Manage the feeds on System → Data or with `CERT_FEEDS_EXTRA`. |
 | **Ingestion** | 9 vulnerability data sources (EUVD, NVD, KEV, CPE, CWE, CAPEC, CIRCL, GHSA, OSV) plus CERT, vendor and community advisory feeds — normalised into a single schema with priority-gated upserts and a 3-tier cache. Public Nuclei templates and, with a free token, VulnCheck KEV mark CVEs that are easy to attack or reported exploited. |
 | **Affected-version search** | `affectedVersion:7.0.1` finds advisories that cover a version inside a range, not only those that name it, per release branch and without the platforms a product runs on. The inventory uses the same decision. |
@@ -313,7 +315,7 @@ scanner/
 
 ### Data aggregation & automation
 
-- **12 sources** (nine vulnerability feeds, the advisory feeds, Nuclei templates, VulnCheck KEV) with configurable intervals, weekly full syncs (EUVD Sun, NVD Wed, OSV Fri at 02:00 UTC), and bootstrap-on-startup.
+- **12 sources** (nine vulnerability feeds, the advisory feeds, Nuclei templates, VulnCheck KEV) plus vendor **CSAF 2.0** advisories matched against the inventory with configurable intervals, weekly full syncs (EUVD Sun, NVD Wed, OSV Fri at 02:00 UTC), and bootstrap-on-startup.
 - **Normaliser** funnels every source into a single `VulnerabilityDocument` schema with CVSS v2.0 / v3.0 / v3.1 / v4.0 metrics.
 - **Priority-gated NVD ↔ EUVD upserts** prevent version-identification fields from flapping between sources every cycle.
 - **Asset catalogue** (vendors, products, versions) is derived automatically from ingested data.
@@ -351,7 +353,8 @@ scanner/
 | --- | --- |
 | Dashboard | Daily triage: *Needs attention*, the products that hit your inventory or scans, the day's CVEs and the latest findings, with real-time refresh via SSE. |
 | Vulnerability list | Paginated list with full-text, vendor, product, version filters and an advanced filter set (severity, CVSS vector, EPSS, CWE, sources, time range). |
-| Vulnerability detail | Tabs for CWE, CAPEC, references, affected products, **Attack Path** (Mermaid graph + optional AI narrative), AI analysis, change history, raw. |
+| Vulnerability detail | Affected in your environment / scans, vendor statements (CSAF), tabs for CWE, CAPEC, references, affected products, **Attack Path** (Mermaid graph + optional AI narrative), AI analysis, change history, raw. |
+| Fix first | Every vulnerability in your scans and inventory with a deadline by urgency; overdue, due this week, open and fixed, filters, CSV export, cards on a phone. |
 | Advisories | Advisories from CERTs, vendors and the community merged into topics through shared CVEs, with a filter per kind of source and round-ups kept apart. |
 | Query builder | Interactive DQL editor with field browser and aggregations. |
 | AI analysis | Combined timeline of single, batch, and scan analyses. |
@@ -371,7 +374,7 @@ scanner/
 
 - Apprise REST-API integration with bundled Docker sidecar or external service.
 - Channel routing via Apprise tags (Slack, Discord, email, Telegram, Signal, webhooks, …).
-- **Rule types**: `event`, `saved_search`, `vendor`, `product`, `dql`, `scan`, `inventory`, `sca_malware_alert` (retroactive MAL-* hits injected by the continuous watcher), `system` (an inventory system stopped reporting, a report brought new findings, a system list retired systems; scoped by systems, groups and exposure), `service` (a followed SaaS service has an incident or maintenance, publishes a security notice or is named in a CERT advisory; scoped by services, impact and business-critical).
+- **Rule types**: `event`, `saved_search`, `vendor`, `product`, `dql`, `scan`, `inventory`, `sca_malware_alert` (retroactive MAL-* hits injected by the continuous watcher), `system` (an inventory system stopped reporting, a report brought new findings, a system list retired systems; scoped by systems, groups and exposure), `service` (a followed SaaS service has an incident or maintenance, publishes a security notice or is named in a CERT advisory; scoped by services, impact and business-critical), `digest` (a weekly summary at a weekday and hour: overdue and new fixes, exploited, silent systems, service incidents; **Send now**).
 - Customisable title and body templates per event with `{variable}` and `{#each list}{/each}` loops.
 - Watch rules evaluated after every ingestion with concurrency-safe compare-and-set claim.
 - Fire-and-forget: notification failures never break primary workflows.
@@ -627,6 +630,7 @@ poetry run python -m app.cli sync-cwe       [--initial]
 poetry run python -m app.cli sync-capec     [--initial]
 poetry run python -m app.cli sync-circl     [--limit N]
 poetry run python -m app.cli sync-cert
+poetry run python -m app.cli sync-csaf                                     # CSAF sources added on System → Data
 poetry run python -m app.cli sync-nuclei
 poetry run python -m app.cli sync-vulncheck-kev                            # needs VULNCHECK_API_TOKEN
 poetry run python -m app.cli sync-ghsa      [--limit N] [--initial]

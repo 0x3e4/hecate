@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.schemas.csaf import CsafAdvisoryRef
 from app.schemas._utc import UtcDatetime
 
 
@@ -204,6 +205,9 @@ class AffectedInventoryItem(BaseModel):
     environment: str
     instance_count: int = Field(alias="instanceCount", serialization_alias="instanceCount")
     owner: str | None = None
+    # "versions" = the vulnerability record's affected versions; "csaf" = a vendor's
+    # CSAF advisory names this version (the record alone did not).
+    matched_by: str = Field(default="versions", alias="matchedBy", serialization_alias="matchedBy")
 
     model_config = {"populate_by_name": True}
 
@@ -227,6 +231,8 @@ class AffectedVulnerabilityItem(BaseModel):
     last_change_at: UtcDatetime | None = Field(
         default=None, alias="lastChangeAt", serialization_alias="lastChangeAt"
     )
+    # Vendor CSAF advisories that name this item's version as affected.
+    csaf: list[CsafAdvisoryRef] = Field(default_factory=list)
 
     model_config = {"populate_by_name": True}
 
