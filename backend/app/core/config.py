@@ -448,6 +448,14 @@ class Settings(BaseSettings):
     mcp_max_concurrent_connections: int = 20
     mcp_public_url: str = ""  # e.g. "https://sec.is.ankoe.loc" — pins OAuth issuer/resource URL
     mcp_auth_disabled: bool = False  # DEV ONLY: bypass OAuth, grant synthetic mcp:read mcp:write token
+    # OAuth tokens Hecate issues to MCP clients. They are kept in MongoDB (as
+    # SHA-256 hashes), so a backend restart no longer signs every client out.
+    # The refresh token lapses after this many days without use; each refresh
+    # replaces it. 0 = no refresh tokens (clients sign in again when the access
+    # token runs out).
+    mcp_access_token_ttl_hours: int = 24
+    mcp_refresh_token_ttl_days: int = 30
+    mongo_mcp_oauth_collection: str = "mcp_oauth"
 
     # OIDC login for the web app (backend-for-frontend, Authorization Code + PKCE).
     # Off until OIDC_ISSUER and OIDC_CLIENT_ID are set; without it every gate

@@ -50,6 +50,8 @@ you will reach for most often are below.
 | `MCP_MAX_CONCURRENT_CONNECTIONS` | `20` | Cap on simultaneous connections. |
 | `MCP_PUBLIC_URL` | — | Pins the base URL advertised in OAuth metadata. Set it when a reverse proxy doesn't forward `Host`/`X-Forwarded-Host`, or several hostnames point at one backend. |
 | `MCP_AUTH_DISABLED` | `false` | **Dev only.** Bypass OAuth entirely (see the warning below). |
+| `MCP_ACCESS_TOKEN_TTL_HOURS` | `24` | Lifetime of an access token. |
+| `MCP_REFRESH_TOKEN_TTL_DAYS` | `30` | A refresh token lapses after this many days without use. `0` = no refresh tokens: clients sign in again whenever the access token runs out. |
 
 ## Registering the identity-provider app
 
@@ -111,6 +113,20 @@ stamped with a synthetic `local-dev` identity carrying both read and write scope
     gate on the bypass. Only use it on a backend bound to localhost or a private network, never on a
     publicly reachable instance. Bypassed requests are still recorded in the audit log as warnings so
     you can see what was called.
+
+## How long a sign-in lasts
+
+Hecate hands the client an access token (24 hours) and a refresh token. The client trades the
+refresh token for a new pair before the access token runs out, so you sign in once and the
+connector keeps working; each refresh replaces the refresh token, and one that goes unused for
+`MCP_REFRESH_TOKEN_TTL_DAYS` (30 days) lapses. Registered clients and tokens are kept in MongoDB
+(collection `mcp_oauth`, tokens only as SHA-256 hashes), so restarting or updating the backend
+signs nobody out.
+
+A refreshed token keeps the scope of the original sign-in, including `mcp:write`. Taking someone
+off `MCP_ALLOWED_USERS` ends their access on their next request. To sign out every client at once,
+run `docker compose exec backend python -m app.cli mcp-revoke-tokens`; a running backend drops the
+tokens it has cached within a minute.
 
 ## Read tools vs. write tools
 

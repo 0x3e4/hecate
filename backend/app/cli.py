@@ -35,8 +35,8 @@ def build_parser() -> argparse.ArgumentParser:
         "command",
         nargs="?",
         default="ingest",
-        choices=["ingest", "sync-euvd", "sync-cpe", "sync-nvd", "sync-kev", "sync-cwe", "sync-capec", "sync-circl", "sync-cert", "sync-nuclei", "sync-csaf", "sync-vulncheck-kev", "sync-ghsa", "sync-osv", "enrich-mal", "purge-malware", "reindex-opensearch", "compact-history", "scrub-audit-credentials"],
-        help="Command to execute (ingest, sync-euvd, sync-cpe, sync-nvd, sync-kev, sync-cwe, sync-capec, sync-circl, sync-cert, sync-nuclei, sync-csaf, sync-vulncheck-kev, sync-ghsa, sync-osv, enrich-mal, purge-malware, reindex-opensearch, compact-history, scrub-audit-credentials).",
+        choices=["ingest", "sync-euvd", "sync-cpe", "sync-nvd", "sync-kev", "sync-cwe", "sync-capec", "sync-circl", "sync-cert", "sync-nuclei", "sync-csaf", "sync-vulncheck-kev", "sync-ghsa", "sync-osv", "enrich-mal", "purge-malware", "reindex-opensearch", "compact-history", "scrub-audit-credentials", "mcp-revoke-tokens"],
+        help="Command to execute (ingest, sync-euvd, sync-cpe, sync-nvd, sync-kev, sync-cwe, sync-capec, sync-circl, sync-cert, sync-nuclei, sync-csaf, sync-vulncheck-kev, sync-ghsa, sync-osv, enrich-mal, purge-malware, reindex-opensearch, compact-history, scrub-audit-credentials, mcp-revoke-tokens).",
     )
     parser.add_argument(
         "--since",
@@ -217,8 +217,20 @@ def main() -> None:
             parser.error("scrub-audit-credentials only accepts --dry-run.")
         result = asyncio.run(run_scrub_audit_credentials(dry_run=args.dry_run))
         print(f"Audit credential scrub finished: {result}")
+    elif args.command == "mcp-revoke-tokens":
+        if args.since or args.initial or args.ecosystem or args.limit is not None or args.dry_run:
+            parser.error("mcp-revoke-tokens takes no options.")
+        revoked = asyncio.run(run_mcp_revoke_tokens())
+        print(f"MCP tokens revoked: {revoked} (a running backend drops cached ones within a minute)")
     else:
         parser.error(f"Unsupported command: {args.command}")
+
+
+async def run_mcp_revoke_tokens() -> int:
+    """Delete every MCP access and refresh token; every MCP client signs in again."""
+    from app.mcp.oauth import revoke_all_tokens
+
+    return await revoke_all_tokens()
 
 
 async def run_cpe_sync_once(limit: int | None = None, *, initial_sync: bool = False) -> dict[str, int]:

@@ -25,6 +25,7 @@ import secrets
 import re
 import time
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlencode, urlsplit
 
@@ -36,17 +37,23 @@ from app.core.config import settings
 from app.mcp import oauth_providers
 from app.mcp.audit import log_oauth_event
 from app.mcp.security import RateLimiter
+from app.repositories.mcp_oauth_repository import McpOAuthRepository
 from app.utils.request import get_security_client_ip
 
 log = structlog.get_logger()
 
 router = APIRouter()
 
-# In-memory stores (cleared on restart — acceptable for short-lived OAuth state).
+# Short-lived sign-in state stays in memory only: a restart in the middle of a
+# sign-in just means signing in again.
 _pending_auths: dict[str, dict[str, Any]] = {}  # idp_state -> pending MCP authorize request
 _auth_codes: dict[str, dict[str, Any]] = {}  # MCP auth code -> {client_id, redirect_uri, code_challenge, scope, identity, email, ip, expires}
+# Registered clients and issued tokens also live in MongoDB (McpOAuthRepository),
+# so a restart signs nobody out. These dicts are caches in front of it; tokens are
+# keyed by the SHA-256 of their value, never the value itself.
 _registered_clients: dict[str, dict[str, Any]] = {}  # client_id -> DCR record
-_access_tokens: dict[str, dict[str, Any]] = {}  # access_token -> {client_id, scope, identity, email, ip, expires}
+_access_tokens: dict[str, dict[str, Any]] = {}  # sha256(access_token) -> {client_id, scope, identity, email, ip, expires}
+_refresh_tokens: dict[str, dict[str, Any]] = {}  # sha256(refresh_token) -> same fields as an access token
 
 _PENDING_TTL = 600  # 10 minutes for the entire IdP round-trip
 _AUTH_CODE_TTL = 300
@@ -64,7 +71,170 @@ _MAX_PENDING_AUTHS = 2000
 _MAX_STATE_LENGTH = 512
 # An S256 challenge is the unpadded base64url of a SHA-256 digest: always 43 characters.
 _S256_CHALLENGE = re.compile(r"[A-Za-z0-9_-]{43}")
-_ACCESS_TOKEN_TTL = 86400
+# A cached token is checked against the database again after this long, so a
+# token revoked there (CLI `mcp-revoke-tokens`) stops working within a minute.
+_RECHECK_SECONDS = 60
+# A replaced refresh token keeps working this long, for a client whose refresh
+# answer got lost on the way (a proxy timeout, a restart mid-request).
+_REFRESH_REUSE_GRACE = 60
+
+
+def _access_token_ttl() -> int:
+    return max(1, settings.mcp_access_token_ttl_hours) * 3600
+
+
+def _refresh_token_ttl() -> int:
+    return max(0, settings.mcp_refresh_token_ttl_days) * 86400
+
+
+def _grant_types() -> list[str]:
+    return ["authorization_code", "refresh_token"] if _refresh_token_ttl() else ["authorization_code"]
+
+
+def _hash(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+# ---------- Persistence (best effort: without MongoDB the caches still work) ----------
+
+_store: McpOAuthRepository | None = None
+_UNAVAILABLE = object()
+
+
+async def _get_store() -> McpOAuthRepository | None:
+    global _store
+    if _store is None:
+        try:
+            _store = await McpOAuthRepository.create()
+        except Exception as exc:  # noqa: BLE001 - fall back to memory, as before
+            log.warning("mcp.oauth.store_unavailable", error=str(exc))
+            return None
+    return _store
+
+
+def _to_document(kind: str, record: dict[str, Any]) -> dict[str, Any]:
+    doc = {k: v for k, v in record.items() if not k.startswith("_")}
+    doc["kind"] = kind
+    doc["expires_at"] = datetime.fromtimestamp(record["expires"], tz=UTC)
+    return doc
+
+
+def _from_document(doc: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in doc.items() if k not in ("_id", "kind", "expires_at")}
+
+
+async def _store_put(kind: str, key: str, record: dict[str, Any]) -> None:
+    store = await _get_store()
+    if store is None:
+        return
+    try:
+        await store.put(f"{kind}:{key}", _to_document(kind, record))
+    except Exception as exc:  # noqa: BLE001
+        log.warning("mcp.oauth.store_write_failed", kind=kind, error=str(exc))
+
+
+async def _store_get(kind: str, key: str) -> Any:
+    """The stored record, None when there is none, or _UNAVAILABLE when the store cannot answer."""
+    store = await _get_store()
+    if store is None:
+        return _UNAVAILABLE
+    try:
+        doc = await store.get(f"{kind}:{key}")
+    except Exception as exc:  # noqa: BLE001
+        log.warning("mcp.oauth.store_read_failed", kind=kind, error=str(exc))
+        return _UNAVAILABLE
+    return _from_document(doc) if doc else None
+
+
+async def _store_delete(kind: str, key: str) -> None:
+    store = await _get_store()
+    if store is None:
+        return
+    try:
+        await store.delete(f"{kind}:{key}")
+    except Exception as exc:  # noqa: BLE001
+        log.warning("mcp.oauth.store_delete_failed", kind=kind, error=str(exc))
+
+
+async def _store_set_expiry(kind: str, key: str, expires: float) -> None:
+    store = await _get_store()
+    if store is None:
+        return
+    try:
+        await store.set_fields(
+            f"{kind}:{key}",
+            {"expires": expires, "expires_at": datetime.fromtimestamp(expires, tz=UTC)},
+        )
+    except Exception as exc:  # noqa: BLE001
+        log.warning("mcp.oauth.store_write_failed", kind=kind, error=str(exc))
+
+
+async def load_registered_clients() -> int:
+    """Fill the client cache from MongoDB at startup, so known clients can sign in again."""
+    store = await _get_store()
+    if store is None:
+        return 0
+    try:
+        docs = await store.list_kind("client", _MAX_REGISTERED_CLIENTS)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("mcp.oauth.store_read_failed", kind="client", error=str(exc))
+        return 0
+    now = time.time()
+    for doc in docs:
+        record = _from_document(doc)
+        if record.get("client_id") and record.get("expires", 0) >= now:
+            _registered_clients[record["client_id"]] = record
+    log.info("mcp.oauth.clients_loaded", count=len(_registered_clients))
+    return len(_registered_clients)
+
+
+async def _find_client(client_id: str) -> dict[str, Any] | None:
+    client = _registered_clients.get(client_id)
+    if client is None:
+        stored = await _store_get("client", client_id)
+        if isinstance(stored, dict) and stored.get("expires", 0) >= time.time():
+            client = stored
+            _registered_clients[client_id] = client
+    return client
+
+
+async def _touch_client(client_id: str) -> None:
+    client = await _find_client(client_id)
+    if client is None:
+        return
+    client["expires"] = time.time() + _CLIENT_TTL
+    await _store_set_expiry("client", client_id, client["expires"])
+
+
+async def _lookup_token(kind: str, cache: dict[str, dict[str, Any]], token: str) -> dict[str, Any] | None:
+    key = _hash(token)
+    now = time.time()
+    data = cache.get(key)
+    if data is None or now - data.get("_checked", 0) > _RECHECK_SECONDS:
+        stored = await _store_get(kind, key)
+        if stored is None:
+            cache.pop(key, None)
+            data = None
+        elif stored is not _UNAVAILABLE:
+            data = {**stored, "_checked": now}
+            cache[key] = data
+    if data is None:
+        return None
+    if data["expires"] < now:
+        cache.pop(key, None)
+        await _store_delete(kind, key)
+        return None
+    return data
+
+
+async def revoke_all_tokens() -> int:
+    """Delete every issued access and refresh token (clients stay registered)."""
+    _access_tokens.clear()
+    _refresh_tokens.clear()
+    store = await _get_store()
+    if store is None:
+        return 0
+    return await store.delete_kinds(["access", "refresh"])
 
 
 @dataclass
@@ -97,7 +267,7 @@ def _client_ip(request: Request) -> str:
 
 def _cleanup_expired() -> None:
     now = time.time()
-    for store in (_pending_auths, _auth_codes, _access_tokens, _registered_clients):
+    for store in (_pending_auths, _auth_codes, _access_tokens, _refresh_tokens, _registered_clients):
         expired = [k for k, v in store.items() if v.get("expires", 0) < now]
         for k in expired:
             del store[k]
@@ -185,7 +355,7 @@ def _as_metadata(request: Request) -> dict[str, Any]:
         "token_endpoint": f"{base}/mcp/oauth/token",
         "registration_endpoint": f"{base}/mcp/oauth/register",
         "response_types_supported": ["code"],
-        "grant_types_supported": ["authorization_code"],
+        "grant_types_supported": _grant_types(),
         "token_endpoint_auth_methods_supported": ["client_secret_post", "none"],
         "code_challenge_methods_supported": ["S256"],
         "scopes_supported": ["mcp:read", "mcp:write"],
@@ -269,17 +439,22 @@ async def register_client(request: Request) -> JSONResponse:
     if len(_registered_clients) >= _MAX_REGISTERED_CLIENTS:
         oldest = min(_registered_clients, key=lambda k: _registered_clients[k]["created_at"])
         del _registered_clients[oldest]
+        await _store_delete("client", oldest)
 
     client_id = secrets.token_urlsafe(24)
     client_secret = secrets.token_urlsafe(32)
-    _registered_clients[client_id] = {
+    # The secret is handed out because clients expect one; PKCE is what binds a
+    # code to its client, so only a hash is kept.
+    record = {
         "client_id": client_id,
-        "client_secret": client_secret,
+        "client_secret_hash": _hash(client_secret),
         "redirect_uris": redirect_uris,
         "client_name": client_name,
         "created_at": time.time(),
         "expires": time.time() + _CLIENT_TTL,
     }
+    _registered_clients[client_id] = record
+    await _store_put("client", client_id, record)
     log.info("mcp.oauth.client_registered", client_id=client_id, name=client_name)
     return JSONResponse(
         {
@@ -287,7 +462,7 @@ async def register_client(request: Request) -> JSONResponse:
             "client_secret": client_secret,
             "client_name": client_name,
             "redirect_uris": redirect_uris,
-            "grant_types": ["authorization_code"],
+            "grant_types": _grant_types(),
             "response_types": ["code"],
             "token_endpoint_auth_method": "client_secret_post",
         },
@@ -314,9 +489,9 @@ async def authorize(request: Request) -> Any:
     # match one it registered. Previously an empty/unknown client_id skipped
     # redirect_uri validation entirely, so an attacker-crafted authorize link
     # with redirect_uri=https://evil/ would receive the victim's auth code.
-    client = _registered_clients.get(client_id) if client_id else None
+    client = await _find_client(client_id) if client_id else None
     if client:
-        client["expires"] = time.time() + _CLIENT_TTL
+        await _touch_client(client_id)
     if client is None:
         return HTMLResponse("<h1>Error: Unknown or missing client_id</h1>", status_code=400)
     # Re-checked here too, so tightening the allowlist also covers clients
@@ -501,16 +676,19 @@ async def token_exchange(request: Request) -> JSONResponse:
         body = dict(form)
 
     grant_type = body.get("grant_type", "")
+    client_id = body.get("client_id", "")
+
+    if grant_type == "refresh_token" and _refresh_token_ttl():
+        return await _refresh_grant(str(body.get("refresh_token", "")), str(client_id))
+    if grant_type != "authorization_code":
+        return JSONResponse(
+            {"error": "unsupported_grant_type", "error_description": "Only authorization_code and refresh_token are supported"},
+            status_code=400,
+        )
+
     code = body.get("code", "")
     redirect_uri = body.get("redirect_uri", "")
     code_verifier = body.get("code_verifier", "")
-    client_id = body.get("client_id", "")
-
-    if grant_type != "authorization_code":
-        return JSONResponse(
-            {"error": "unsupported_grant_type", "error_description": "Only authorization_code is supported"},
-            status_code=400,
-        )
 
     if not code or code not in _auth_codes:
         return JSONResponse(
@@ -554,43 +732,124 @@ async def token_exchange(request: Request) -> JSONResponse:
                 status_code=400,
             )
 
-    access_token = secrets.token_urlsafe(48)
-    _access_tokens[access_token] = {
+    grant = {
         "client_id": client_id or auth_code["client_id"],
         "scope": auth_code["scope"],
         "identity": auth_code["identity"],
         "email": auth_code["email"],
         "ip": auth_code["ip"],
-        "expires": time.time() + _ACCESS_TOKEN_TTL,
+        "auth_time": time.time(),
     }
+    response = await _issue_tokens(grant)
 
     await log_oauth_event(
         event="token_issued",
         provider=oauth_providers.get_provider().name,
-        identity=auth_code["identity"],
-        email=auth_code["email"],
-        client_ip=auth_code["ip"],
-        granted_scope=auth_code["scope"],
-        mcp_client_id=client_id or auth_code["client_id"],
+        identity=grant["identity"],
+        email=grant["email"],
+        client_ip=grant["ip"],
+        granted_scope=grant["scope"],
+        mcp_client_id=grant["client_id"],
     )
+    return response
 
-    return JSONResponse({
+
+async def _issue_tokens(grant: dict[str, Any]) -> JSONResponse:
+    """Mint an access token (and a refresh token, unless switched off) for one grant."""
+    now = time.time()
+    access_token = secrets.token_urlsafe(48)
+    access = {**grant, "expires": now + _access_token_ttl()}
+    access_key = _hash(access_token)
+    _access_tokens[access_key] = {**access, "_checked": now}
+    await _store_put("access", access_key, access)
+
+    body: dict[str, Any] = {
         "access_token": access_token,
         "token_type": "Bearer",
-        "expires_in": _ACCESS_TOKEN_TTL,
-        "scope": auth_code["scope"],
-    })
+        "expires_in": _access_token_ttl(),
+        "scope": grant["scope"],
+    }
+    if _refresh_token_ttl():
+        refresh_token = secrets.token_urlsafe(48)
+        refresh = {**grant, "expires": now + _refresh_token_ttl()}
+        refresh_key = _hash(refresh_token)
+        _refresh_tokens[refresh_key] = {**refresh, "_checked": now}
+        await _store_put("refresh", refresh_key, refresh)
+        body["refresh_token"] = refresh_token
+    return JSONResponse(body, headers={"Cache-Control": "no-store"})
+
+
+async def _refresh_grant(refresh_token: str, client_id: str) -> JSONResponse:
+    """Swap a refresh token for a new access and refresh token (the old one is replaced)."""
+    invalid = JSONResponse(
+        {"error": "invalid_grant", "error_description": "Invalid or expired refresh token"},
+        status_code=400,
+    )
+    if not refresh_token:
+        return invalid
+    data = await _lookup_token("refresh", _refresh_tokens, refresh_token)
+    if data is None:
+        return invalid
+    if client_id and data["client_id"] and client_id != data["client_id"]:
+        return JSONResponse(
+            {"error": "invalid_grant", "error_description": "Client ID mismatch"},
+            status_code=400,
+        )
+    provider_name = oauth_providers.get_provider().name
+    if not _user_allowed(data["identity"], data["email"]):
+        await _drop_token("refresh", _refresh_tokens, refresh_token)
+        await log_oauth_event(
+            event="authorize_denied",
+            provider=provider_name,
+            identity=data["identity"],
+            email=data["email"],
+            reason="user_not_allowlisted",
+            mcp_client_id=data["client_id"],
+        )
+        return invalid
+
+    # Rotation: the old token keeps working for a short grace period only, in
+    # case the client never got this answer, then it lapses.
+    key = _hash(refresh_token)
+    grace_until = min(data["expires"], time.time() + _REFRESH_REUSE_GRACE)
+    if grace_until < data["expires"]:
+        data["expires"] = grace_until
+        await _store_set_expiry("refresh", key, grace_until)
+
+    grant = {k: data[k] for k in ("client_id", "scope", "identity", "email", "ip") if k in data}
+    grant["auth_time"] = data.get("auth_time", time.time())
+    response = await _issue_tokens(grant)
+    await _touch_client(grant["client_id"])
+
+    await log_oauth_event(
+        event="token_refreshed",
+        provider=provider_name,
+        identity=grant["identity"],
+        email=grant["email"],
+        client_ip=grant.get("ip"),
+        granted_scope=grant["scope"],
+        mcp_client_id=grant["client_id"],
+    )
+    return response
+
+
+async def _drop_token(kind: str, cache: dict[str, dict[str, Any]], token: str) -> None:
+    key = _hash(token)
+    cache.pop(key, None)
+    await _store_delete(kind, key)
 
 
 # ---------- Token Validation (used by auth middleware) ----------
 
-def get_oauth_token_info(token: str) -> TokenInfo | None:
-    """Look up an OAuth access token. Returns None if missing or expired."""
-    data = _access_tokens.get(token)
-    if not data:
+async def get_oauth_token_info(token: str) -> TokenInfo | None:
+    """Look up an OAuth access token. Returns None if missing, expired or no longer allowed."""
+    data = await _lookup_token("access", _access_tokens, token)
+    if data is None:
         return None
-    if data["expires"] < time.time():
-        del _access_tokens[token]
+    # Tokens now outlive restarts, so a user taken off MCP_ALLOWED_USERS has to
+    # lose access on their next request, not when the token runs out.
+    if not _user_allowed(data["identity"], data["email"]):
+        await _drop_token("access", _access_tokens, token)
         return None
     return TokenInfo(
         identity=data["identity"],

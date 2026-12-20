@@ -134,6 +134,12 @@ def create_app() -> FastAPI:
             import asyncio
             app.state.mcp_session_cm = _mcp_server.session_manager.run()
             await app.state.mcp_session_cm.__aenter__()
+            if not _mcp_auth_bypass:
+                # Clients registered before the restart can sign in again
+                # without registering anew; their tokens are read on demand.
+                from app.mcp.oauth import load_registered_clients
+
+                await load_registered_clients()
         # Warm up caches in background to improve first page load
         import asyncio
         asyncio.create_task(_warm_stats_cache())

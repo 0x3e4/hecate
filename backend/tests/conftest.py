@@ -59,3 +59,14 @@ def _in_memory_csaf(monkeypatch: pytest.MonkeyPatch) -> None:
             CsafDocumentRepository(FakeCollection(), FakeCollection()),
         ),
     )
+
+
+@pytest.fixture(autouse=True)
+def _in_memory_mcp_oauth(monkeypatch: pytest.MonkeyPatch) -> None:
+    """MCP OAuth keeps clients and tokens in MongoDB; give every test its own empty store."""
+    from app.mcp import oauth
+    from app.repositories.mcp_oauth_repository import McpOAuthRepository
+
+    monkeypatch.setattr(oauth, "_store", McpOAuthRepository(FakeCollection()))
+    oauth._access_tokens.clear()
+    oauth._refresh_tokens.clear()

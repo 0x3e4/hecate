@@ -561,6 +561,7 @@ poetry run python -m app.cli purge-malware  --ecosystem <eco> [--dry-run] # dele
 poetry run python -m app.cli reindex-opensearch
 poetry run python -m app.cli compact-history [--dry-run] [--limit N] [--start-after ID] [--pause S]  # shrink legacy change-history entries
 poetry run python -m app.cli scrub-audit-credentials [--dry-run]  # mask URL credentials in audit entries written before 2026-11
+poetry run python -m app.cli mcp-revoke-tokens  # delete every MCP access and refresh token (every MCP client signs in again)
 ```
 
 ## Frontend architecture

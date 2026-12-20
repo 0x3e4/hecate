@@ -105,7 +105,7 @@ class MCPAuthMiddleware:
 
         from app.mcp.oauth import get_oauth_token_info
 
-        info = get_oauth_token_info(token)
+        info = await get_oauth_token_info(token)
         if info is None:
             await self._send_401(send, resource_metadata_url)
             log.warning(

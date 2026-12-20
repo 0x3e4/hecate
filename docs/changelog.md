@@ -26,6 +26,10 @@ generated from it on every semver tag. The format follows
 - Inventory → Products: **Add product** sits in the **Configuration management** header, like **Add system** on the Systems tab, and the **Runs on** / **Products on it** pickers list what is already linked first.
 - VEX documents in `vex/` regenerated from images built on 2026-12-18 with the day's OS packages. Frontend and docs images have no findings left (Alpine's busybox fix for CVE-2025-60876 is in). Four new SQLite CVEs that Debian has not fixed yet are `not_affected` in the backend, which never loads the library, and `under_investigation` in the scanner, which does.
 
+### Fixed
+
+- **MCP sign-ins no longer lapse**: MCP clients such as Claude lost their connection after 24 hours at most, and on every backend restart or update, because registered clients and tokens lived only in the backend's memory and Hecate issued no refresh tokens. Clients and tokens now live in MongoDB (collection `mcp_oauth`, tokens only as SHA-256 hashes), and every access token comes with a refresh token: the client renews its access before it runs out, each refresh replaces the refresh token, and one left unused for 30 days lapses (`MCP_ACCESS_TOKEN_TTL_HOURS`, default 24, `MCP_REFRESH_TOKEN_TTL_DAYS`, default 30, `0` switches refresh tokens off; audited as `token_refreshed`). Since a restart no longer signs anyone out, a user taken off `MCP_ALLOWED_USERS` loses access on their next request, and the new CLI command `mcp-revoke-tokens` signs out every client. Clients connected before this version sign in once more after the update. [docs](integrations/mcp.md#how-long-a-sign-in-lasts)
+
 ## [2.7.1] - 2026-12-17
 
 ### Changed

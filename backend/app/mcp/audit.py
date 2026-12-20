@@ -113,7 +113,7 @@ async def log_oauth_event(
 ) -> None:
     """Log an MCP OAuth event to structlog and the web audit log.
 
-    `event` values: authorize_initiated, authorize_success, authorize_denied, token_issued.
+    `event` values: authorize_initiated, authorize_success, authorize_denied, token_issued, token_refreshed.
     """
     now = datetime.now(tz=UTC)
     log.info(

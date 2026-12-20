@@ -208,6 +208,8 @@ walkthrough and the in-app MCP page (`/info/mcp`) for the live OAuth metadata.
 | `MCP_MAX_CONCURRENT_CONNECTIONS` | `20` | Concurrent connection cap. |
 | `MCP_PUBLIC_URL` | (empty) | Pin the base URL in OAuth metadata behind tricky proxies. |
 | `MCP_AUTH_DISABLED` | `false` | **DEV ONLY** — bypass OAuth, grant every request read+write. |
+| `MCP_ACCESS_TOKEN_TTL_HOURS` | `24` | Lifetime of an MCP access token. |
+| `MCP_REFRESH_TOKEN_TTL_DAYS` | `30` | An MCP refresh token lapses after this many days without use; each refresh replaces it. `0` = no refresh tokens. |
 
 ## SCA scanning
 
