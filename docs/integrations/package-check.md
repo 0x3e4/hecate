@@ -72,7 +72,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-HECATE_URL = os.environ.get("HECATE_URL", "https://hecate.pw").rstrip("/")
+HECATE_URL = os.environ.get("HECATE_URL", "https://demo.hecate.pw").rstrip("/")
 API_KEY = os.environ.get("HECATE_API_KEY")  # only needed when the instance requires a login
 FAIL_CLOSED = os.environ.get("HECATE_FAIL_CLOSED") == "1"
 
@@ -182,11 +182,11 @@ and register it in `~/.claude/settings.json` (or the project's `.claude/settings
       }
     ]
   },
-  "env": { "HECATE_URL": "https://hecate.pw" }
+  "env": { "HECATE_URL": "https://demo.hecate.pw" }
 }
 ```
 
-Point `HECATE_URL` at your own instance; `https://hecate.pw` is the public demo. The hook is
+Point `HECATE_URL` at your own instance; `https://demo.hecate.pw` is the public demo. The hook is
 deliberately fail-open: when Hecate can't be reached the command runs, unless `HECATE_FAIL_CLOSED=1`.
 A check never waits longer than `PACKAGE_CHECK_RELEASE_TIMEOUT_SECONDS` (5) for registry data; past that the
 verdict rests on the advisories alone. Callers without a session get `PACKAGE_CHECK_RATE_PER_MINUTE` (120)

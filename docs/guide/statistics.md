@@ -85,7 +85,7 @@ the points when the chart has focus.
 
 The same data is available as an API: `GET /api/v1/stats/timeline?from=2026-01-01&to=2026-04-01&tz=Europe/Vienna`
 returns the buckets (`interval=auto|day|week|month`), the chosen interval and the count published
-before `from`. Try it on [hecate.pw](https://hecate.pw/api/v1/stats/timeline?from=2026-01-01&tz=Europe/Vienna).
+before `from`. Try it on [demo.hecate.pw](https://demo.hecate.pw/api/v1/stats/timeline?from=2026-01-01&tz=Europe/Vienna).
 
 ### Shares
 

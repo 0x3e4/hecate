@@ -318,7 +318,7 @@ The share button in the page header takes the entry elsewhere:
 
 The links point at the address you opened Hecate under. On an internal instance, people outside your
 network can't open them, so a post on a public network is mostly useful from a public instance like
-[hecate.pw](https://hecate.pw). The copy button next to the share button copies a compact text block — IDs, severity,
+[demo.hecate.pw](https://demo.hecate.pw). The copy button next to the share button copies a compact text block — IDs, severity,
 vendors, products, the summary and the link — for quick pasting into a ticket or chat.
 
 ## Where to go next

@@ -11,7 +11,7 @@ Download it from the scan's **SBOM** tab with **CycloneDX + vulnerabilities**, o
 
 ```bash
 curl -o shop.cdx.json \
-  "https://hecate.pw/api/v1/scans/<scanId>/sbom/export?format=cyclonedx-json&vulnerabilities=true"
+  "https://demo.hecate.pw/api/v1/scans/<scanId>/sbom/export?format=cyclonedx-json&vulnerabilities=true"
 ```
 
 It is the ordinary CycloneDX 1.5 SBOM, with a `vulnerabilities` array added. Each entry is one
