@@ -29,6 +29,7 @@ generated from it on every semver tag. The format follows
 ### Fixed
 
 - **MCP sign-ins no longer lapse**: MCP clients such as Claude lost their connection after 24 hours at most, and on every backend restart or update, because registered clients and tokens lived only in the backend's memory and Hecate issued no refresh tokens. Clients and tokens now live in MongoDB (collection `mcp_oauth`, tokens only as SHA-256 hashes), and every access token comes with a refresh token: the client renews its access before it runs out, each refresh replaces the refresh token, and one left unused for 30 days lapses (`MCP_ACCESS_TOKEN_TTL_HOURS`, default 24, `MCP_REFRESH_TOKEN_TTL_DAYS`, default 30, `0` switches refresh tokens off; audited as `token_refreshed`). Since a restart no longer signs anyone out, a user taken off `MCP_ALLOWED_USERS` loses access on their next request, and the new CLI command `mcp-revoke-tokens` signs out every client. Clients connected before this version sign in once more after the update. [docs](integrations/mcp.md#how-long-a-sign-in-lasts)
+- Dashboard, **Needs attention**: a followed service's state takes the same column and size as a severity, without the dot, so service names start where the CVE ids do, also on a phone; with services in the panel the column is a little wider for every row.
 
 ## [2.7.1] - 2026-12-17
 

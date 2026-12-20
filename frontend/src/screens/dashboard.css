@@ -41,10 +41,10 @@
 .dashboard-triage-note { margin-bottom: var(--space-xs); padding-inline: var(--space-sm); color: var(--color-muted); font-size: var(--text-xs); }
 .dashboard-triage-list { margin: 0; padding: 0; list-style: none; }
 .dashboard-triage-list > li + li { border-top: var(--rule-hair) solid var(--color-rule); }
-.dashboard-triage-row { position: relative; display: grid; grid-template-columns: 4.75rem minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-sm); min-height: 48px; padding: var(--space-2xs) var(--space-sm); font-size: var(--text-sm); transition: background-color var(--dur-micro) var(--ease-out); }
+.dashboard-triage-row { position: relative; display: grid; grid-template-columns: var(--triage-tag, 4.75rem) minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-sm); min-height: 48px; padding: var(--space-2xs) var(--space-sm); font-size: var(--text-sm); transition: background-color var(--dur-micro) var(--ease-out); }
 .dashboard-triage-row:hover { background: var(--overlay-1); }
 .dashboard-triage-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
-.dashboard-triage-row--lead { grid-template-columns: 0.875rem 4.75rem minmax(0, 1fr) auto; }
+.dashboard-triage-row--lead { grid-template-columns: 0.875rem var(--triage-tag, 4.75rem) minmax(0, 1fr) auto; }
 summary.dashboard-triage-row { color: var(--color-ink); cursor: pointer; list-style: none; }
 summary.dashboard-triage-row::-webkit-details-marker { display: none; }
 summary.dashboard-triage-row .dashboard-disclosure-icon { color: var(--color-muted); }
@@ -193,8 +193,8 @@ details[open] > summary .dashboard-disclosure-icon { transform: rotate(90deg); }
   .dashboard-stats .stat { flex: 1 1 auto; }
   .dashboard-stats .stat:has(dd[class*="sev-"]) { order: 2; }
   .dashboard-triage-panel .ui-section-head, .dashboard-triage-note { padding-inline: var(--space-xs); }
-  .dashboard-triage-row { grid-template-columns: 4.75rem minmax(0, 1fr); padding-inline: var(--space-xs); }
-  .dashboard-triage-row--lead { grid-template-columns: 0.875rem 4.75rem minmax(0, 1fr); }
+  .dashboard-triage-row { grid-template-columns: var(--triage-tag, 4.75rem) minmax(0, 1fr); padding-inline: var(--space-xs); }
+  .dashboard-triage-row--lead { grid-template-columns: 0.875rem var(--triage-tag, 4.75rem) minmax(0, 1fr); }
   .dashboard-triage-side { grid-column: 2 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-top: var(--space-3xs); }
   .dashboard-triage-row--lead .dashboard-triage-side { grid-column: 3; }
   .dashboard-triage-chips { justify-content: flex-start; }

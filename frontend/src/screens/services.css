@@ -72,12 +72,14 @@ a.services-event-title svg { display: inline; inline-size: 0.8em; block-size: 0.
 .services-event-service { display: block; color: var(--color-ink-2); font-size: var(--text-xs); font-weight: 600; }
 .cert-services-more, .services-more { margin-top: var(--space-sm); }
 .services-critical-field input { flex: none; width: auto; margin: 0; }
-/* Dashboard, Needs attention: a state word is longer than a severity word */
-.dashboard-triage-row.dashboard-triage-row--service { grid-template-columns: 8rem minmax(0, 1fr) auto; }
-.dashboard-triage-row--service .service-state { white-space: normal; }
-@media (max-width: 40rem) {
-  .dashboard-triage-row.dashboard-triage-row--service { grid-template-columns: 6.5rem minmax(0, 1fr); }
-}
+/* Dashboard, Needs attention: services and CVEs share one tag column, so a service's name starts
+   where the CVE ids do. A state word is longer than a severity word, so with services in the panel
+   the column grows for every row ("Beeinträchtigt" fits). The state is set like a severity: its size,
+   no dot (the word says it); a longer word wraps (hyphenated in German). */
+.dashboard-triage-panel:has(.dashboard-triage-row--service) { --triage-tag: 5.25rem; }
+.dashboard-triage-row--service .service-state,
+.dashboard-triage-row--service > .dashboard-triage-when:first-child { font-size: var(--text-xs); white-space: normal; -webkit-hyphens: auto; hyphens: auto; }
+.dashboard-triage-row--service .service-state::before { content: none; }
 /* Services page: the event list gets its own container so its narrow layout applies there too */
 .services-news { container-type: inline-size; }
 .services-news-filters { margin-bottom: var(--space-sm); }
