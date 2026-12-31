@@ -24,6 +24,8 @@ generated from it on every semver tag. The format follows
 
 ### Changed
 
+- Scanner: Grype 0.124.0 and Syft 1.58.0, built with Go 1.27.5, which clears the Go standard-library CVEs of the 0.122.1 / 1.57.2 binaries; OSV Scanner 2.8.1. Dive and Dockle are built with klauspost/compress 1.20.2 (CVE-2026-116591), Dive, OSV Scanner and Skopeo with OpenTelemetry 1.48.0. Each release is at least a week old. Waiting on upstream: x/net 0.64 in Grype and Syft, OpenTelemetry 1.48 in Trivy, mcp and wcmatch under Semgrep (1.190 still pins both), YamlDotNet and SharpCompress in DevSkim, docker/docker in Dive and Dockle.
+- Frontend and docs images: busybox 1.37.0-r35 from Alpine (CVE-2026-124747, CVE-2026-38755, CVE-2025-60876).
 - **Severity by source**: each source's CVSS vector sits on its own line under the source, across the table, instead of in a fifth column that a phone squeezed to a few characters per line. It breaks only between metrics and leaves out metrics set to `X` (not defined); the link carries the full vector.
 - Details sidebar: Vendors, Products and Versions scroll after the same height (16rem). Versions used to scroll after 10rem while products ran on.
 - Inventory → Products: **Add product** sits in the **Configuration management** header, like **Add system** on the Systems tab, and the **Runs on** / **Products on it** pickers list what is already linked first.

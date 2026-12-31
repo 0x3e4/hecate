@@ -13,8 +13,8 @@
 set -euo pipefail
 
 TRIVY_IMAGE=aquasec/trivy:0.77.0
-GRYPE_IMAGE=anchore/grype:v0.122.1
-SYFT_IMAGE=anchore/syft:v1.57.2
+GRYPE_IMAGE=anchore/grype:v0.124.0
+SYFT_IMAGE=anchore/syft:v1.58.0
 GO_IMAGE=golang:1.27.5-trixie
 GOVULNCHECK_VERSION=v1.11.0
 

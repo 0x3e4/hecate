@@ -1,6 +1,6 @@
 FROM aquasec/trivy:0.77.0 AS trivy
-FROM anchore/grype:v0.122.1 AS grype
-FROM anchore/syft:v1.57.2 AS syft
+FROM anchore/grype:v0.124.0 AS grype
+FROM anchore/syft:v1.58.0 AS syft
 
 # dive and dockle have had no release since early 2025, and their release
 # binaries carry Go 1.24.1 / 1.22.10 and old x/net, compress and xz modules.
@@ -17,8 +17,9 @@ ARG DIVE_COMMIT=fe98c8a2eb08c443a36e3cc7568078909e298433
 RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${DIVE_VERSION} https://github.com/wagoodman/dive.git dive \
     && cd dive && test "$(git rev-parse HEAD)" = "${DIVE_COMMIT}" \
     && go get golang.org/x/net@v0.65.0 golang.org/x/text@v0.45.0 golang.org/x/sys@v0.51.0 \
-        github.com/klauspost/compress@v1.18.7 github.com/go-viper/mapstructure/v2@v2.4.0 \
+        github.com/klauspost/compress@v1.20.2 github.com/go-viper/mapstructure/v2@v2.4.0 \
         github.com/docker/docker@v28.5.2+incompatible github.com/docker/cli@v29.2.0+incompatible \
+        go.opentelemetry.io/otel@v1.48.0 go.opentelemetry.io/otel/trace@v1.48.0 \
     && go mod tidy \
     && go build -ldflags "-s -w -X main.version=${DIVE_VERSION}" -o /out/dive .
 ARG DOCKLE_VERSION=0.4.15
@@ -26,14 +27,14 @@ ARG DOCKLE_COMMIT=54368575d2a0c34a82fb05c904b8207284a64891
 RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${DOCKLE_VERSION} https://github.com/goodwithtech/dockle.git dockle \
     && cd dockle && test "$(git rev-parse HEAD)" = "${DOCKLE_COMMIT}" \
     && go get golang.org/x/net@v0.65.0 golang.org/x/text@v0.45.0 golang.org/x/sys@v0.51.0 golang.org/x/oauth2@v0.27.0 \
-        github.com/klauspost/compress@v1.18.7 github.com/ulikunitz/xz@v0.5.18 github.com/moby/sys/user@v0.4.1 \
+        github.com/klauspost/compress@v1.20.2 github.com/ulikunitz/xz@v0.5.18 github.com/moby/sys/user@v0.4.1 \
     && go mod tidy \
     && go build -ldflags "-s -w -X github.com/goodwithtech/dockle/pkg.version=${DOCKLE_VERSION}" -o /out/dockle ./cmd/dockle
-ARG OSV_SCANNER_VERSION=2.7.1
-ARG OSV_SCANNER_COMMIT=02f96a40691c2d155fdda799af436e111231e365
+ARG OSV_SCANNER_VERSION=2.8.1
+ARG OSV_SCANNER_COMMIT=1ee9155198d8701459969e99cf07c9520a7f2111
 RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${OSV_SCANNER_VERSION} https://github.com/google/osv-scanner.git osv-scanner \
     && cd osv-scanner && test "$(git rev-parse HEAD)" = "${OSV_SCANNER_COMMIT}" \
-    && go get golang.org/x/net@v0.65.0 \
+    && go get golang.org/x/net@v0.65.0 go.opentelemetry.io/otel@v1.48.0 go.opentelemetry.io/otel/trace@v1.48.0 \
     && go mod tidy \
     && go build -ldflags "-s -w -X github.com/google/osv-scanner/v2/internal/version.OSVVersion=${OSV_SCANNER_VERSION}" \
         -o /out/osv-scanner ./cmd/osv-scanner
@@ -49,6 +50,7 @@ RUN git -c advice.detachedHead=false clone -q --depth 1 --branch v${SKOPEO_VERSI
     && cd skopeo && test "$(git rev-parse HEAD)" = "${SKOPEO_COMMIT}" \
     && go get github.com/go-jose/go-jose/v4@v4.1.9 golang.org/x/crypto@v0.61.0 golang.org/x/net@v0.65.0 \
         golang.org/x/text@v0.45.0 golang.org/x/sys@v0.51.0 google.golang.org/grpc@v1.85.1 \
+        go.opentelemetry.io/otel@v1.48.0 go.opentelemetry.io/otel/trace@v1.48.0 \
     && go mod tidy && go mod vendor \
     && go build -tags "containers_image_openpgp exclude_graphdriver_btrfs exclude_graphdriver_devicemapper" \
         -ldflags "-s -w" -o /out/skopeo ./cmd/skopeo
