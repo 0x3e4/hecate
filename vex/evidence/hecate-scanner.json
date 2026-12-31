@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/0x3e4/hecate-scanner@sha256:4c6e4578361096bcafa15d7e9b79af17907edd2a9fb0765d8bdd6cac6673e186",
+  "image": "hecate-scanner@sha256:414e3c3dfeb218523fe64685ae7672d7df115e232e6af0cfb2ea296ea3a4055e",
   "collectedWith": "vex/tools/collect.sh",
   "loadedPackages": [
     "coreutils",
@@ -66,9 +66,6 @@
         "GO-2026-5617",
         "GO-2026-5668",
         "GO-2026-5746",
-        "GO-2026-6865",
-        "GO-2026-6974",
-        "GO-2026-6975",
         "GO-2026-7067"
       ],
       "moduleOnly": []
@@ -83,7 +80,6 @@
         "GO-2026-5668",
         "GO-2026-5746",
         "GO-2026-6778",
-        "GO-2026-6865",
         "GO-2026-6975",
         "GO-2026-7067"
       ],
@@ -105,13 +101,6 @@
     },
     "grype": {
       "vulnerableFunctionsPresent": [
-        "GO-2026-5932",
-        "GO-2026-6859",
-        "GO-2026-6905",
-        "GO-2026-7037",
-        "GO-2026-7038",
-        "GO-2026-7039",
-        "GO-2026-7049",
         "GO-2026-7051",
         "GO-2026-7052"
       ],
@@ -122,29 +111,17 @@
       "moduleOnly": []
     },
     "osv-scanner": {
-      "vulnerableFunctionsPresent": [
-        "GO-2026-6974",
-        "GO-2026-6975"
-      ],
+      "vulnerableFunctionsPresent": [],
       "moduleOnly": []
     },
     "skopeo": {
       "vulnerableFunctionsPresent": [
-        "GO-2026-6778",
-        "GO-2026-6974",
-        "GO-2026-6975"
+        "GO-2026-6778"
       ],
       "moduleOnly": []
     },
     "syft": {
       "vulnerableFunctionsPresent": [
-        "GO-2026-5932",
-        "GO-2026-6859",
-        "GO-2026-6905",
-        "GO-2026-7037",
-        "GO-2026-7038",
-        "GO-2026-7039",
-        "GO-2026-7049",
         "GO-2026-7051",
         "GO-2026-7052"
       ],
@@ -166,8 +143,9 @@
     }
   },
   "statementBasis": {
-    "assessment": 82,
-    "govulncheck": 48,
-    "runtime-evidence": 351
+    "assessment": 77,
+    "default": 4,
+    "govulncheck": 22,
+    "runtime-evidence": 414
   }
 }

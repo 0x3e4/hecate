@@ -3,8 +3,77 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-docs.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-18T18:20:43Z",
-  "version": 7,
+  "timestamp": "2026-12-31T14:02:24Z",
+  "version": 8,
   "tooling": "vex/tools/generate.py",
-  "statements": []
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120664"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-docs?repository_url=ghcr.io/0x3e4/hecate-docs",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3@3.5.10-r0"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3@3.5.10-r0"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "openssl is in use: the nginx serving the documentation site loads or runs libcrypto3, libssl3 (runtime evidence). Not analysed per CVE yet. No fixed version known. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157324"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-docs?repository_url=ghcr.io/0x3e4/hecate-docs",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh@1.37.0-r35"
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox@1.37.0-r35"
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client@1.37.0-r35"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in busybox httpd's CGI handling. nginx serves both images; busybox httpd never runs and there are no CGI scripts."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157325"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-docs?repository_url=ghcr.io/0x3e4/hecate-docs",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh@1.37.0-r35"
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox@1.37.0-r35"
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client@1.37.0-r35"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "The flaw sends credentials from the URL to the host of a cross-origin redirect. The only wget call is the compose health check of the docs service, a fixed http://127.0.0.1/ with no credentials, answered by the image's own nginx."
+    }
+  ]
 }

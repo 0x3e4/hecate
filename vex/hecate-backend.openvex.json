@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-backend.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-18T18:20:43Z",
-  "version": 12,
+  "timestamp": "2026-12-31T14:02:24Z",
+  "version": 13,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -785,6 +785,29 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-107495"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-107784"
       },
       "products": [
@@ -1147,6 +1170,29 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-120664"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-121481"
       },
       "products": [
@@ -1190,6 +1236,52 @@
       ],
       "status": "under_investigation",
       "status_notes": "gcc-14 is in use: the backend (uvicorn) process loads or runs libgcc-s1 (runtime evidence). Not analysed per CVE yet. No fix available: no fixed package has been released yet; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-133887"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136763"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {
@@ -1433,6 +1525,60 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-147483"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:generic/python@3.14.11"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in how http.client picks one of several Content-Length headers in a response. The backend makes every outbound request with httpx, whose HTTP/1.1 parser is h11 (backend/app/services/http/), and does not import http.client or urllib.request."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-147836"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-147837"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base@5.40.1-6+deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "perl-base is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-148636"
       },
       "products": [
@@ -1651,6 +1797,510 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-156327"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-156328"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-156329"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-156330"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-156331"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-156332"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-156333"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-156334"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-156335"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159445"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159446"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159447"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159448"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159449"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159450"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159451"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159452"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159453"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159454"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159455"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159456"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159457"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159458"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159459"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159460"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159502"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159503"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-159504"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-16052"
       },
       "products": [
@@ -1666,6 +2316,150 @@
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "impact_statement": "The flaw needs attacker-controlled cookie attribute values in http.cookies.Morsel. The backend sets two cookies (the sign-in and session cookies in backend/app/api/v1/auth.py) with fixed attributes and server-generated values; the sidecar sets none."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-161338"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-161339"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-162305"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-162306"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-162307"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-162312"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-162442"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-162672"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u2"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libsqlite3-0 is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
     },
     {
       "vulnerability": {
@@ -2064,6 +2858,29 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "tar is part of the base image, but the backend (uvicorn) process never loads or runs it: it is neither mapped by the service's process nor in the ldd closure of any program the service executes (see vex/evidence/hecate-backend.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-72896"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/hecate-backend?repository_url=ghcr.io/0x3e4/hecate-backend",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1"
+            },
+            {
+              "@id": "pkg:deb/debian/openssl@3.5.10-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "openssl is in use: the backend (uvicorn) process loads or runs libssl3t64 (runtime evidence). Not analysed per CVE yet. No fix available: the distribution has deferred the fix; the distribution will not fix it in this release (rated minor). The image takes distribution fixes at build time (apk/apt-get upgrade)."
     },
     {
       "vulnerability": {

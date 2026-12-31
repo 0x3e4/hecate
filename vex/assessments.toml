@@ -235,6 +235,24 @@ impact = "The sidecar's http.client users are urllib.request calls to fixed host
 reviewed = 2026-11-26
 
 [[statement]]
+images = ["backend"]
+packages = ["python"]
+vulnerabilities = ["CVE-2026-147483"]
+status = "not_affected"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The flaw is in how http.client picks one of several Content-Length headers in a response. The backend makes every outbound request with httpx, whose HTTP/1.1 parser is h11 (backend/app/services/http/), and does not import http.client or urllib.request."
+reviewed = 2026-12-31
+
+[[statement]]
+images = ["scanner"]
+packages = ["python"]
+vulnerabilities = ["CVE-2026-147483"]
+status = "not_affected"
+justification = "vulnerable_code_cannot_be_controlled_by_adversary"
+impact = "The flaw needs a response with several Content-Length headers, which splits responses behind a proxy. The sidecar's http.client users are urllib.request calls to fixed hosts over verified TLS: pypi.org's JSON API when pinning requirements files (_get_latest_pypi_version in scanner/app/scanners.py) and HEAD requests to the package registries for typosquatting checks (scanner/app/malware_detector/typosquatting.py). No one between them can add a header."
+reviewed = 2026-12-31
+
+[[statement]]
 images = ["backend", "scanner"]
 packages = ["python"]
 vulnerabilities = ["CVE-2026-124249"]
@@ -292,10 +310,10 @@ reviewed = 2026-11-05
 [[statement]]
 images = ["scanner"]
 packages = ["wcmatch"]
-vulnerabilities = ["CVE-2026-132276"]
+vulnerabilities = ["CVE-2026-132276", "CVE-2026-141598"]
 status = "affected"
-action = "wcmatch is in the scanner as a dependency of Semgrep, which matches every file path of the scanned tree against its ignore and include globs. A repository can name files so that one comparison backtracks for a long time (CPU denial of service, no code execution). Semgrep runs as its own process under SEMGREP_TIMEOUT_SECONDS (scanner/app/scanners.py), so a hostile tree costs at most that scan's Semgrep result. Fixed in wcmatch 11.2, which arrives when Semgrep allows it."
-reviewed = 2026-11-26
+action = "wcmatch is in the scanner as a dependency of Semgrep, which matches every file path of the scanned tree against its ignore and include globs. A repository can name files so that one comparison backtracks for a long time (CPU denial of service, no code execution). Semgrep runs as its own process under SEMGREP_TIMEOUT_SECONDS (scanner/app/scanners.py), so a hostile tree costs at most that scan's Semgrep result. Fixed in wcmatch 11.2 (CVE-2026-132276) and 13.0 (CVE-2026-141598, patterns with three or more globstar segments); Semgrep 1.190 still requires wcmatch ~=8.3, so both arrive when Semgrep allows it."
+reviewed = 2026-12-31
 
 # ------------------------------------------------------------------ frontend, docs: busybox
 
@@ -307,6 +325,24 @@ status = "not_affected"
 justification = "vulnerable_code_cannot_be_controlled_by_adversary"
 impact = "The flaw is in busybox wget's request line. Nothing in the image calls wget with outside input; the only call is the compose health check of the docs service, a fixed http://127.0.0.1/."
 reviewed = 2026-11-05
+
+[[statement]]
+images = ["frontend", "docs"]
+packages = ["busybox"]
+vulnerabilities = ["CVE-2026-157324"]
+status = "not_affected"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The flaw is in busybox httpd's CGI handling. nginx serves both images; busybox httpd never runs and there are no CGI scripts."
+reviewed = 2026-12-31
+
+[[statement]]
+images = ["frontend", "docs"]
+packages = ["busybox"]
+vulnerabilities = ["CVE-2026-157325"]
+status = "not_affected"
+justification = "vulnerable_code_cannot_be_controlled_by_adversary"
+impact = "The flaw sends credentials from the URL to the host of a cross-origin redirect. The only wget call is the compose health check of the docs service, a fixed http://127.0.0.1/ with no credentials, answered by the image's own nginx."
+reviewed = 2026-12-31
 
 # ------------------------------------------------------------------ frontend, docs: OpenSSL in nginx
 # nginx links libssl / libcrypto, but neither image configures TLS: the
@@ -470,3 +506,12 @@ status = "not_affected"
 justification = "vulnerable_code_not_in_execute_path"
 impact = "The flaw is in the attribute-length truncation of recorded spans and log records. No OpenTelemetry SDK is set up in the sidecar (no OTEL_* exporter in its environment, Go telemetry off), so the tools' tracers are no-ops and record no attributes."
 reviewed = 2026-11-26
+
+[[statement]]
+images = ["scanner"]
+packages = ["go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc", "go.opentelemetry.io/otel/exporters/otlp/otlptrace", "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"]
+vulnerabilities = ["CVE-2026-162186", "CVE-2026-162188", "CVE-2026-162195"]
+status = "not_affected"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "All three are in Trivy's OTLP exporters: the retry loop on a collector's Retry-After, the encoding of exported strings, and error messages about a malformed OTEL_EXPORTER_OTLP_*_HEADERS. The exporters only start when an OTLP endpoint is configured; the sidecar sets no OTEL_* variable and runs `trivy image` / `trivy fs` without telemetry flags, so nothing is exported. Fixed in 1.48.0, which arrives with the next Trivy release."
+reviewed = 2026-12-31

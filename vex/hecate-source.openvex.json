@@ -3,8 +3,8 @@
   "@id": "https://github.com/0x3e4/hecate/blob/main/vex/hecate-source.openvex.json",
   "author": "Hecate maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-17T14:40:59Z",
-  "version": 9,
+  "timestamp": "2026-12-31T14:02:24Z",
+  "version": 10,
   "tooling": "vex/tools/generate.py",
   "statements": [
     {
@@ -27,6 +27,90 @@
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "impact_statement": "KaTeX comes with mermaid 11 into the lazily loaded diagram chunk. The flaw lets an already existing prototype pollution switch on KaTeX's `trust` option; mermaid renders with `trust` off and the frontend has no known prototype-pollution flaw, so there is nothing to build on. KaTeX 0.18.2 arrives with mermaid 12."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-162207",
+        "aliases": [
+          "GHSA-p9q2-3w37-w9wr"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:github/0x3e4/hecate",
+          "subcomponents": [
+            {
+              "@id": "pkg:npm/minimatch@11.0.10"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "minimatch 10 is only a dependency of the ESLint toolchain (frontend devDependencies). It runs on the maintainers' and CI's own lint configuration and never ships: the frontend image contains only the built static files."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-162209",
+        "aliases": [
+          "GHSA-x3pc-7mcg-p4r2"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:github/0x3e4/hecate",
+          "subcomponents": [
+            {
+              "@id": "pkg:npm/minimatch@11.0.10"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "minimatch 10 is only a dependency of the ESLint toolchain (frontend devDependencies). It runs on the maintainers' and CI's own lint configuration and never ships: the frontend image contains only the built static files."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-162211",
+        "aliases": [
+          "GHSA-49wm-jrhm-7jr8"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:github/0x3e4/hecate",
+          "subcomponents": [
+            {
+              "@id": "pkg:npm/minimatch@11.0.10"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "minimatch 10 is only a dependency of the ESLint toolchain (frontend devDependencies). It runs on the maintainers' and CI's own lint configuration and never ships: the frontend image contains only the built static files."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-162249",
+        "aliases": [
+          "GHSA-2mvf-44v5-7m6v"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:github/0x3e4/hecate",
+          "subcomponents": [
+            {
+              "@id": "pkg:npm/minimatch@11.0.10"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "minimatch 10 is only a dependency of the ESLint toolchain (frontend devDependencies). It runs on the maintainers' and CI's own lint configuration and never ships: the frontend image contains only the built static files."
     }
   ]
 }

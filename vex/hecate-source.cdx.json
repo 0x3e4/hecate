@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:1e24f03b-8051-59f3-91ea-f4d8adcb703b",
-  "version": 9,
+  "serialNumber": "urn:uuid:2743131d-d689-56eb-b68e-fa5a7c94164e",
+  "version": 10,
   "metadata": {
-    "timestamp": "2026-12-17T14:40:59Z",
+    "timestamp": "2026-12-31T14:02:24Z",
     "tools": {
       "components": [
         {
@@ -33,6 +33,13 @@
       "name": "katex",
       "version": "0.16.47",
       "purl": "pkg:npm/katex@0.16.47"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/minimatch@11.0.10",
+      "name": "minimatch",
+      "version": "11.0.10",
+      "purl": "pkg:npm/minimatch@11.0.10"
     }
   ],
   "vulnerabilities": [
@@ -51,6 +58,90 @@
       "references": [
         {
           "id": "GHSA-238p-pmpm-9mq7",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162207",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "minimatch 10 is only a dependency of the ESLint toolchain (frontend devDependencies). It runs on the maintainers' and CI's own lint configuration and never ships: the frontend image contains only the built static files."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/minimatch@11.0.10"
+        }
+      ],
+      "references": [
+        {
+          "id": "GHSA-p9q2-3w37-w9wr",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162209",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "minimatch 10 is only a dependency of the ESLint toolchain (frontend devDependencies). It runs on the maintainers' and CI's own lint configuration and never ships: the frontend image contains only the built static files."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/minimatch@11.0.10"
+        }
+      ],
+      "references": [
+        {
+          "id": "GHSA-x3pc-7mcg-p4r2",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162211",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "minimatch 10 is only a dependency of the ESLint toolchain (frontend devDependencies). It runs on the maintainers' and CI's own lint configuration and never ships: the frontend image contains only the built static files."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/minimatch@11.0.10"
+        }
+      ],
+      "references": [
+        {
+          "id": "GHSA-49wm-jrhm-7jr8",
+          "source": {
+            "name": "alias"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162249",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "minimatch 10 is only a dependency of the ESLint toolchain (frontend devDependencies). It runs on the maintainers' and CI's own lint configuration and never ships: the frontend image contains only the built static files."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/minimatch@11.0.10"
+        }
+      ],
+      "references": [
+        {
+          "id": "GHSA-2mvf-44v5-7m6v",
           "source": {
             "name": "alias"
           }

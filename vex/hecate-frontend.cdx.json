@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:d30fa9c6-542d-5172-ab4c-f27f4a1a2fd7",
-  "version": 7,
+  "serialNumber": "urn:uuid:f48d2741-0b3f-52d0-a1d7-35a52b2c36e9",
+  "version": 8,
   "metadata": {
-    "timestamp": "2026-12-18T18:20:43Z",
+    "timestamp": "2026-12-31T14:02:24Z",
     "tools": {
       "components": [
         {
@@ -25,6 +25,96 @@
       "name": "ghcr.io/0x3e4/hecate-frontend"
     }
   },
-  "components": [],
-  "vulnerabilities": []
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:apk/alpine/busybox-binsh@1.37.0-r35",
+      "name": "busybox-binsh",
+      "version": "1.37.0-r35",
+      "purl": "pkg:apk/alpine/busybox-binsh@1.37.0-r35"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:apk/alpine/busybox@1.37.0-r35",
+      "name": "busybox",
+      "version": "1.37.0-r35",
+      "purl": "pkg:apk/alpine/busybox@1.37.0-r35"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:apk/alpine/libcrypto3@3.5.10-r0",
+      "name": "libcrypto3",
+      "version": "3.5.10-r0",
+      "purl": "pkg:apk/alpine/libcrypto3@3.5.10-r0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:apk/alpine/libssl3@3.5.10-r0",
+      "name": "libssl3",
+      "version": "3.5.10-r0",
+      "purl": "pkg:apk/alpine/libssl3@3.5.10-r0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:apk/alpine/ssl_client@1.37.0-r35",
+      "name": "ssl_client",
+      "version": "1.37.0-r35",
+      "purl": "pkg:apk/alpine/ssl_client@1.37.0-r35"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "CVE-2026-120664",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "openssl is in use: the nginx serving the SPA loads or runs libcrypto3, libssl3 (runtime evidence). Not analysed per CVE yet. No fixed version known. The image takes distribution fixes at build time (apk/apt-get upgrade)."
+      },
+      "affects": [
+        {
+          "ref": "pkg:apk/alpine/libcrypto3@3.5.10-r0"
+        },
+        {
+          "ref": "pkg:apk/alpine/libssl3@3.5.10-r0"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-157324",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "The flaw is in busybox httpd's CGI handling. nginx serves both images; busybox httpd never runs and there are no CGI scripts."
+      },
+      "affects": [
+        {
+          "ref": "pkg:apk/alpine/busybox-binsh@1.37.0-r35"
+        },
+        {
+          "ref": "pkg:apk/alpine/busybox@1.37.0-r35"
+        },
+        {
+          "ref": "pkg:apk/alpine/ssl_client@1.37.0-r35"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-157325",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "requires_environment",
+        "detail": "The flaw sends credentials from the URL to the host of a cross-origin redirect. The only wget call is the compose health check of the docs service, a fixed http://127.0.0.1/ with no credentials, answered by the image's own nginx."
+      },
+      "affects": [
+        {
+          "ref": "pkg:apk/alpine/busybox-binsh@1.37.0-r35"
+        },
+        {
+          "ref": "pkg:apk/alpine/busybox@1.37.0-r35"
+        },
+        {
+          "ref": "pkg:apk/alpine/ssl_client@1.37.0-r35"
+        }
+      ]
+    }
+  ]
 }
