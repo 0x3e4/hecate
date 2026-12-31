@@ -1,12 +1,30 @@
+import { Fragment } from "react";
 import { useI18n } from "../i18n/context";
 import { DocsLink } from "./DocsLink";
 import type { SeverityProvenance } from "../types";
-import { SeverityTag } from "../ui/primitives";
+import { ExternalLink, SeverityTag } from "../ui/primitives";
+import { cvssCalculatorUrl } from "../utils/cvssCalculator";
 import { disagreementRange, orderedSources, sourceKindLabel } from "../utils/severitySources";
 
 export const SEVERITY_SOURCES_ID = "severity-sources";
 
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+/** The vector as it reads: metrics left at "X" (not defined) change nothing, so they are left out;
+ *  the link still carries the full vector. Breaks only between metrics. */
+const ReadableVector = ({ vector }: { vector: string }) => {
+  const parts = vector.split("/").filter((part, index) => index === 0 || !/:X$/i.test(part));
+  return (
+    <>
+      {parts.map((part, index) => (
+        <span key={`${part}-${index}`} className="vulnerability-detail-severity-metric">
+          {index > 0 && "/"}
+          {part}
+        </span>
+      ))}
+    </>
+  );
+};
 
 /** One line under the score row when the sources disagree, linking to the table. */
 export const SeverityDisagreementNote = ({ provenance }: { provenance?: SeverityProvenance | null }) => {
@@ -50,12 +68,14 @@ export const SeveritySourcesBlock = ({ provenance }: { provenance?: SeverityProv
               <th>CVSS</th>
               <th>{t("Score", "Wert")}</th>
               <th>{t("Severity", "Schweregrad")}</th>
-              <th>{t("Vector", "Vektor")}</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, index) => (
-              <tr key={`${row.source}-${row.version}-${row.vector ?? row.baseScore}-${index}`}>
+            {rows.map((row, index) => {
+              const calculator = cvssCalculatorUrl(row.vector, row.version);
+              return (
+              <Fragment key={`${row.source}-${row.version}-${row.vector ?? row.baseScore}-${index}`}>
+              <tr className={row.vector ? "vulnerability-detail-severity-row has-vector" : "vulnerability-detail-severity-row"}>
                 <td>
                   <span className="vulnerability-detail-severity-source">{row.source}</span>
                   {row.source !== sourceKindLabel(row.kind, t) && (
@@ -74,9 +94,30 @@ export const SeveritySourcesBlock = ({ provenance }: { provenance?: SeverityProv
                     <span className="muted">{t("Unknown", "Unbekannt")}</span>
                   )}
                 </td>
-                <td className="mono vulnerability-detail-severity-vector">{row.vector ?? ""}</td>
               </tr>
-            ))}
+              {row.vector && (
+                <tr className="vulnerability-detail-severity-vector-row">
+                  <td colSpan={4}>
+                    <span className="vulnerability-detail-severity-vector-label">{t("Vector", "Vektor")}</span>
+                    {calculator ? (
+                      <ExternalLink
+                        href={calculator}
+                        className="mono vulnerability-detail-severity-vector"
+                        title={t("Open in the CVSS calculator", "Im CVSS-Rechner öffnen")}
+                      >
+                        <ReadableVector vector={row.vector} />
+                      </ExternalLink>
+                    ) : (
+                      <span className="mono vulnerability-detail-severity-vector">
+                        <ReadableVector vector={row.vector} />
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              )}
+              </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>
