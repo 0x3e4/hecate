@@ -11,7 +11,15 @@ generated from it on every semver tag. The format follows
     and tells you whether an update is available. See [Deployment](deployment.md#updating)
     for the upgrade command.
 
-## [2.8.0-beta.1] - 2026-12-19
+## [Unreleased]
+
+### Added
+
+### Changed
+
+### Fixed
+
+## [2.8.0] - 2026-12-31
 
 ### Added
 
